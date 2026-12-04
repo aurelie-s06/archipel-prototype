@@ -110,7 +110,7 @@ export default function Phare() {
       <pointLight ref={ampoule} position={[0, HAUT_TOUR + 0.3, 0]} color="#ffd98a" intensity={6} distance={9} decay={1.2} castShadow shadow-mapSize={[512, 512]} shadow-bias={-0.002} />
 
       <group ref={rotation} position={[0, Y_LANTERNE - HAUT_QUAI, 0]}>
-        <mesh position={[2.5, -0.35, 0]} rotation={[0, 0, Math.PI / 2 + 0.14]}>
+        <mesh position={[2.5, -0.35, 0]} rotation={[0, 0, Math.PI / 2 - 0.14]}>
           <coneGeometry args={[0.75, 5, 32, 1, true]} />
           <meshBasicMaterial ref={faisceau} color="#fff1a8" alphaMap={degrade} transparent opacity={0.22} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} toneMapped={false} />
         </mesh>

@@ -22,7 +22,7 @@ function Mer() {
   return (
     <mesh position={[0, HAUT_MER / 2, 0]} receiveShadow>
       <cylinderGeometry args={[RAYON_MER, RAYON_MER, HAUT_MER, 96]} />
-      <meshStandardMaterial color="#1c4a66" roughness={0.35} metalness={0.15} />
+      <meshStandardMaterial color="#1c4a66" roughness={0.75} metalness={0.05} />
     </mesh>
   )
 }
