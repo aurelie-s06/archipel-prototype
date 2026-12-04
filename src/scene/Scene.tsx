@@ -1,6 +1,8 @@
 import { Canvas } from '@react-three/fiber'
 import * as THREE from 'three'
 import Camera from './Camera'
+import Cartes from './Cartes'
+import Fragments from './Fragments'
 import De from './De'
 import Marques from './Marques'
 import Figurines from './Figurines'
@@ -16,7 +18,7 @@ export default function Scene() {
       className="scene"
       shadows
       dpr={[1, 2]}
-      camera={{ fov: 42, near: 0.1, far: 120, position: [0, 10, 12.5] }}
+      camera={{ fov: 42, near: 0.1, far: 120, position: [0, 13, 16.8] }}
       gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping }}
     >
       <color attach="background" args={['#0b1120']} />
@@ -29,10 +31,10 @@ export default function Scene() {
         color="#cdd8ff"
         castShadow
         shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-10}
-        shadow-camera-right={10}
-        shadow-camera-top={10}
-        shadow-camera-bottom={-10}
+        shadow-camera-left={-12}
+        shadow-camera-right={12}
+        shadow-camera-top={12}
+        shadow-camera-bottom={-12}
         shadow-bias={-0.0005}
       />
 
@@ -41,6 +43,8 @@ export default function Scene() {
       <Phare />
       <Jetons />
       <Figurines />
+      <Cartes />
+      <Fragments />
       <Glisseur />
       <De />
       <Marques />

@@ -29,7 +29,7 @@ function Pion({ heros, cible }: { heros: Heros; cible: [number, number, number] 
   return (
     <group
       ref={groupe}
-      onPointerDown={(e) => saisir(e, { type: 'figurine', id: heros.id, x: 0, z: 0 })}
+      onPointerDown={(e) => saisir(e, { type: 'figurine', id: heros.id })}
       {...survol}
     >
       <mesh position={[0, 0.03, 0]} castShadow receiveShadow>

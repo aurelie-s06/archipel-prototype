@@ -78,6 +78,13 @@ export default function PanneauPartie() {
           Mauvaise carte vérité (+1 brume)
         </button>
       )}
+      <h2 className="intertitre">Cartes vérité</h2>
+      <div className="rangee">
+        <button onClick={etat.distribuerCartes}>Distribuer</button>
+        <button className="discret" onClick={etat.ramasserCartes}>
+          Ramasser
+        </button>
+      </div>
       {enCours && etat.etape === 4 && (
         <button className="pleine-largeur principal" onClick={etat.victoire}>
           Allumer le Grand Phare

@@ -1,15 +1,14 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
+import { LARGEUR_TABLE, PROFONDEUR_TABLE } from '../plateau'
 import { textureBois } from './textures'
 
-export const LARGEUR_TABLE = 18
-export const PROFONDEUR_TABLE = 15
 const EPAISSEUR = 0.5
 
 export default function Table() {
   const dessus = useMemo(() => {
     const t = textureBois(11)
-    t.repeat.set(1.6, 1.4)
+    t.repeat.set(2, 1.6)
     return t
   }, [])
   const chant = useMemo(() => {

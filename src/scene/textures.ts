@@ -146,3 +146,206 @@ export function textureFaceDe(valeur: number) {
   texture.anisotropy = 8
   return texture
 }
+
+function lignes(ctx: CanvasRenderingContext2D, texte: string, largeur: number) {
+  const mots = texte.split(' ')
+  const resultat: string[] = []
+  let ligne = ''
+  for (const mot of mots) {
+    const essai = ligne ? `${ligne} ${mot}` : mot
+    if (ctx.measureText(essai).width > largeur && ligne) {
+      resultat.push(ligne)
+      ligne = mot
+    } else ligne = essai
+  }
+  if (ligne) resultat.push(ligne)
+  return resultat
+}
+
+function canvasCarte() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 740
+  return { canvas, ctx: canvas.getContext('2d')! }
+}
+
+function finaliser(canvas: HTMLCanvasElement, retourne = false) {
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 8
+  if (retourne) {
+    texture.center.set(0.5, 0.5)
+    texture.rotation = Math.PI
+  }
+  return texture
+}
+
+export function textureRecto(options: { lettre: string; couleur: string; nomCouleur: string; texte: string }) {
+  const { canvas, ctx } = canvasCarte()
+  const { width: l, height: h } = canvas
+  ctx.fillStyle = '#f4ecd8'
+  ctx.fillRect(0, 0, l, h)
+  ctx.fillStyle = options.couleur
+  ctx.fillRect(0, 0, l, 14)
+  ctx.fillRect(0, h - 14, l, 14)
+  ctx.fillRect(0, 0, 14, h)
+  ctx.fillRect(l - 14, 0, 14, h)
+  ctx.strokeStyle = 'rgba(60, 40, 20, 0.35)'
+  ctx.lineWidth = 2
+  ctx.strokeRect(30, 30, l - 60, h - 60)
+
+  ctx.fillStyle = options.couleur
+  ctx.beginPath()
+  ctx.arc(l / 2, 120, 54, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#ffffff'
+  ctx.font = "700 64px Georgia, 'Times New Roman', serif"
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(options.lettre, l / 2, 124)
+
+  ctx.fillStyle = '#5a4630'
+  ctx.font = "600 22px system-ui, -apple-system, 'Segoe UI', sans-serif"
+  ctx.fillText(`CARTE VÉRITÉ · ${options.nomCouleur.toUpperCase()}`, l / 2, 208)
+
+  ctx.font = "italic 40px Georgia, 'Times New Roman', serif"
+  ctx.fillStyle = '#2b2118'
+  const texte = lignes(ctx, `« ${options.texte} »`, l - 110)
+  const interligne = 52
+  const debut = 455 - ((texte.length - 1) * interligne) / 2
+  texte.forEach((ligne, i) => ctx.fillText(ligne, l / 2, debut + i * interligne))
+
+  return finaliser(canvas)
+}
+
+export function textureVerso(options: { couleur: string; nomCouleur: string }) {
+  const { canvas, ctx } = canvasCarte()
+  const { width: l, height: h } = canvas
+  ctx.fillStyle = options.couleur
+  ctx.fillRect(0, 0, l, h)
+  const voile = ctx.createRadialGradient(l / 2, h / 2, 40, l / 2, h / 2, h * 0.7)
+  voile.addColorStop(0, 'rgba(255, 255, 255, 0.18)')
+  voile.addColorStop(1, 'rgba(0, 0, 0, 0.35)')
+  ctx.fillStyle = voile
+  ctx.fillRect(0, 0, l, h)
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)'
+  ctx.lineWidth = 6
+  ctx.strokeRect(28, 28, l - 56, h - 56)
+  ctx.lineWidth = 2
+  ctx.strokeRect(44, 44, l - 88, h - 88)
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)'
+  ctx.beginPath()
+  ctx.moveTo(l / 2 - 34, 470)
+  ctx.lineTo(l / 2 + 34, 470)
+  ctx.lineTo(l / 2 + 20, 300)
+  ctx.lineTo(l / 2 - 20, 300)
+  ctx.closePath()
+  ctx.fill()
+  ctx.fillRect(l / 2 - 30, 262, 60, 34)
+  ctx.beginPath()
+  ctx.moveTo(l / 2 - 36, 262)
+  ctx.lineTo(l / 2, 226)
+  ctx.lineTo(l / 2 + 36, 262)
+  ctx.closePath()
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(255, 245, 200, 0.9)'
+  ctx.lineWidth = 3
+  for (const angle of [-0.5, -0.25, 0, 0.25, 0.5]) {
+    ctx.beginPath()
+    ctx.moveTo(l / 2 + Math.sin(angle) * 50, 279 - Math.cos(angle) * 20)
+    ctx.lineTo(l / 2 + Math.sin(angle) * 140, 279 - Math.cos(angle) * 110)
+    ctx.stroke()
+  }
+
+  ctx.fillStyle = '#ffffff'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.font = "700 40px Georgia, 'Times New Roman', serif"
+  ctx.fillText("L'Archipel", l / 2, 560)
+  ctx.font = "600 22px system-ui, -apple-system, 'Segoe UI', sans-serif"
+  ctx.fillText(`CARTE VÉRITÉ · ${options.nomCouleur.toUpperCase()}`, l / 2, 610)
+
+  return finaliser(canvas, true)
+}
+
+export function textureFragment(symbole: string, couleur: string) {
+  const t = 256
+  const canvas = document.createElement('canvas')
+  canvas.width = t
+  canvas.height = t
+  const ctx = canvas.getContext('2d')!
+  const fond = ctx.createLinearGradient(0, 0, t, t)
+  fond.addColorStop(0, '#d9ecff')
+  fond.addColorStop(1, '#8fb4d9')
+  ctx.fillStyle = fond
+  ctx.fillRect(0, 0, t, t)
+  ctx.strokeStyle = couleur
+  ctx.lineWidth = 16
+  ctx.strokeRect(8, 8, t - 16, t - 16)
+  ctx.fillStyle = '#1f2a44'
+  ctx.strokeStyle = '#1f2a44'
+  const c = t / 2
+
+  if (symbole === 'engrenage') {
+    for (let i = 0; i < 8; i++) {
+      ctx.save()
+      ctx.translate(c, c)
+      ctx.rotate((i / 8) * Math.PI * 2)
+      ctx.fillRect(-14, -82, 28, 30)
+      ctx.restore()
+    }
+    ctx.beginPath()
+    ctx.arc(c, c, 60, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.globalCompositeOperation = 'destination-out'
+    ctx.beginPath()
+    ctx.arc(c, c, 22, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.globalCompositeOperation = 'destination-over'
+    ctx.fillStyle = fond
+    ctx.fillRect(0, 0, t, t)
+    ctx.globalCompositeOperation = 'source-over'
+  } else if (symbole === 'goutte') {
+    ctx.beginPath()
+    ctx.moveTo(c, 44)
+    ctx.bezierCurveTo(c + 20, 90, c + 72, 130, c + 72, 160)
+    ctx.arc(c, 160, 72, 0, Math.PI)
+    ctx.bezierCurveTo(c - 72, 130, c - 20, 90, c, 44)
+    ctx.fill()
+  } else if (symbole === 'opale') {
+    ctx.beginPath()
+    ctx.moveTo(c, 40)
+    ctx.lineTo(c + 70, 100)
+    ctx.lineTo(c + 44, 210)
+    ctx.lineTo(c - 44, 210)
+    ctx.lineTo(c - 70, 100)
+    ctx.closePath()
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)'
+    ctx.lineWidth = 4
+    ctx.beginPath()
+    ctx.moveTo(c - 70, 100)
+    ctx.lineTo(c + 70, 100)
+    ctx.moveTo(c, 40)
+    ctx.lineTo(c, 210)
+    ctx.stroke()
+  } else {
+    ctx.beginPath()
+    ctx.arc(c, c, 80, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.globalCompositeOperation = 'destination-out'
+    ctx.beginPath()
+    ctx.arc(c + 38, c - 22, 70, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.globalCompositeOperation = 'destination-over'
+    ctx.fillStyle = fond
+    ctx.fillRect(0, 0, t, t)
+    ctx.globalCompositeOperation = 'source-over'
+  }
+
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 8
+  return texture
+}

@@ -1,9 +1,8 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
-import { BRUME_QUAI, DISTANCE_ILE, ENCOCHES, HAUT_ILE, HAUT_QUAI, ILES, PLACES_QUAI, RAYON_ILE, RAYON_MER, RAYON_QUAI, type IlePlateau } from '../plateau'
+import { BRUME_QUAI, DISTANCE_ILE, ENCOCHES, HAUT_ILE, HAUT_MER, HAUT_QUAI, ILES, PLACES_QUAI, RAYON_ILE, RAYON_MER, RAYON_QUAI, type IlePlateau } from '../plateau'
 import Etiquette from './Etiquette'
 
-const HAUT_MER = 0.04
 
 function contourIle(rayon: number, graine: number) {
   const forme = new THREE.Shape()
@@ -43,7 +42,7 @@ function Ile({ ile, graine }: { ile: IlePlateau; graine: number }) {
   }, [graine])
 
   const couleurCase = useMemo(() => new THREE.Color(ile.couleur).lerp(new THREE.Color('#ffffff'), 0.45), [ile.couleur])
-  const distanceNom = 7.25
+  const distanceNom = 7.0
 
   return (
     <group>

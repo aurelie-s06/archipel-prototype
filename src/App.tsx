@@ -34,7 +34,7 @@ export default function App() {
         <button onClick={() => choisirVue(vue === 'dessus' ? 'table' : 'dessus')}>
           {vue === 'dessus' ? 'Vue de la table' : 'Vue du dessus'}
         </button>
-        <p className="aide">Glisser une figurine ou un jeton pour le déplacer · jeton lâché hors du plateau : retour à la réserve · glisser le fond pour tourner</p>
+        <p className="aide">Glisser une pièce pour la déplacer · cliquer une carte pour la retourner · jeton lâché hors du plateau : retour à la réserve · glisser le fond pour tourner</p>
       </div>
     </main>
   )

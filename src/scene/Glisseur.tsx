@@ -2,10 +2,10 @@ import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useGlisse } from '../glisse'
-import { EMPLACEMENTS, EPAISSEUR_JETON, RESERVE } from '../plateau'
+import { EMPLACEMENTS, ENCOCHES, EPAISSEUR_JETON, HAUT_QUAI, RESERVE } from '../plateau'
 import { useJeu } from '../store'
+import { PLAN_GLISSE, depart } from './saisie'
 
-const PLAN = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.3)
 
 export default function Glisseur() {
   const camera = useThree((e) => e.camera)
@@ -26,10 +26,10 @@ export default function Glisseur() {
       const r = gl.domElement.getBoundingClientRect()
       ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1)
       rayon.setFromCamera(ndc, camera)
-      if (rayon.ray.intersectPlane(PLAN, point)) useGlisse.getState().bouger(point.x, point.z)
+      if (rayon.ray.intersectPlane(PLAN_GLISSE, point)) useGlisse.getState().bouger(point.x, point.z)
     }
-    const lacher = () => {
-      useGlisse.getState().lacher()
+    const lacher = (ev: PointerEvent) => {
+      useGlisse.getState().lacher(Math.hypot(ev.clientX - depart.x, ev.clientY - depart.y) < 6)
       document.body.style.cursor = ''
     }
 
@@ -56,9 +56,10 @@ function Surbrillance() {
   })
 
   if (!cible) return null
-  const place = cible === 'reserve' ? { x: RESERVE.x, y: 0, z: RESERVE.z } : EMPLACEMENTS[cible]
-  const rayon = cible === 'reserve' ? 0.8 : 0.36
-  const y = place.y + (cible === 'reserve' ? 0 : (jetons[cible] ?? 0) * EPAISSEUR_JETON) + 0.02
+  const encoche = ENCOCHES.find((e) => e.id === cible)
+  const place = cible === 'reserve' ? { x: RESERVE.x, y: 0, z: RESERVE.z } : encoche ? { ...encoche, y: HAUT_QUAI } : EMPLACEMENTS[cible]
+  const rayon = cible === 'reserve' ? 0.8 : encoche ? 0.28 : 0.36
+  const y = place.y + (cible === 'reserve' || encoche ? 0 : (jetons[cible] ?? 0) * EPAISSEUR_JETON) + 0.02
 
   return (
     <mesh ref={anneau} position={[place.x, y, place.z]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={3}>

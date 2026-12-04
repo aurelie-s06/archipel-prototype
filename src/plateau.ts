@@ -92,7 +92,7 @@ export const EMPLACEMENTS: Record<string, Emplacement> = Object.fromEntries(
   [...CASES, ...PLACES_QUAI, BRUME_QUAI].map((e) => [e.id, e])
 )
 
-export const RESERVE = { x: 7.7, z: 0.4 }
+export const RESERVE = { x: 7.9, z: -0.8 }
 
 export const ENCOCHES = [
   { id: 'nord', nom: 'Nord', x: 0, z: -0.85 },
@@ -101,4 +101,51 @@ export const ENCOCHES = [
   { id: 'ouest', nom: 'Ouest', x: -0.85, z: 0 },
 ]
 
-export const PLATEAU_DE = { x: -7.3, z: 1.5 }
+export const PLATEAU_DE = { x: 7.9, z: 2.1 }
+
+export const LARGEUR_TABLE = 22
+export const PROFONDEUR_TABLE = 17
+export const HAUT_MER = 0.04
+export const LARGEUR_CARTE = 0.9
+export const HAUTEUR_CARTE = 1.3
+export const EPAISSEUR_CARTE = 0.012
+export const PIOCHE = { x: 0, z: 7.5, rot: 0 }
+
+const DISTANCE_ZONE = 8.5
+
+export const ZONES: Record<HerosId, { x: number; z: number; rot: number }> = Object.fromEntries(
+  ILES.map((ile) => [
+    ile.id,
+    {
+      x: Math.cos(ile.angle) * DISTANCE_ZONE,
+      z: Math.sin(ile.angle) * DISTANCE_ZONE,
+      rot: Math.PI / 2 - ile.angle,
+    },
+  ])
+) as Record<HerosId, { x: number; z: number; rot: number }>
+
+export function placeDansZone(heros: HerosId, rang: number) {
+  const zone = ZONES[heros]
+  const ile = ILES.find((i) => i.id === heros)!
+  const decalage = (rang - 1) * 1.1
+  return {
+    x: zone.x - Math.sin(ile.angle) * decalage,
+    z: zone.z + Math.cos(ile.angle) * decalage,
+    rot: zone.rot,
+  }
+}
+
+export function hauteurSol(x: number, z: number) {
+  const r = Math.hypot(x, z)
+  if (r < RAYON_QUAI) return HAUT_QUAI
+  if (ILES.some((ile) => Math.hypot(x - ile.x, z - ile.z) < RAYON_ILE * 0.95)) return HAUT_ILE
+  if (r < RAYON_MER) return HAUT_MER
+  return 0
+}
+
+export function limiterATable(x: number, z: number) {
+  return {
+    x: Math.max(-LARGEUR_TABLE / 2 + 0.5, Math.min(LARGEUR_TABLE / 2 - 0.5, x)),
+    z: Math.max(-PROFONDEUR_TABLE / 2 + 0.5, Math.min(PROFONDEUR_TABLE / 2 - 0.5, z)),
+  }
+}

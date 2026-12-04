@@ -22,7 +22,7 @@ function Pile({ x, y, z, nombre, origine }: { x: number; y: number; z: number; n
       if (origine !== 'reserve') jeu.retirerCristal(origine)
       return
     }
-    saisir(e, { type: 'jeton', origine, x: 0, z: 0 })
+    saisir(e, { type: 'jeton', origine })
   }
   return (
     <group position={[x, y, z]} onPointerDown={surAppui} {...survol}>

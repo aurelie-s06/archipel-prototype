@@ -1,6 +1,6 @@
 import { create } from 'zustand'
-import { BONUS, BRUME_MAX, DUREE_PAR_DEFAUT, ETAPES, HEROS, MALUS, brumesPourDe, type Evenement, type HerosId } from './data'
-import { BRUME_QUAI, CASES, EMPLACEMENTS } from './plateau'
+import { BONUS, BRUME_MAX, CARTES, DUREE_PAR_DEFAUT, ETAPES, FRAGMENTS, HEROS, MALUS, brumesPourDe, destinataireCarte, type Evenement, type HerosId, type Symbole } from './data'
+import { BRUME_QUAI, CASES, EMPLACEMENTS, ENCOCHES, ILES, PIOCHE, limiterATable, placeDansZone } from './plateau'
 import { charger, sauver } from './storage'
 import { MINUTE, formater, restantDe } from './temps'
 
@@ -24,12 +24,32 @@ export type Resultat =
 
 export type Choix = { type: 'cristal'; restant: number } | { type: 'bouclier' } | null
 
+export interface EtatCarte {
+  x: number
+  z: number
+  rot: number
+  recto: boolean
+  ordre: number
+}
+
+export interface EtatFragment {
+  encoche: string | null
+  x: number
+  z: number
+}
+
+export type Cartes = Record<string, EtatCarte>
+export type Fragments = Record<Symbole, EtatFragment>
+
 interface Pieces {
   figurines: Figurines
   jetons: Jetons
+  cartes: Cartes
+  fragments: Fragments
 }
 
 interface Partie {
+  commencee: boolean
   dureeMin: number
   restantMs: number
   finA: number | null
@@ -74,20 +94,58 @@ interface EtatJeu extends Pieces, Partie {
   passerChoix: () => void
   verifierFin: () => void
   effacerMarques: (id: number) => void
+  deplacerCarte: (id: string, x: number, z: number) => void
+  retournerCarte: (id: string) => void
+  distribuerCartes: () => void
+  ramasserCartes: () => void
+  encastrerFragment: (id: Symbole, encoche: string) => void
+  poserFragment: (id: Symbole, x: number, z: number) => void
 }
 
 const CLE_PIECES = 'archipel-plateau'
 const CLE_PARTIE = 'archipel-partie'
 
+function cartesEnPioche(): Cartes {
+  return Object.fromEntries(
+    CARTES.map((c, i) => [c.id, { x: PIOCHE.x + (Math.random() - 0.5) * 0.06, z: PIOCHE.z + (Math.random() - 0.5) * 0.06, rot: PIOCHE.rot, recto: false, ordre: i }])
+  )
+}
+
+function fragmentsInitiaux(): Fragments {
+  return Object.fromEntries(
+    FRAGMENTS.map((f) => {
+      const ile = ILES.find((i) => i.id === f.ile)!
+      return [f.id, { encoche: null, x: ile.x, z: ile.z }]
+    })
+  ) as Fragments
+}
+
 function piecesInitiales(): Pieces {
   return {
     figurines: Object.fromEntries(HEROS.map((h) => [h.id, `${h.id}-1`])) as Figurines,
     jetons: {},
+    cartes: cartesEnPioche(),
+    fragments: fragmentsInitiaux(),
   }
+}
+
+function auDessus(cartes: Cartes, id: string): Cartes {
+  const ordonnees = Object.entries(cartes)
+    .filter(([cle]) => cle !== id)
+    .sort(([, a], [, b]) => a.ordre - b.ordre)
+  const suivant: Cartes = {}
+  ordonnees.forEach(([cle, c], i) => (suivant[cle] = { ...c, ordre: i }))
+  suivant[id] = { ...cartes[id], ordre: ordonnees.length }
+  return suivant
+}
+
+function estNombre(n: unknown): n is number {
+  return typeof n === 'number' && Number.isFinite(n)
 }
 
 function partieInitiale(dureeMin = DUREE_PAR_DEFAUT): Partie {
   return {
+    commencee: false,
     dureeMin,
     restantMs: dureeMin * MINUTE,
     finA: null,
@@ -106,7 +164,7 @@ export function totalBrume(jetons: Jetons) {
 }
 
 export function partieCommencee(p: Partie) {
-  return p.finA !== null || p.journal.length > 0
+  return p.commencee
 }
 
 function chargerPieces(): Pieces {
@@ -121,7 +179,19 @@ function chargerPieces(): Pieces {
   for (const [place, n] of Object.entries(sauve.jetons ?? {})) {
     if (EMPLACEMENTS[place] && EMPLACEMENTS[place].type !== 'quai' && Number.isInteger(n) && n > 0) jetons[place] = n
   }
-  return totalBrume(jetons) <= BRUME_MAX ? { figurines, jetons } : { figurines, jetons: {} }
+  const cartes = cartesEnPioche()
+  for (const c of CARTES) {
+    const sauvee = sauve.cartes?.[c.id]
+    if (sauvee && estNombre(sauvee.x) && estNombre(sauvee.z) && estNombre(sauvee.rot) && estNombre(sauvee.ordre))
+      cartes[c.id] = { x: sauvee.x, z: sauvee.z, rot: sauvee.rot, ordre: sauvee.ordre, recto: Boolean(sauvee.recto) }
+  }
+  const fragments = fragmentsInitiaux()
+  for (const f of FRAGMENTS) {
+    const sauve2 = sauve.fragments?.[f.id]
+    if (sauve2 && estNombre(sauve2.x) && estNombre(sauve2.z))
+      fragments[f.id] = { x: sauve2.x, z: sauve2.z, encoche: ENCOCHES.some((e) => e.id === sauve2.encoche) ? sauve2.encoche : null }
+  }
+  return { figurines, jetons: totalBrume(jetons) <= BRUME_MAX ? jetons : {}, cartes, fragments }
 }
 
 function chargerPartie(): Partie {
@@ -206,7 +276,7 @@ export const useJeu = create<EtatJeu>((set, get) => {
       set((e) => {
         if (e.finA || e.statut !== 'en-cours' || e.restantMs <= 0) return e
         const suivant = { ...e, finA: Date.now() + e.restantMs }
-        return { finA: suivant.finA, journal: entree(suivant, partieCommencee(e) ? 'Reprise.' : 'La partie commence.') }
+        return { finA: suivant.finA, commencee: true, journal: entree(suivant, partieCommencee(e) ? 'Reprise.' : 'La partie commence.') }
       }),
     pause: () =>
       set((e) => {
@@ -328,12 +398,52 @@ export const useJeu = create<EtatJeu>((set, get) => {
       else if (e.finA && restantDe(e) <= 0) terminer('defaite', 'Le temps est écoulé : la brume a gagné.')
     },
     effacerMarques: (id) => set((e) => (e.marques.id === id ? { marques: { ids: [], id } } : e)),
+
+    deplacerCarte: (id, x, z) =>
+      set((e) => {
+        const cartes = auDessus(e.cartes, id)
+        cartes[id] = { ...cartes[id], ...limiterATable(x, z) }
+        return { cartes }
+      }),
+    retournerCarte: (id) =>
+      set((e) => {
+        const cartes = auDessus(e.cartes, id)
+        cartes[id] = { ...cartes[id], recto: !cartes[id].recto }
+        return { cartes }
+      }),
+    distribuerCartes: () =>
+      set((e) => {
+        const rangs: Partial<Record<HerosId, number>> = {}
+        const cartes: Cartes = {}
+        CARTES.forEach((c, i) => {
+          const joueur = destinataireCarte(c)
+          const rang = rangs[joueur] ?? 0
+          rangs[joueur] = rang + 1
+          cartes[c.id] = { ...placeDansZone(joueur, rang), recto: false, ordre: i }
+        })
+        return { cartes, journal: entree(e, 'Cartes vérité distribuées : 3 par joueur.') }
+      }),
+    ramasserCartes: () => set({ cartes: cartesEnPioche() }),
+    encastrerFragment: (id, encoche) =>
+      set((e) => {
+        const fragments = { ...e.fragments }
+        const occupant = FRAGMENTS.find((f) => f.id !== id && fragments[f.id].encoche === encoche)
+        if (occupant) fragments[occupant.id] = { ...e.fragments[id] }
+        fragments[id] = { ...fragments[id], encoche }
+        const complet = FRAGMENTS.every((f) => fragments[f.id].encoche === f.encoche)
+        const dejaComplet = FRAGMENTS.every((f) => e.fragments[f.id].encoche === f.encoche)
+        return complet && !dejaComplet
+          ? { fragments, journal: entree(e, 'Les 4 fragments de lentille sont en place autour du phare.', 'bonus') }
+          : { fragments }
+      }),
+    poserFragment: (id, x, z) => set((e) => ({ fragments: { ...e.fragments, [id]: { encoche: null, ...limiterATable(x, z) } } })),
   }
 })
 
 useJeu.subscribe((e) => {
-  sauver(CLE_PIECES, { figurines: e.figurines, jetons: e.jetons })
+  sauver(CLE_PIECES, { figurines: e.figurines, jetons: e.jetons, cartes: e.cartes, fragments: e.fragments })
   sauver(CLE_PARTIE, {
+    commencee: e.commencee,
     dureeMin: e.dureeMin,
     restantMs: e.restantMs,
     finA: e.finA,

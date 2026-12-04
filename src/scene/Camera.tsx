@@ -6,12 +6,15 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { useJeu, type Vue } from '../store'
 
 const POSITIONS: Record<Vue, THREE.Vector3> = {
-  table: new THREE.Vector3(0, 10, 12.5),
-  dessus: new THREE.Vector3(0, 17, 0.01),
+  table: new THREE.Vector3(0, 13, 16.8),
+  dessus: new THREE.Vector3(0, 21, 1.01),
 }
-const CENTRE = new THREE.Vector3(0, 0, 0)
-const LIMITE_MIN = new THREE.Vector3(-6, 0, -6)
-const LIMITE_MAX = new THREE.Vector3(6, 0, 6)
+const CIBLES: Record<Vue, THREE.Vector3> = {
+  table: new THREE.Vector3(0, 0, 1.3),
+  dessus: new THREE.Vector3(0, 0, 1),
+}
+const LIMITE_MIN = new THREE.Vector3(-8, 0, -7)
+const LIMITE_MAX = new THREE.Vector3(8, 0, 7)
 
 export default function Camera() {
   const controles = useRef<OrbitControlsImpl>(null)
@@ -33,19 +36,20 @@ export default function Camera() {
     if (!enTransition.current || !c) return
     const t = 1 - Math.exp(-dt * 5)
     camera.position.lerp(POSITIONS[vue], t)
-    c.target.lerp(CENTRE, t)
+    c.target.lerp(CIBLES[vue], t)
     c.update()
-    if (camera.position.distanceTo(POSITIONS[vue]) < 0.02 && c.target.distanceTo(CENTRE) < 0.02) enTransition.current = false
+    if (camera.position.distanceTo(POSITIONS[vue]) < 0.02 && c.target.distanceTo(CIBLES[vue]) < 0.02) enTransition.current = false
   })
 
   return (
     <OrbitControls
       ref={controles}
       makeDefault
+      target={[0, 0, 1.3]}
       enableDamping
       dampingFactor={0.08}
       minDistance={4}
-      maxDistance={24}
+      maxDistance={28}
       maxPolarAngle={Math.PI / 2.25}
       zoomToCursor
       screenSpacePanning={false}
