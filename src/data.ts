@@ -135,3 +135,7 @@ export const FRAGMENTS: Fragment[] = [
   { id: 'opale', nom: 'Opale', ile: 'aria', encoche: 'sud', couleur: '#3fa66a' },
   { id: 'lune', nom: 'Lune', ile: 'sombrelune', encoche: 'ouest', couleur: '#3d7fd6' },
 ]
+
+export function deNom(nom: string) {
+  return /^[AEIOUYÉÈ]/i.test(nom) ? `d'${nom}` : `de ${nom}`
+}

@@ -4,13 +4,14 @@ import * as THREE from 'three'
 import { HEROS, type Heros, type HerosId } from '../data'
 import { useGlisse } from '../glisse'
 import { EMPLACEMENTS, EPAISSEUR_JETON } from '../plateau'
-import { useJeu } from '../store'
+import { herosActif, useJeu } from '../store'
 import { survol, useSaisie } from './saisie'
 
 const HAUTEUR_LEVEE = 0.55
 
-function Pion({ heros, cible }: { heros: Heros; cible: [number, number, number] }) {
+function Pion({ heros, cible, jouable }: { heros: Heros; cible: [number, number, number]; jouable: boolean }) {
   const groupe = useRef<THREE.Group>(null)
+  const anneau = useRef<THREE.Mesh>(null)
   const vecteur = useMemo(() => new THREE.Vector3(), [])
   const saisir = useSaisie()
   const couleur = useMemo(() => new THREE.Color(heros.couleur), [heros.couleur])
@@ -24,14 +25,25 @@ function Pion({ heros, cible }: { heros: Heros; cible: [number, number, number] 
     if (!groupe.current) return
     vecteur.set(...cible)
     groupe.current.position.lerp(vecteur, 1 - Math.exp(-dt * 16))
+    if (anneau.current) {
+      const t = performance.now() / 1000
+      anneau.current.scale.setScalar(1 + 0.12 * Math.sin(t * 3))
+      ;(anneau.current.material as THREE.MeshBasicMaterial).opacity = 0.55 + 0.3 * Math.sin(t * 3)
+    }
   })
 
   return (
     <group
       ref={groupe}
-      onPointerDown={(e) => saisir(e, { type: 'figurine', id: heros.id })}
-      {...survol}
+      onPointerDown={(e) => jouable && saisir(e, { type: 'figurine', id: heros.id })}
+      {...(jouable ? survol : {})}
     >
+      {jouable && (
+        <mesh ref={anneau} position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.2, 0.27, 40]} />
+          <meshBasicMaterial color={couleur} transparent opacity={0.7} depthWrite={false} toneMapped={false} />
+        </mesh>
+      )}
       <mesh position={[0, 0.03, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.15, 0.17, 0.06, 32]} />
         <meshStandardMaterial color={sombre} roughness={0.5} />
@@ -60,6 +72,7 @@ export default function Figurines() {
   const figurines = useJeu((e) => e.figurines)
   const jetons = useJeu((e) => e.jetons)
   const glisse = useGlisse((e) => e.glisse)
+  const actif = useJeu(herosActif)
 
   const enMain = glisse?.type === 'figurine' ? glisse.id : null
   const origineJeton = glisse?.type === 'jeton' ? glisse.origine : null
@@ -89,7 +102,7 @@ export default function Figurines() {
       {HEROS.map((h) => {
         const cible: [number, number, number] =
           h.id === enMain && glisse ? [glisse.x, HAUTEUR_LEVEE, glisse.z] : positions[h.id]
-        return <Pion key={h.id} heros={h} cible={cible} />
+        return <Pion key={h.id} heros={h} cible={cible} jouable={h.id === actif} />
       })}
     </group>
   )

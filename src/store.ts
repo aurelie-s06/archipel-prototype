@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { BONUS, BRUME_MAX, CARTES, DUREE_PAR_DEFAUT, ETAPES, FRAGMENTS, HEROS, MALUS, brumesPourDe, destinataireCarte, type Evenement, type HerosId, type Symbole } from './data'
+import { BONUS, BRUME_MAX, CARTES, DUREE_PAR_DEFAUT, ETAPES, FRAGMENTS, HEROS, MALUS, brumesPourDe, destinataireCarte, deNom, type Evenement, type HerosId, type Symbole } from './data'
 import { BRUME_QUAI, CASES, EMPLACEMENTS, ENCOCHES, ILES, PIOCHE, limiterATable, placeDansZone } from './plateau'
 import { ENIGMES } from './longuevue/contenu'
 import { charger, sauver } from './storage'
@@ -11,6 +11,8 @@ export type Jetons = Record<string, number>
 export type Statut = 'en-cours' | 'victoire' | 'defaite'
 export type TypeEntree = 'info' | 'bonus' | 'malus' | 'victoire' | 'defaite'
 export type TypeLancer = 'ombre' | 'evenement'
+export type PhaseOmbre = 'brume' | 'evenement' | 'fini' | null
+export const OMBRE = HEROS.length
 
 export interface Entree {
   id: string
@@ -62,6 +64,11 @@ interface Partie {
   resultat: Resultat | null
   choix: Choix
   resolues: Record<string, boolean>
+  manche: number
+  joueur: number
+  deplace: boolean
+  explore: boolean
+  ombre: PhaseOmbre
 }
 
 interface De {
@@ -79,6 +86,9 @@ interface EtatJeu extends Pieces, Partie {
   clignote: number
   longueVue: HerosId | null
   ouvrirLongueVue: (heros: HerosId | null) => void
+  lancerPartie: () => void
+  finirTour: () => void
+  mancheSuivante: () => void
   resoudre: (heros: HerosId, etape: number) => void
   choisirVue: (vue: Vue) => void
   deplacerFigurine: (heros: HerosId, emplacement: string) => void
@@ -114,6 +124,18 @@ function cartesEnPioche(): Cartes {
   return Object.fromEntries(
     CARTES.map((c, i) => [c.id, { x: PIOCHE.x + (Math.random() - 0.5) * 0.06, z: PIOCHE.z + (Math.random() - 0.5) * 0.06, rot: PIOCHE.rot, recto: false, ordre: i }])
   )
+}
+
+function cartesDistribuees(): Cartes {
+  const rangs: Partial<Record<HerosId, number>> = {}
+  const cartes: Cartes = {}
+  CARTES.forEach((c, i) => {
+    const joueur = destinataireCarte(c)
+    const rang = rangs[joueur] ?? 0
+    rangs[joueur] = rang + 1
+    cartes[c.id] = { ...placeDansZone(joueur, rang), recto: false, ordre: i }
+  })
+  return cartes
 }
 
 function fragmentsInitiaux(): Fragments {
@@ -162,7 +184,17 @@ function partieInitiale(dureeMin = DUREE_PAR_DEFAUT): Partie {
     resultat: null,
     choix: null,
     resolues: {},
+    manche: 1,
+    joueur: 0,
+    deplace: false,
+    explore: false,
+    ombre: null,
   }
+}
+
+export function herosActif(p: Pick<Partie, 'commencee' | 'joueur' | 'statut'>): HerosId | null {
+  if (!p.commencee || p.statut !== 'en-cours') return null
+  return HEROS[p.joueur]?.id ?? null
 }
 
 export function totalBrume(jetons: Jetons) {
@@ -218,6 +250,10 @@ function chargerPartie(): Partie {
   const partie = { ...partieInitiale(), ...sauve }
   if (!Array.isArray(partie.journal)) partie.journal = []
   if (typeof partie.resolues !== 'object' || partie.resolues === null) partie.resolues = {}
+  if (!Number.isInteger(partie.joueur) || partie.joueur < 0 || partie.joueur > OMBRE) partie.joueur = 0
+  if (!Number.isInteger(partie.manche) || partie.manche < 1) partie.manche = 1
+  if (!['brume', 'evenement', 'fini', null].includes(partie.ombre)) partie.ombre = null
+  if (partie.joueur === OMBRE && !partie.ombre) partie.ombre = 'brume'
   while (partie.etape > 1 && !etapeDebloquee(partie.resolues, partie.etape)) partie.etape -= 1
   return partie
 }
@@ -288,7 +324,30 @@ export const useJeu = create<EtatJeu>((set, get) => {
     marques: { ids: [], id: 0 },
     clignote: 0,
     longueVue: null,
-    ouvrirLongueVue: (heros) => set({ longueVue: heros }),
+    ouvrirLongueVue: (heros) => set((e) => ({ longueVue: heros, explore: e.explore || (heros !== null && heros === herosActif(e)) })),
+    lancerPartie: () =>
+      set((e) => {
+        if (e.commencee || e.statut !== 'en-cours') return e
+        const cartes = cartesDistribuees()
+        const suivant = { ...e, finA: Date.now() + e.restantMs }
+        let journal = entree(suivant, 'La partie commence. Les cartes vérité sont distribuées.')
+        journal = entree({ ...suivant, journal }, `Manche 1 : au tour ${deNom(HEROS[0].nom)}.`)
+        return { commencee: true, finA: suivant.finA, cartes, manche: 1, joueur: 0, deplace: false, explore: false, ombre: null, journal }
+      }),
+    finirTour: () =>
+      set((e) => {
+        if (!herosActif(e) || e.joueur >= OMBRE) return e
+        const joueur = e.joueur + 1
+        if (joueur === OMBRE)
+          return { joueur, ombre: 'brume', longueVue: null, deplace: false, explore: false, journal: entree(e, "Tous les héros ont joué : au tour de l'Ombre.", 'malus') }
+        return { joueur, deplace: false, explore: false, longueVue: null, journal: entree(e, `Au tour ${deNom(HEROS[joueur].nom)}.`) }
+      }),
+    mancheSuivante: () =>
+      set((e) => {
+        if (e.joueur !== OMBRE || e.ombre !== 'fini' || e.choix || e.statut !== 'en-cours') return e
+        const manche = e.manche + 1
+        return { manche, joueur: 0, ombre: null, deplace: false, explore: false, resultat: null, journal: entree(e, `Manche ${manche} : au tour ${deNom(HEROS[0].nom)}.`) }
+      }),
     resoudre: (heros, etape) =>
       set((e) => {
         const cle = `${heros}-${etape}`
@@ -301,7 +360,8 @@ export const useJeu = create<EtatJeu>((set, get) => {
       }),
 
     choisirVue: (vue) => set((e) => ({ vue, demandeVue: e.demandeVue + 1 })),
-    deplacerFigurine: (heros, emplacement) => set((e) => ({ figurines: { ...e.figurines, [heros]: emplacement } })),
+    deplacerFigurine: (heros, emplacement) =>
+      set((e) => (e.figurines[heros] === emplacement ? e : { figurines: { ...e.figurines, [heros]: emplacement }, deplace: e.deplace || heros === herosActif(e) })),
     poserJeton: (emplacement) => {
       set((e) => (totalBrume(e.jetons) >= BRUME_MAX ? e : { jetons: ajouter(e.jetons, emplacement, 1) }))
       get().verifierFin()
@@ -364,7 +424,9 @@ export const useJeu = create<EtatJeu>((set, get) => {
       const e = get()
       if (!e.de.roule || !e.de.type) return
       const { face, type } = e.de
+      const tourOmbre = e.joueur === OMBRE
       set({ de: { ...e.de, roule: false } })
+      if (tourOmbre) set({ ombre: type === 'ombre' ? 'evenement' : 'fini' })
       if (e.statut !== 'en-cours') return
 
       if (type === 'ombre') {
@@ -453,14 +515,7 @@ export const useJeu = create<EtatJeu>((set, get) => {
       }),
     distribuerCartes: () =>
       set((e) => {
-        const rangs: Partial<Record<HerosId, number>> = {}
-        const cartes: Cartes = {}
-        CARTES.forEach((c, i) => {
-          const joueur = destinataireCarte(c)
-          const rang = rangs[joueur] ?? 0
-          rangs[joueur] = rang + 1
-          cartes[c.id] = { ...placeDansZone(joueur, rang), recto: false, ordre: i }
-        })
+        const cartes = cartesDistribuees()
         return { cartes, journal: entree(e, 'Cartes vérité distribuées : 3 par joueur.') }
       }),
     ramasserCartes: () => set({ cartes: cartesEnPioche() }),
@@ -495,6 +550,11 @@ useJeu.subscribe((e) => {
     resultat: e.resultat,
     choix: e.choix,
     resolues: e.resolues,
+    manche: e.manche,
+    joueur: e.joueur,
+    deplace: e.deplace,
+    explore: e.explore,
+    ombre: e.ombre,
   })
 })
 

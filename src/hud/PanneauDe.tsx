@@ -76,13 +76,9 @@ function ChoixEnCours() {
 
 export default function PanneauDe() {
   const brume = useJeu((e) => totalBrume(e.jetons))
-  const lancerDe = useJeu((e) => e.lancerDe)
-  const roule = useJeu((e) => e.de.roule)
   const enCours = useJeu((e) => e.statut === 'en-cours')
-  const choix = useJeu((e) => e.choix)
   const bouclier = useJeu((e) => e.bouclier)
   const journal = useJeu((e) => e.journal)
-  const bloque = !enCours || roule || choix !== null
   const alerte = enCours && brume >= BRUME_MAX - 3
 
   return (
@@ -101,15 +97,6 @@ export default function PanneauDe() {
       </div>
       {bouclier && <p className="note">Bouclier sur {HEROS.find((h) => h.id === bouclier)?.ile} pour le prochain tour de l'Ombre.</p>}
 
-      <h2 className="intertitre">Le dé</h2>
-      <div className="rangee">
-        <button className="bouton-ombre" onClick={() => lancerDe('ombre')} disabled={bloque}>
-          Tour de l'Ombre
-        </button>
-        <button onClick={() => lancerDe('evenement')} disabled={bloque}>
-          Événement du dé
-        </button>
-      </div>
       <Resultat />
       <ChoixEnCours />
 

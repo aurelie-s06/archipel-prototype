@@ -42,21 +42,14 @@ export default function PanneauPartie() {
         {etat.finA ? (
           <button onClick={etat.pause}>Pause</button>
         ) : (
-          <button className="principal" onClick={etat.demarrer} disabled={!enCours || etat.restantMs <= 0}>
-            {commencee ? 'Reprendre' : 'Démarrer'}
+          <button className="principal" onClick={etat.demarrer} disabled={!enCours || !commencee || etat.restantMs <= 0}>
+            Reprendre
           </button>
         )}
         <button className="discret" onClick={nouvellePartie}>
           Nouvelle partie
         </button>
       </div>
-      {!commencee && (
-        <label className="reglage">
-          Durée
-          <input type="number" min={5} max={120} value={etat.dureeMin} onChange={(e) => etat.changerDuree(Number(e.target.value))} />
-          min
-        </label>
-      )}
 
       <h2 className="intertitre">Étape</h2>
       <div className="etapes">
@@ -73,13 +66,6 @@ export default function PanneauPartie() {
             <span className="etape-avancement">{HEROS.filter((h) => etat.resolues[`${h.id}-${et.numero}`]).length}/4</span>
           </button>
         ))}
-      </div>
-      <h2 className="intertitre">Cartes vérité</h2>
-      <div className="rangee">
-        <button onClick={etat.distribuerCartes}>Distribuer</button>
-        <button className="discret" onClick={etat.ramasserCartes}>
-          Ramasser
-        </button>
       </div>
     </section>
   )

@@ -108,44 +108,79 @@
   color: var(--encre);
 }
 
-.lv-rubans {
-  position: absolute;
-  top: 0;
-  right: 84px;
+.lv-onglets {
   display: flex;
-  gap: 8px;
-  z-index: 2;
+  align-self: flex-end;
+  gap: 2px;
+  margin-left: auto;
+  margin-right: 56px;
+  border-bottom: 1px solid rgba(42, 33, 24, 0.2);
 }
 
-.lv .lv-ruban {
-  width: 104px;
-  padding: 14px 6px 26px;
+.lv .lv-onglet {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 10px;
   border: none;
   border-radius: 0;
-  background: var(--couleur);
-  color: #fff;
+  background: transparent;
+  color: var(--encre-douce);
   font-family: var(--titre);
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
-  box-shadow: inset 0 -30px 30px -20px rgba(0, 0, 0, 0.2);
-  transform: translateY(-18px);
-  filter: saturate(0.75) brightness(0.9);
-  transition: transform 0.2s ease, filter 0.2s;
+  font-size: 1.15rem;
+  font-weight: 600;
+  opacity: 0.75;
+  transition: opacity 0.15s, color 0.15s;
 }
 
-.lv .lv-ruban:hover:not(:disabled) {
+.lv .lv-onglet::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 2px 2px 0 0;
+  background: var(--couleur);
+  transform: scaleX(0);
+  transition: transform 0.2s ease;
+}
+
+.lv .lv-onglet:hover:not(:disabled) {
+  background: transparent;
+  color: var(--encre);
+  opacity: 1;
+}
+
+.lv .lv-onglet.actif {
+  color: var(--encre);
+  opacity: 1;
+}
+
+.lv .lv-onglet.actif::after {
+  transform: scaleX(1);
+}
+
+.lv-onglet-pastille {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
   background: var(--couleur);
   color: #fff;
-  transform: translateY(-8px);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
-.lv .lv-ruban.actif {
-  transform: translateY(0);
-  filter: none;
-  padding-bottom: 34px;
+.lv-onglet-tour {
+  font-family: var(--texte-livre);
+  font-style: italic;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--couleur);
 }
 
 .lv-entete {
@@ -153,7 +188,6 @@
   align-items: center;
   gap: 20px;
   padding: 30px 40px 18px;
-  padding-right: 540px;
 }
 
 .lv-sceau {
@@ -888,13 +922,13 @@
 
 @media (max-width: 1100px) {
   .lv-entete {
-    padding-right: 40px;
-    padding-top: 84px;
+    flex-wrap: wrap;
   }
 
-  .lv-rubans {
-    left: 40px;
-    right: auto;
+  .lv-onglets {
+    order: 3;
+    width: 100%;
+    margin: 0;
   }
 }
 
@@ -912,19 +946,19 @@
     overflow-y: auto;
   }
 
-  .lv .lv-ruban {
-    width: 25%;
-    font-size: 0.95rem;
+  .lv .lv-onglet {
+    flex: 1;
+    justify-content: center;
+    padding: 8px 4px 10px;
+    font-size: 1rem;
   }
 
-  .lv-rubans {
-    left: 12px;
-    right: 12px;
-    gap: 4px;
+  .lv-onglet-tour {
+    display: none;
   }
 
   .lv-entete {
-    padding: 80px 20px 14px;
+    padding: 24px 20px 14px;
   }
 
   .lv-identite h2 {

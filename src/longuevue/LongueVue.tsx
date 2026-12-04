@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { CARTES, CICATRICES, COULEURS_CARTES, ETAPES, HEROS, destinataireCarte, type HerosId } from '../data'
-import { etapeDebloquee, herosEnAttente, useJeu } from '../store'
+import { etapeDebloquee, herosActif, herosEnAttente, useJeu } from '../store'
 import { ENIGMES, INDICES, type Indice } from './contenu'
 import type { ProprietesEnigme } from './commun'
 import { Balance, Chaudron, Faisceau, Vannes } from './etape1'
@@ -124,6 +124,7 @@ export default function LongueVue() {
   const resolues = useJeu((e) => e.resolues)
   const resoudre = useJeu((e) => e.resoudre)
   const enCours = useJeu((e) => e.statut === 'en-cours')
+  const actif = useJeu(herosActif)
 
   useEffect(() => {
     if (!ouverte) return
@@ -142,20 +143,6 @@ export default function LongueVue() {
   return (
     <div className="lv-fond" onPointerDown={(e) => e.target === e.currentTarget && ouvrir(null)}>
       <aside className="lv" style={{ '--couleur': heros.couleur } as React.CSSProperties} aria-label={`Longue-vue de ${heros.nom}`}>
-        <nav className="lv-rubans" aria-label="Changer de héros">
-          {HEROS.map((h) => (
-            <button
-              key={h.id}
-              className={`lv-ruban${h.id === ouverte ? ' actif' : ''}`}
-              style={{ '--couleur': h.couleur } as React.CSSProperties}
-              onClick={() => ouvrir(h.id)}
-              aria-pressed={h.id === ouverte}
-            >
-              {h.nom}
-            </button>
-          ))}
-        </nav>
-
         <header className="lv-entete">
           <span className="lv-sceau" aria-hidden="true">
             {heros.nom[0]}
@@ -166,6 +153,23 @@ export default function LongueVue() {
               {heros.titre} <span>·</span> {heros.ile}
             </p>
           </div>
+          <nav className="lv-onglets" aria-label="Changer de héros">
+            {HEROS.map((h) => (
+              <button
+                key={h.id}
+                className={`lv-onglet${h.id === ouverte ? ' actif' : ''}`}
+                style={{ '--couleur': h.couleur } as React.CSSProperties}
+                onClick={() => ouvrir(h.id)}
+                aria-pressed={h.id === ouverte}
+              >
+                <span className="lv-onglet-pastille" aria-hidden="true">
+                  {h.nom[0]}
+                </span>
+                {h.nom}
+                {h.id === actif && <span className="lv-onglet-tour">joue</span>}
+              </button>
+            ))}
+          </nav>
           <button className="lv-fermer" onClick={() => ouvrir(null)} aria-label="Refermer la longue-vue">
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />

@@ -1,4 +1,6 @@
 import { HEROS } from './data'
+import Accueil from './hud/Accueil'
+import BandeauTour from './hud/BandeauTour'
 import BoutonSon from './hud/BoutonSon'
 import EcranFin from './hud/EcranFin'
 import PanneauDe from './hud/PanneauDe'
@@ -6,7 +8,8 @@ import useSons from './hud/useSons'
 import LongueVue from './longuevue/LongueVue'
 import PanneauPartie from './hud/PanneauPartie'
 import Scene from './scene/Scene'
-import { useJeu } from './store'
+import { herosActif, useJeu } from './store'
+import './hud/tour.css'
 
 export default function App() {
   const vue = useJeu((e) => e.vue)
@@ -14,9 +17,11 @@ export default function App() {
   const longueVue = useJeu((e) => e.longueVue)
   useSons()
   const ouvrirLongueVue = useJeu((e) => e.ouvrirLongueVue)
+  const actif = useJeu(herosActif)
+  const accueil = useJeu((e) => !e.commencee && e.statut === 'en-cours')
 
   return (
-    <main className="app">
+    <main className={`app${accueil ? ' app-accueil' : ''}`}>
       <Scene />
       <div className="hud-colonnes">
         <div className="hud-colonne">
@@ -30,8 +35,10 @@ export default function App() {
           <PanneauDe />
         </div>
       </div>
+      <BandeauTour />
       <LongueVue />
       <EcranFin />
+      <Accueil />
       <div className="hud-bas">
         <button onClick={() => choisirVue(vue === 'dessus' ? 'table' : 'dessus')}>
           {vue === 'dessus' ? 'Vue de la table' : 'Vue du dessus'}
@@ -42,7 +49,8 @@ export default function App() {
           {HEROS.map((h) => (
             <button
               key={h.id}
-              className={longueVue === h.id ? 'actif' : ''}
+              className={`${longueVue === h.id ? 'actif' : ''}${actif === h.id ? ' a-son-tour' : ''}`}
+              title={actif === h.id ? `${h.nom} joue` : undefined}
               style={{ '--couleur': h.couleur } as React.CSSProperties}
               onClick={() => ouvrirLongueVue(longueVue === h.id ? null : h.id)}
             >
@@ -50,7 +58,7 @@ export default function App() {
             </button>
           ))}
         </div>
-        <p className="aide">Glisser une pièce pour la déplacer · cliquer une carte pour la retourner · glisser le fond pour tourner</p>
+        <p className="aide">Glisser sa figurine pour la déplacer · cliquer une carte pour la retourner · glisser le fond pour tourner</p>
       </div>
     </main>
   )
