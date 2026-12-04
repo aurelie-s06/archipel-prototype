@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ETAPES } from '../data'
+import { ETAPES, HEROS } from '../data'
 import { partieCommencee, useJeu } from '../store'
 import { MINUTE, formater, restantDe } from '../temps'
 
@@ -70,14 +70,10 @@ export default function PanneauPartie() {
           >
             <span className="etape-numero">{et.numero}</span>
             <span className="etape-titre">{et.titre}</span>
+            <span className="etape-avancement">{HEROS.filter((h) => etat.resolues[`${h.id}-${et.numero}`]).length}/4</span>
           </button>
         ))}
       </div>
-      {enCours && etat.etape === 2 && (
-        <button className="pleine-largeur pointille" onClick={etat.erreurCarte}>
-          Mauvaise carte vérité (+1 brume)
-        </button>
-      )}
       <h2 className="intertitre">Cartes vérité</h2>
       <div className="rangee">
         <button onClick={etat.distribuerCartes}>Distribuer</button>
@@ -85,11 +81,6 @@ export default function PanneauPartie() {
           Ramasser
         </button>
       </div>
-      {enCours && etat.etape === 4 && (
-        <button className="pleine-largeur principal" onClick={etat.victoire}>
-          Allumer le Grand Phare
-        </button>
-      )}
     </section>
   )
 }

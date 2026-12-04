@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { BONUS, BRUME_MAX, CARTES, DUREE_PAR_DEFAUT, ETAPES, FRAGMENTS, HEROS, MALUS, brumesPourDe, destinataireCarte, type Evenement, type HerosId, type Symbole } from './data'
 import { BRUME_QUAI, CASES, EMPLACEMENTS, ENCOCHES, ILES, PIOCHE, limiterATable, placeDansZone } from './plateau'
+import { ENIGMES } from './longuevue/contenu'
 import { charger, sauver } from './storage'
 import { MINUTE, formater, restantDe } from './temps'
 
@@ -60,6 +61,7 @@ interface Partie {
   journal: Entree[]
   resultat: Resultat | null
   choix: Choix
+  resolues: Record<string, boolean>
 }
 
 interface De {
@@ -75,6 +77,9 @@ interface EtatJeu extends Pieces, Partie {
   de: De
   marques: { ids: string[]; id: number }
   clignote: number
+  longueVue: HerosId | null
+  ouvrirLongueVue: (heros: HerosId | null) => void
+  resoudre: (heros: HerosId, etape: number) => void
   choisirVue: (vue: Vue) => void
   deplacerFigurine: (heros: HerosId, emplacement: string) => void
   poserJeton: (emplacement: string) => void
@@ -156,6 +161,7 @@ function partieInitiale(dureeMin = DUREE_PAR_DEFAUT): Partie {
     journal: [],
     resultat: null,
     choix: null,
+    resolues: {},
   }
 }
 
@@ -198,6 +204,7 @@ function chargerPartie(): Partie {
   const sauve = charger<Partial<Partie>>(CLE_PARTIE, {})
   const partie = { ...partieInitiale(), ...sauve }
   if (!Array.isArray(partie.journal)) partie.journal = []
+  if (typeof partie.resolues !== 'object' || partie.resolues === null) partie.resolues = {}
   return partie
 }
 
@@ -219,6 +226,10 @@ function melanger<T>(liste: T[]) {
 function entree(p: Partie, texte: string, type: TypeEntree = 'info'): Entree[] {
   const e = { id: `${Date.now()}-${Math.random()}`, chrono: formater(restantDe(p)), texte, type }
   return [e, ...p.journal].slice(0, 80)
+}
+
+function enigmeTitre(etape: number, heros: HerosId) {
+  return ENIGMES[etape]?.[heros]?.titre ?? `étape ${etape}`
 }
 
 function nomIle(id: HerosId | null) {
@@ -261,6 +272,18 @@ export const useJeu = create<EtatJeu>((set, get) => {
     de: { id: 0, type: null, face: 1, roule: false },
     marques: { ids: [], id: 0 },
     clignote: 0,
+    longueVue: null,
+    ouvrirLongueVue: (heros) => set({ longueVue: heros }),
+    resoudre: (heros, etape) =>
+      set((e) => {
+        const cle = `${heros}-${etape}`
+        if (e.resolues[cle]) return e
+        const resolues = { ...e.resolues, [cle]: true }
+        const nom = HEROS.find((h) => h.id === heros)!.nom
+        let journal = entree(e, `${nom} a résolu « ${enigmeTitre(etape, heros)} ».`, 'bonus')
+        if (HEROS.every((h) => resolues[`${h.id}-${etape}`])) journal = entree({ ...e, journal }, `Étape ${etape} terminée par toute l'équipe !`, 'bonus')
+        return { resolues, journal }
+      }),
 
     choisirVue: (vue) => set((e) => ({ vue, demandeVue: e.demandeVue + 1 })),
     deplacerFigurine: (heros, emplacement) => set((e) => ({ figurines: { ...e.figurines, [heros]: emplacement } })),
@@ -454,6 +477,7 @@ useJeu.subscribe((e) => {
     journal: e.journal,
     resultat: e.resultat,
     choix: e.choix,
+    resolues: e.resolues,
   })
 })
 

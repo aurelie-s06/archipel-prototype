@@ -1,0 +1,48 @@
+import { useEffect, useState } from 'react'
+
+export interface ProprietesEnigme {
+  resolu: boolean
+  resoudre: () => void
+}
+
+export type Retour = { type: 'ok' | 'erreur' | 'info'; texte: string } | null
+
+export function useRetour() {
+  const [retour, setRetour] = useState<Retour>(null)
+  useEffect(() => {
+    if (!retour || retour.type === 'ok') return
+    const id = setTimeout(() => setRetour(null), 3500)
+    return () => clearTimeout(id)
+  }, [retour])
+  return [retour, setRetour] as const
+}
+
+export function Message({ retour }: { retour: Retour }) {
+  if (!retour) return null
+  return (
+    <p className={`lv-message lv-message-${retour.type}`} role="status">
+      {retour.texte}
+    </p>
+  )
+}
+
+export function Reussite({ texte, children }: { texte: string; children?: React.ReactNode }) {
+  return (
+    <div className="lv-reussite">
+      <p className="lv-reussite-titre">✓ {texte}</p>
+      {children}
+    </div>
+  )
+}
+
+export function sansAccents(texte: string) {
+  return texte
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .trim()
+    .toUpperCase()
+}
+
+export function egal<T>(a: T[], b: T[]) {
+  return a.length === b.length && a.every((v, i) => v === b[i])
+}
