@@ -114,3 +114,35 @@ export function textureBrume() {
   brume.colorSpace = THREE.SRGBColorSpace
   return brume
 }
+
+const POINTS_DE: Record<number, [number, number][]> = {
+  1: [[0.5, 0.5]],
+  2: [[0.27, 0.27], [0.73, 0.73]],
+  3: [[0.27, 0.27], [0.5, 0.5], [0.73, 0.73]],
+  4: [[0.27, 0.27], [0.73, 0.27], [0.27, 0.73], [0.73, 0.73]],
+  5: [[0.27, 0.27], [0.73, 0.27], [0.5, 0.5], [0.27, 0.73], [0.73, 0.73]],
+  6: [[0.27, 0.25], [0.73, 0.25], [0.27, 0.5], [0.73, 0.5], [0.27, 0.75], [0.73, 0.75]],
+}
+
+export function textureFaceDe(valeur: number) {
+  const taille = 256
+  const canvas = document.createElement('canvas')
+  canvas.width = taille
+  canvas.height = taille
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = '#f3eee2'
+  ctx.fillRect(0, 0, taille, taille)
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.08)'
+  ctx.lineWidth = 10
+  ctx.strokeRect(0, 0, taille, taille)
+  ctx.fillStyle = valeur === 1 ? '#8e2e2a' : '#1f2433'
+  for (const [x, y] of POINTS_DE[valeur]) {
+    ctx.beginPath()
+    ctx.arc(x * taille, y * taille, valeur === 1 ? 30 : 22, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 8
+  return texture
+}

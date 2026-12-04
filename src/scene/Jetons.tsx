@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { BRUME_MAX } from '../data'
 import { useGlisse } from '../glisse'
@@ -15,8 +15,17 @@ const PAR_PILE = 6
 function Pile({ x, y, z, nombre, origine }: { x: number; y: number; z: number; nombre: number; origine: string }) {
   const saisir = useSaisie()
   if (nombre <= 0) return null
+  const surAppui = (e: ThreeEvent<PointerEvent>) => {
+    const jeu = useJeu.getState()
+    if (jeu.choix?.type === 'cristal') {
+      e.stopPropagation()
+      if (origine !== 'reserve') jeu.retirerCristal(origine)
+      return
+    }
+    saisir(e, { type: 'jeton', origine, x: 0, z: 0 })
+  }
   return (
-    <group position={[x, y, z]} onPointerDown={(e) => saisir(e, { type: 'jeton', origine, x: 0, z: 0 })} {...survol}>
+    <group position={[x, y, z]} onPointerDown={surAppui} {...survol}>
       {Array.from({ length: nombre }, (_, i) => (
         <mesh key={i} position={[0, EPAISSEUR_JETON * (i + 0.5), 0]} rotation={[0, i * 0.7, 0]} castShadow receiveShadow>
           <cylinderGeometry args={[RAYON_JETON, RAYON_JETON, EPAISSEUR_JETON * 0.92, 32]} />

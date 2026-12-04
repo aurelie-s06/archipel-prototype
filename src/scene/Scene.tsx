@@ -1,6 +1,8 @@
 import { Canvas } from '@react-three/fiber'
 import * as THREE from 'three'
 import Camera from './Camera'
+import De from './De'
+import Marques from './Marques'
 import Figurines from './Figurines'
 import Glisseur from './Glisseur'
 import Jetons from './Jetons'
@@ -40,6 +42,8 @@ export default function Scene() {
       <Jetons />
       <Figurines />
       <Glisseur />
+      <De />
+      <Marques />
       <Camera />
     </Canvas>
   )

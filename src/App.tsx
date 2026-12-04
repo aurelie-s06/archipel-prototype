@@ -1,43 +1,40 @@
-import { BRUME_MAX } from './data'
+import PanneauDe from './hud/PanneauDe'
+import PanneauPartie from './hud/PanneauPartie'
 import Scene from './scene/Scene'
-import { totalBrume, useJeu } from './store'
+import { useJeu } from './store'
 
 export default function App() {
   const vue = useJeu((e) => e.vue)
   const choisirVue = useJeu((e) => e.choisirVue)
-  const brume = useJeu((e) => totalBrume(e.jetons))
-  const remettreEnPlace = useJeu((e) => e.remettreEnPlace)
-
-  function reinitialiser() {
-    if (window.confirm('Remettre les figurines sur leur case de départ et les jetons brume dans la réserve ?')) remettreEnPlace()
-  }
+  const statut = useJeu((e) => e.statut)
+  const motif = useJeu((e) => e.motif)
 
   return (
     <main className="app">
       <Scene />
-      <header className="hud hud-haut">
-        <div className="titre">
-          <p className="surtitre">Prototype · SAÉ 5</p>
-          <h1>L'Archipel</h1>
+      <div className="hud-colonnes">
+        <div className="hud-colonne">
+          <header className="titre">
+            <p className="surtitre">Prototype · SAÉ 5</p>
+            <h1>L'Archipel</h1>
+          </header>
+          <PanneauPartie />
         </div>
-        <div className="compteur" aria-live="polite">
-          <span className="compteur-libelle">Brume</span>
-          <span className="compteur-valeur">
-            {brume}
-            <small> / {BRUME_MAX}</small>
-          </span>
+        <div className="hud-colonne">
+          <PanneauDe />
         </div>
-      </header>
-      <div className="hud hud-bas">
+      </div>
+      {statut !== 'en-cours' && (
+        <div className={`bandeau bandeau-${statut}`} role="status">
+          <strong>{statut === 'victoire' ? 'Victoire' : 'Défaite'}</strong>
+          <span>{motif}</span>
+        </div>
+      )}
+      <div className="hud-bas">
         <button onClick={() => choisirVue(vue === 'dessus' ? 'table' : 'dessus')}>
           {vue === 'dessus' ? 'Vue de la table' : 'Vue du dessus'}
         </button>
-        <button className="discret" onClick={reinitialiser}>
-          Remettre en place
-        </button>
-        <p className="aide">
-          Glisser une figurine ou un jeton pour le déplacer · jeton lâché hors du plateau : retour à la réserve · glisser le fond pour tourner
-        </p>
+        <p className="aide">Glisser une figurine ou un jeton pour le déplacer · jeton lâché hors du plateau : retour à la réserve · glisser le fond pour tourner</p>
       </div>
     </main>
   )

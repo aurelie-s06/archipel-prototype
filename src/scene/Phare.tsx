@@ -16,7 +16,9 @@ function rayonA(h: number) {
 
 export default function Phare() {
   const brume = useJeu((e) => totalBrume(e.jetons))
-  const cible = lumiereDuPhare(brume)
+  const statut = useJeu((e) => e.statut)
+  const clignote = useJeu((e) => e.clignote)
+  const cible = lumiereDuPhare(brume, statut)
   const lumiere = useRef(cible)
   const rotation = useRef<THREE.Group>(null)
   const ampoule = useRef<THREE.PointLight>(null)
@@ -35,13 +37,14 @@ export default function Phare() {
 
   useFrame((_, dt) => {
     lumiere.current += (cible - lumiere.current) * Math.min(1, dt * 3)
-    const l = lumiere.current
+    const depuis = Date.now() - clignote
+    const l = depuis < 1600 && Math.floor(depuis / 160) % 2 === 0 ? lumiere.current * 0.1 : lumiere.current
     if (rotation.current) rotation.current.rotation.y -= dt * 0.6
     if (ampoule.current) ampoule.current.intensity = 6 * l
     if (projecteur.current) projecteur.current.intensity = 40 * l
     if (verre.current) verre.current.emissiveIntensity = 0.3 + 3.2 * l
-    if (faisceau.current) faisceau.current.opacity = 0.22 * l
-    if (halo.current) halo.current.opacity = 0.35 * l
+    if (faisceau.current) faisceau.current.opacity = 0.22 * Math.min(l, 1.3)
+    if (halo.current) halo.current.opacity = 0.35 * Math.min(l, 1.4)
   })
 
   const bandes = [0.45, 1.15, 1.85]

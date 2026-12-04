@@ -100,3 +100,5 @@ export const ENCOCHES = [
   { id: 'sud', nom: 'Sud', x: 0, z: 0.85 },
   { id: 'ouest', nom: 'Ouest', x: -0.85, z: 0 },
 ]
+
+export const PLATEAU_DE = { x: -7.3, z: 1.5 }
