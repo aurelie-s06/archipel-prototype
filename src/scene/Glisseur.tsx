@@ -1,0 +1,69 @@
+import { useEffect, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import * as THREE from 'three'
+import { useGlisse } from '../glisse'
+import { EMPLACEMENTS, EPAISSEUR_JETON, RESERVE } from '../plateau'
+import { useJeu } from '../store'
+
+const PLAN = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.3)
+
+export default function Glisseur() {
+  const camera = useThree((e) => e.camera)
+  const gl = useThree((e) => e.gl)
+  const controles = useThree((e) => e.controls) as unknown as { enabled: boolean } | null
+  const actif = useGlisse((e) => e.glisse !== null)
+
+  useEffect(() => {
+    if (!actif) {
+      if (controles) controles.enabled = true
+      return
+    }
+    const rayon = new THREE.Raycaster()
+    const ndc = new THREE.Vector2()
+    const point = new THREE.Vector3()
+
+    const bouger = (ev: PointerEvent) => {
+      const r = gl.domElement.getBoundingClientRect()
+      ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1)
+      rayon.setFromCamera(ndc, camera)
+      if (rayon.ray.intersectPlane(PLAN, point)) useGlisse.getState().bouger(point.x, point.z)
+    }
+    const lacher = () => {
+      useGlisse.getState().lacher()
+      document.body.style.cursor = ''
+    }
+
+    window.addEventListener('pointermove', bouger)
+    window.addEventListener('pointerup', lacher)
+    window.addEventListener('pointercancel', lacher)
+    return () => {
+      window.removeEventListener('pointermove', bouger)
+      window.removeEventListener('pointerup', lacher)
+      window.removeEventListener('pointercancel', lacher)
+    }
+  }, [actif, camera, gl, controles])
+
+  return <Surbrillance />
+}
+
+function Surbrillance() {
+  const cible = useGlisse((e) => e.cible)
+  const jetons = useJeu((e) => e.jetons)
+  const anneau = useRef<THREE.Mesh>(null)
+
+  useFrame(({ clock }) => {
+    if (anneau.current) anneau.current.scale.setScalar(1 + 0.08 * Math.sin(clock.elapsedTime * 6))
+  })
+
+  if (!cible) return null
+  const place = cible === 'reserve' ? { x: RESERVE.x, y: 0, z: RESERVE.z } : EMPLACEMENTS[cible]
+  const rayon = cible === 'reserve' ? 0.8 : 0.36
+  const y = place.y + (cible === 'reserve' ? 0 : (jetons[cible] ?? 0) * EPAISSEUR_JETON) + 0.02
+
+  return (
+    <mesh ref={anneau} position={[place.x, y, place.z]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={3}>
+      <ringGeometry args={[rayon - 0.05, rayon, 48]} />
+      <meshBasicMaterial color="#ffe27a" transparent opacity={0.9} depthTest={false} toneMapped={false} />
+    </mesh>
+  )
+}

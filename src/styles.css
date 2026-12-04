@@ -107,3 +107,42 @@ button:active {
     display: none;
   }
 }
+
+.hud-haut {
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.compteur {
+  display: grid;
+  justify-items: end;
+  background: var(--panneau);
+  border: 1px solid var(--bord);
+  border-radius: 12px;
+  padding: 0.5rem 0.9rem;
+  backdrop-filter: blur(8px);
+}
+
+.compteur-libelle {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.7rem;
+  color: var(--texte-doux);
+}
+
+.compteur-valeur {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.compteur-valeur small {
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--texte-doux);
+}
+
+button.discret {
+  background: transparent;
+  color: var(--texte-doux);
+}

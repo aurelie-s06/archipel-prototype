@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
-import { DISTANCE_ILE, ENCOCHES, HAUT_ILE, HAUT_QUAI, ILES, RAYON_ILE, RAYON_MER, RAYON_QUAI, type IlePlateau } from '../plateau'
+import { BRUME_QUAI, DISTANCE_ILE, ENCOCHES, HAUT_ILE, HAUT_QUAI, ILES, PLACES_QUAI, RAYON_ILE, RAYON_MER, RAYON_QUAI, type IlePlateau } from '../plateau'
 import Etiquette from './Etiquette'
 
 const HAUT_MER = 0.04
@@ -133,6 +133,16 @@ function Quai() {
           </mesh>
         </group>
       ))}
+      {PLACES_QUAI.map((p) => (
+        <mesh key={p.id} position={[p.x, HAUT_QUAI + 0.006, p.z]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.17, 0.21, 40]} />
+          <meshStandardMaterial color="#c9ccd3" roughness={0.8} />
+        </mesh>
+      ))}
+      <mesh position={[BRUME_QUAI.x, HAUT_QUAI + 0.006, BRUME_QUAI.z]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.21, 40]} />
+        <meshStandardMaterial color="#6b707b" roughness={0.9} />
+      </mesh>
     </group>
   )
 }

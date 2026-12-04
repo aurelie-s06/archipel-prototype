@@ -94,3 +94,23 @@ export function textureDegrade() {
   ctx.fillRect(0, 0, 4, 256)
   return new THREE.CanvasTexture(canvas)
 }
+
+let brume: THREE.CanvasTexture | null = null
+
+export function textureBrume() {
+  if (brume) return brume
+  const taille = 128
+  const canvas = document.createElement('canvas')
+  canvas.width = taille
+  canvas.height = taille
+  const ctx = canvas.getContext('2d')!
+  const degrade = ctx.createRadialGradient(taille / 2, taille / 2, 0, taille / 2, taille / 2, taille / 2)
+  degrade.addColorStop(0, 'rgba(255, 255, 255, 1)')
+  degrade.addColorStop(0.45, 'rgba(255, 255, 255, 0.55)')
+  degrade.addColorStop(1, 'rgba(255, 255, 255, 0)')
+  ctx.fillStyle = degrade
+  ctx.fillRect(0, 0, taille, taille)
+  brume = new THREE.CanvasTexture(canvas)
+  brume.colorSpace = THREE.SRGBColorSpace
+  return brume
+}
