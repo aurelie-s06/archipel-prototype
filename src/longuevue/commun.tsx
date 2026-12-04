@@ -34,7 +34,8 @@ export function Message({ retour }: { retour: Retour }) {
 export function Reussite({ texte, children }: { texte: string; children?: React.ReactNode }) {
   return (
     <div className="lv-reussite">
-      <p className="lv-reussite-titre">✓ {texte}</p>
+      <span className="lv-tampon">Résolue</span>
+      <p className="lv-reussite-titre">{texte}</p>
       {children}
     </div>
   )

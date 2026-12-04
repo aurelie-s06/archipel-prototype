@@ -1,11 +1,13 @@
+import { useEffect } from 'react'
 import { CARTES, CICATRICES, COULEURS_CARTES, ETAPES, HEROS, destinataireCarte, type HerosId } from '../data'
-import { useJeu } from '../store'
+import { etapeDebloquee, herosEnAttente, useJeu } from '../store'
 import { ENIGMES, INDICES, type Indice } from './contenu'
 import type { ProprietesEnigme } from './commun'
 import { Balance, Chaudron, Faisceau, Vannes } from './etape1'
 import { Cicatrice } from './etape2'
 import { Constellation, Cristaux, Dalles, Engrenages } from './etape3'
 import { Anneaux, Inclinaison, Miroirs, Verrou } from './etape4'
+import './longuevue.css'
 
 const COMPOSANTS: Record<number, Partial<Record<HerosId, (p: ProprietesEnigme) => React.ReactNode>>> = {
   1: { ignis: Vannes, vespera: Chaudron, aria: Balance, sombrelune: Faisceau },
@@ -13,8 +15,19 @@ const COMPOSANTS: Record<number, Partial<Record<HerosId, (p: ProprietesEnigme) =
   4: { ignis: Anneaux, vespera: Inclinaison, aria: Miroirs, sombrelune: Verrou },
 }
 
+const ROMAINS = ['I', 'II', 'III', 'IV']
+
 function herosDe(id: HerosId) {
   return HEROS.find((h) => h.id === id)!
+}
+
+function Cadenas() {
+  return (
+    <svg className="lv-cadenas" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
+    </svg>
+  )
 }
 
 function Indices({ heros, etape }: { heros: HerosId; etape: number }) {
@@ -25,21 +38,43 @@ function Indices({ heros, etape }: { heros: HerosId; etape: number }) {
       pour: 'sombrelune',
       texte: resolues[`${heros}-2`]
         ? `Dicte ton mot de lumière : ${CICATRICES[heros].mot}.`
-        : 'Ton mot de lumière apparaîtra quand tu auras refermé ta cicatrice (étape 2).',
+        : 'Ton mot de lumière apparaîtra quand tu auras refermé ta cicatrice.',
     })
   }
   if (etape === 4 && heros === 'sombrelune') {
-    liste.push({ pour: 'sombrelune', texte: 'Pour ton verrou : regarde les fragments encastrés au pied du phare, sur le plateau.' })
+    liste.push({ pour: 'sombrelune', texte: 'Pour ton verrou, observe les fragments encastrés au pied du phare, sur le plateau.' })
   }
 
   return (
-    <ul className="lv-indices">
+    <ol className="lv-notes">
       {liste.map((indice, i) => {
         const allie = herosDe(indice.pour)
         return (
           <li key={i} style={{ '--couleur': allie.couleur } as React.CSSProperties}>
-            <span className="lv-indice-pour">{indice.pour === heros ? 'Pour toi' : `Pour ${allie.nom}`}</span>
-            {indice.texte}
+            <span className="lv-note-pour">{indice.pour === heros ? 'Note pour toi-même' : `À dire à ${allie.nom}`}</span>
+            <p>{indice.texte}</p>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+function CartesEnMain({ heros }: { heros: HerosId }) {
+  const main = CARTES.filter((c) => destinataireCarte(c) === heros)
+  return (
+    <ul className="lv-main">
+      {main.map((c) => {
+        const proprietaire = herosDe(c.heros)
+        return (
+          <li key={c.id} style={{ '--couleur': proprietaire.couleur } as React.CSSProperties}>
+            <span className="lv-main-lettre">{c.lettre}</span>
+            <div>
+              <p className="lv-main-pour">
+                Carte {COULEURS_CARTES[c.heros].toLowerCase()}, à lire à {proprietaire.nom}
+              </p>
+              <p className="lv-main-texte">« {c.texte} »</p>
+            </div>
           </li>
         )
       })}
@@ -47,23 +82,37 @@ function Indices({ heros, etape }: { heros: HerosId; etape: number }) {
   )
 }
 
-function CartesEnMain({ heros }: { heros: HerosId }) {
-  const main = CARTES.filter((c) => destinataireCarte(c) === heros)
+function Equipe({ etape }: { etape: number }) {
+  const resolues = useJeu((e) => e.resolues)
+  const changerEtape = useJeu((e) => e.changerEtape)
+  const enCours = useJeu((e) => e.statut === 'en-cours')
+  const attente = herosEnAttente(resolues, etape)
+
   return (
-    <ul className="lv-cartes">
-      {main.map((c) => {
-        const proprietaire = herosDe(c.heros)
-        return (
-          <li key={c.id} style={{ '--couleur': proprietaire.couleur } as React.CSSProperties}>
-            <span className="lv-carte-entete">
-              <span className="lv-carte-lettre">{c.lettre}</span>
-              Carte {COULEURS_CARTES[c.heros].toLowerCase()} · à lire à {proprietaire.nom}
+    <footer className="lv-equipe">
+      <div className="lv-sceaux">
+        {HEROS.map((h) => {
+          const fait = resolues[`${h.id}-${etape}`]
+          return (
+            <span key={h.id} className={`lv-sceau-mini${fait ? ' fait' : ''}`} style={{ '--couleur': h.couleur } as React.CSSProperties} title={`${h.nom} : ${fait ? 'résolu' : 'en cours'}`}>
+              {h.nom[0]}
             </span>
-            <p>« {c.texte} »</p>
-          </li>
-        )
-      })}
-    </ul>
+          )
+        })}
+      </div>
+      {attente.length > 0 ? (
+        <p>
+          {etape < 4 ? `L'étape ${ROMAINS[etape]} s'ouvrira quand toute l'équipe aura résolu celle-ci.` : 'Le verrou final attend toute l’équipe.'}{' '}
+          <em>En attente : {attente.map((h) => h.nom).join(', ')}.</em>
+        </p>
+      ) : etape < 4 ? (
+        <button className="lv-bouton lv-bouton-laiton" onClick={() => changerEtape(etape + 1)} disabled={!enCours}>
+          Tourner la page : étape {ROMAINS[etape]}
+        </button>
+      ) : (
+        <p>Toute l'équipe a terminé.</p>
+      )}
+    </footer>
   )
 }
 
@@ -76,85 +125,102 @@ export default function LongueVue() {
   const resoudre = useJeu((e) => e.resoudre)
   const enCours = useJeu((e) => e.statut === 'en-cours')
 
+  useEffect(() => {
+    if (!ouverte) return
+    const surTouche = (ev: KeyboardEvent) => ev.key === 'Escape' && ouvrir(null)
+    window.addEventListener('keydown', surTouche)
+    return () => window.removeEventListener('keydown', surTouche)
+  }, [ouverte, ouvrir])
+
   if (!ouverte) return null
   const heros = herosDe(ouverte)
   const enigme = ENIGMES[etape][ouverte]
   const resolu = Boolean(resolues[`${ouverte}-${etape}`])
   const proprietes = { resolu, resoudre: () => resoudre(ouverte, etape) }
   const Composant = COMPOSANTS[etape]?.[ouverte]
-  const equipeFinie = HEROS.every((h) => resolues[`${h.id}-${etape}`])
 
   return (
-    <aside className="lv" style={{ '--couleur': heros.couleur } as React.CSSProperties} aria-label={`Longue-vue de ${heros.nom}`}>
-      <div className="lv-encoche" />
-      <header className="lv-entete">
-        <div>
-          <p className="lv-ile">{heros.ile}</p>
-          <h2>{heros.nom}</h2>
-          <p className="lv-titre-heros">{heros.titre}</p>
-        </div>
-        <button className="lv-fermer" onClick={() => ouvrir(null)} aria-label="Fermer la longue-vue">
-          ×
-        </button>
-      </header>
+    <div className="lv-fond" onPointerDown={(e) => e.target === e.currentTarget && ouvrir(null)}>
+      <aside className="lv" style={{ '--couleur': heros.couleur } as React.CSSProperties} aria-label={`Longue-vue de ${heros.nom}`}>
+        <nav className="lv-rubans" aria-label="Changer de héros">
+          {HEROS.map((h) => (
+            <button
+              key={h.id}
+              className={`lv-ruban${h.id === ouverte ? ' actif' : ''}`}
+              style={{ '--couleur': h.couleur } as React.CSSProperties}
+              onClick={() => ouvrir(h.id)}
+              aria-pressed={h.id === ouverte}
+            >
+              {h.nom}
+            </button>
+          ))}
+        </nav>
 
-      <nav className="lv-heros" aria-label="Changer de héros">
-        {HEROS.map((h) => (
-          <button
-            key={h.id}
-            className={h.id === ouverte ? 'actif' : ''}
-            style={{ '--couleur': h.couleur } as React.CSSProperties}
-            onClick={() => ouvrir(h.id)}
-            title={h.nom}
-          >
-            {h.nom}
+        <header className="lv-entete">
+          <span className="lv-sceau" aria-hidden="true">
+            {heros.nom[0]}
+          </span>
+          <div className="lv-identite">
+            <h2>{heros.nom}</h2>
+            <p>
+              {heros.titre} <span>·</span> {heros.ile}
+            </p>
+          </div>
+          <button className="lv-fermer" onClick={() => ouvrir(null)} aria-label="Refermer la longue-vue">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
           </button>
-        ))}
-      </nav>
+        </header>
 
-      <nav className="lv-etapes" aria-label="Étape">
-        {ETAPES.map((et) => (
-          <button
-            key={et.numero}
-            className={`${et.numero === etape ? 'actif' : ''}${resolues[`${ouverte}-${et.numero}`] ? ' fait' : ''}`}
-            onClick={() => changerEtape(et.numero)}
-            disabled={!enCours}
-            title={et.titre}
-          >
-            {et.numero}
-          </button>
-        ))}
-      </nav>
-
-      <div className="lv-defilement">
-        <section className="lv-section">
-          <p className="lv-surtitre">Ton énigme · étape {etape}</p>
-          <h3>{enigme.titre}</h3>
-          <p className="lv-consigne">{enigme.consigne}</p>
-          {etape === 2 ? <Cicatrice key={`${ouverte}-2`} heros={ouverte} {...proprietes} /> : Composant && <Composant key={`${ouverte}-${etape}`} {...proprietes} />}
-          {equipeFinie && etape < 4 && (
-            <div className="lv-equipe">
-              <p>Toute l'équipe a terminé l'étape {etape}.</p>
-              <button className="principal" onClick={() => changerEtape(etape + 1)} disabled={!enCours}>
-                Passer à l'étape {etape + 1}
+        <nav className="lv-chapitres" aria-label="Étapes">
+          {ETAPES.map((et) => {
+            const ouverteEtape = etapeDebloquee(resolues, et.numero)
+            return (
+              <button
+                key={et.numero}
+                className={`lv-chapitre${et.numero === etape ? ' actif' : ''}${resolues[`${ouverte}-${et.numero}`] ? ' fait' : ''}`}
+                onClick={() => changerEtape(et.numero)}
+                disabled={!enCours || !ouverteEtape}
+                title={ouverteEtape ? et.titre : `Verrouillée tant que les 4 héros n'ont pas terminé l'étape ${ROMAINS[et.numero - 2]}`}
+              >
+                <span className="lv-chapitre-num">{ouverteEtape ? ROMAINS[et.numero - 1] : <Cadenas />}</span>
+                <span className="lv-chapitre-titre">{et.titre}</span>
               </button>
-            </div>
-          )}
-        </section>
+            )
+          })}
+        </nav>
 
-        {etape === 2 ? (
-          <section className="lv-section">
-            <p className="lv-surtitre">Tes cartes en main</p>
-            <p className="lv-consigne">Lis chaque carte à voix haute au héros de sa couleur, sans montrer ton écran.</p>
-            <CartesEnMain heros={ouverte} />
+        <div className="lv-pages">
+          <section className="lv-page">
+            <p className="lv-rubrique">Ton énigme</p>
+            <h3>{enigme.titre}</h3>
+            <p className="lv-consigne">{enigme.consigne}</p>
+            <div className="lv-plateau">
+              {etape === 2 ? <Cicatrice key={`${ouverte}-2`} heros={ouverte} {...proprietes} /> : Composant && <Composant key={`${ouverte}-${etape}`} {...proprietes} />}
+            </div>
+            <Equipe etape={etape} />
           </section>
-        ) : (
-          <section className="lv-section">
-            <p className="lv-surtitre">Ce que tu vois sur ton île</p>
-            <Indices heros={ouverte} etape={etape} />
+
+          <section className="lv-page lv-page-carnet">
+            {etape === 2 ? (
+              <>
+                <p className="lv-rubrique">Tes cartes en main</p>
+                <h3>À lire à voix haute</h3>
+                <p className="lv-consigne">Chaque carte appartient à un allié. Lis-la-lui sans jamais montrer ton écran.</p>
+                <CartesEnMain heros={ouverte} />
+              </>
+            ) : (
+              <>
+                <p className="lv-rubrique">Carnet de bord</p>
+                <h3>Ce que tu vois sur ton île</h3>
+                <p className="lv-consigne">Ces indices ne servent pas à toi : décris-les à tes alliés.</p>
+                <Indices heros={ouverte} etape={etape} />
+              </>
+            )}
           </section>
-        )}
-      </div>
-    </aside>
+        </div>
+      </aside>
+    </div>
   )
 }

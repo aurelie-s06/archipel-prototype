@@ -169,6 +169,19 @@ export function totalBrume(jetons: Jetons) {
   return Object.values(jetons).reduce((somme, n) => somme + n, 0)
 }
 
+export function etapeTerminee(resolues: Record<string, boolean>, etape: number) {
+  return HEROS.every((h) => resolues[`${h.id}-${etape}`])
+}
+
+export function etapeDebloquee(resolues: Record<string, boolean>, etape: number) {
+  for (let n = 1; n < etape; n++) if (!etapeTerminee(resolues, n)) return false
+  return etape >= 1 && etape <= ETAPES.length
+}
+
+export function herosEnAttente(resolues: Record<string, boolean>, etape: number) {
+  return HEROS.filter((h) => !resolues[`${h.id}-${etape}`])
+}
+
 export function partieCommencee(p: Partie) {
   return p.commencee
 }
@@ -205,6 +218,7 @@ function chargerPartie(): Partie {
   const partie = { ...partieInitiale(), ...sauve }
   if (!Array.isArray(partie.journal)) partie.journal = []
   if (typeof partie.resolues !== 'object' || partie.resolues === null) partie.resolues = {}
+  while (partie.etape > 1 && !etapeDebloquee(partie.resolues, partie.etape)) partie.etape -= 1
   return partie
 }
 
@@ -315,7 +329,9 @@ export const useJeu = create<EtatJeu>((set, get) => {
         return { dureeMin: m, restantMs: m * MINUTE }
       }),
     changerEtape: (etape) =>
-      set((e) => (e.etape === etape ? e : { etape, journal: entree(e, `Étape ${etape} : ${ETAPES[etape - 1].titre}.`) })),
+      set((e) =>
+        e.etape === etape || !etapeDebloquee(e.resolues, etape) ? e : { etape, journal: entree(e, `Étape ${etape} : ${ETAPES[etape - 1].titre}.`) }
+      ),
     nouvellePartie: () =>
       set((e) => ({
         ...piecesInitiales(),

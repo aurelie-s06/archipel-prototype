@@ -173,8 +173,8 @@ export function Constellation({ resolu, resoudre }: ProprietesEnigme) {
 
   return (
     <div className="lv-enigme">
-      <svg className="lv-ciel" viewBox="0 0 200 200">
-        <rect width={200} height={200} rx={14} fill="#05070f" />
+      <svg className="lv-ciel lv-ciel-carre" viewBox="0 0 200 200">
+        <rect width={200} height={200} fill="#0a0f1e" />
         <polyline points={points.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#ffe27a" strokeWidth={2} />
         {ETOILES.map((e) => (
           <g key={e.nom} className="lv-etoile" onClick={() => relier(e.nom)}>

@@ -19,13 +19,13 @@ export function Anneaux({ resolu, resoudre }: ProprietesEnigme) {
       <svg className="lv-anneaux" viewBox="0 0 200 200">
         {[90, 64, 38].map((r, i) => (
           <g key={r}>
-            <circle cx={100} cy={100} r={r} fill={['#1a2540', '#22304f', '#2b3c60'][i]} stroke="#ffd75e" strokeWidth={1.5} />
+            <circle cx={100} cy={100} r={r} fill={['#7a5a24', '#8f6c2e', '#a8823a'][i]} stroke="#3b2a12" strokeWidth={1.5} />
             <text x={100} y={100 - r + 17} className="lv-anneau-texte">
               {symboles[i]}
             </text>
           </g>
         ))}
-        <circle cx={100} cy={100} r={12} fill="#ffd75e" />
+        <circle cx={100} cy={100} r={12} fill="#fff1b8" stroke="#3b2a12" />
       </svg>
       {NOMS_ANNEAUX.map((nom, i) => (
         <div key={nom} className="lv-ligne">
@@ -109,9 +109,9 @@ export function Miroirs({ resolu, resoudre }: ProprietesEnigme) {
         {orientations.map((o, i) => (
           <button key={i} className="lv-miroir" onClick={() => setOrientations((v) => v.map((x, j) => (j === i ? (x + 1) % 8 : x)))}>
             <svg viewBox="0 0 60 60" style={{ transform: `rotate(${o * 45}deg)` }}>
-              <circle cx={30} cy={30} r={27} fill="none" stroke="#2b3858" />
-              <path d="M30 8L38 24H22Z" fill="#ffd75e" />
-              <rect x={18} y={28} width={24} height={6} rx={2} fill="#c9e2ff" />
+              <circle cx={30} cy={30} r={27} fill="none" stroke="#8a6a35" strokeDasharray="2 3" />
+              <path d="M30 6L37 20H23Z" fill="#2a2118" />
+              <rect x={16} y={27} width={28} height={7} rx={1.5} fill="#c9d8e6" stroke="#2a2118" />
             </svg>
             <span>Miroir {i + 1}</span>
             <small>{NOMS_ORIENTATIONS[valeurs[i]]}</small>

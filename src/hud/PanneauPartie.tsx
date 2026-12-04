@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ETAPES, HEROS } from '../data'
-import { partieCommencee, useJeu } from '../store'
+import { etapeDebloquee, partieCommencee, useJeu } from '../store'
 import { MINUTE, formater, restantDe } from '../temps'
 
 function Chrono() {
@@ -65,8 +65,8 @@ export default function PanneauPartie() {
             key={et.numero}
             className={`etape${etat.etape === et.numero ? ' active' : ''}`}
             onClick={() => etat.changerEtape(et.numero)}
-            disabled={!enCours}
-            title={et.titre}
+            disabled={!enCours || !etapeDebloquee(etat.resolues, et.numero)}
+            title={etapeDebloquee(etat.resolues, et.numero) ? et.titre : `Verrouillée : les 4 héros doivent d'abord terminer l'étape ${et.numero - 1}`}
           >
             <span className="etape-numero">{et.numero}</span>
             <span className="etape-titre">{et.titre}</span>
