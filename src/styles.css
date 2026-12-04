@@ -423,37 +423,6 @@ button.pointille {
   color: var(--malus);
 }
 
-.bandeau {
-  position: absolute;
-  top: 1rem;
-  left: 50%;
-  transform: translateX(-50%);
-  display: grid;
-  justify-items: center;
-  gap: 0.15rem;
-  padding: 0.8rem 1.6rem;
-  border-radius: 14px;
-  backdrop-filter: blur(10px);
-  text-align: center;
-  animation: apparition-bandeau 0.4s ease-out;
-}
-
-.bandeau strong {
-  font-size: 1.6rem;
-}
-
-.bandeau-victoire {
-  background: rgba(255, 215, 94, 0.2);
-  border: 1px solid var(--lumiere);
-  color: #fff3c4;
-}
-
-.bandeau-defaite {
-  background: rgba(224, 103, 94, 0.2);
-  border: 1px solid var(--malus);
-  color: #ffd9d5;
-}
-
 .hud-bas {
   position: absolute;
   left: 0;
@@ -487,13 +456,6 @@ button.pointille {
   from {
     opacity: 0;
     transform: translateY(4px);
-  }
-}
-
-@keyframes apparition-bandeau {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -6px);
   }
 }
 
@@ -1150,5 +1112,188 @@ button.pointille {
 @media (max-width: 900px) {
   .lv-lanceur > span {
     display: none;
+  }
+}
+
+.bouton-son {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  pointer-events: auto;
+  backdrop-filter: blur(8px);
+}
+
+.bouton-son svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.bouton-son[aria-pressed='false'] {
+  color: var(--texte-doux);
+}
+
+.fin {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  z-index: 10;
+}
+
+.fin-voile {
+  position: absolute;
+  inset: 0;
+  animation: fin-voile 1.2s ease-out both;
+}
+
+.fin-victoire .fin-voile {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(255, 226, 122, 0.45), transparent 55%),
+    repeating-conic-gradient(from 0deg at 50% 35%, rgba(255, 230, 150, 0.08) 0deg 6deg, transparent 6deg 18deg),
+    rgba(11, 17, 32, 0.45);
+}
+
+.fin-defaite .fin-voile {
+  background:
+    radial-gradient(ellipse at 30% 70%, rgba(190, 198, 214, 0.35), transparent 60%),
+    radial-gradient(ellipse at 75% 30%, rgba(160, 170, 190, 0.3), transparent 55%),
+    rgba(20, 24, 34, 0.7);
+  animation: fin-voile 1.6s ease-out both, fin-derive 12s ease-in-out infinite alternate;
+  background-size: 140% 140%;
+}
+
+@keyframes fin-voile {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fin-derive {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 100% 60%;
+  }
+}
+
+.fin-carte {
+  position: relative;
+  width: min(520px, 100%);
+  padding: 2rem 2rem 1.6rem;
+  border-radius: 22px;
+  background: rgba(14, 20, 36, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  text-align: center;
+  display: grid;
+  gap: 0.9rem;
+  animation: fin-carte 0.7s 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.fin-victoire .fin-carte {
+  border: 1px solid rgba(255, 215, 94, 0.7);
+  box-shadow: 0 0 80px rgba(255, 215, 94, 0.35);
+}
+
+.fin-defaite .fin-carte {
+  border: 1px solid rgba(224, 103, 94, 0.5);
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.6);
+}
+
+@keyframes fin-carte {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+  }
+}
+
+.fin-surtitre {
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.fin-victoire .fin-surtitre {
+  color: var(--lumiere);
+}
+
+.fin-defaite .fin-surtitre {
+  color: var(--malus);
+}
+
+.fin-carte h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  line-height: 1.15;
+}
+
+.fin-victoire h2 {
+  color: #fff3c4;
+  text-shadow: 0 0 24px rgba(255, 215, 94, 0.6);
+}
+
+.fin-texte {
+  color: var(--texte-doux);
+}
+
+.fin-bilan {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+}
+
+.fin-bilan div {
+  padding: 0.6rem 0.3rem;
+  border-radius: 12px;
+  background: rgba(30, 41, 68, 0.7);
+}
+
+.fin-bilan dt {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--texte-doux);
+}
+
+.fin-bilan dd {
+  margin: 0.2rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.fin-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.fin-rappel {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+}
+
+.fin-rappel-victoire {
+  border-color: var(--lumiere);
+  color: #fff3c4;
+}
+
+.fin-rappel-defaite {
+  border-color: var(--malus);
+  color: #ffd9d5;
+}
+
+@media (max-width: 560px) {
+  .fin-bilan {
+    grid-template-columns: repeat(2, 1fr);
   }
 }

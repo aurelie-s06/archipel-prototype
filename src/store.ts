@@ -259,6 +259,7 @@ export const useJeu = create<EtatJeu>((set, get) => {
       statut,
       motif,
       choix: null,
+      longueVue: null,
       journal: entree(e, motif, statut === 'victoire' ? 'victoire' : 'defaite'),
     }))
 

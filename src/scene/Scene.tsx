@@ -1,5 +1,6 @@
 import { Canvas } from '@react-three/fiber'
 import * as THREE from 'three'
+import Ambiance from './Ambiance'
 import Camera from './Camera'
 import Cartes from './Cartes'
 import Fragments from './Fragments'
@@ -22,7 +23,7 @@ export default function Scene() {
       gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping }}
     >
       <color attach="background" args={['#0b1120']} />
-      <fog attach="fog" args={['#0b1120', 26, 50]} />
+      <Ambiance />
 
       <hemisphereLight args={['#b9c8ff', '#2a1a10', 0.9]} />
       <directionalLight

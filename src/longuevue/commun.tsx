@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { jouer } from '../sons'
 
 export interface ProprietesEnigme {
   resolu: boolean
@@ -14,7 +15,11 @@ export function useRetour() {
     const id = setTimeout(() => setRetour(null), 3500)
     return () => clearTimeout(id)
   }, [retour])
-  return [retour, setRetour] as const
+  const definir = (r: Retour) => {
+    if (r?.type === 'erreur') jouer('erreur')
+    setRetour(r)
+  }
+  return [retour, definir] as const
 }
 
 export function Message({ retour }: { retour: Retour }) {

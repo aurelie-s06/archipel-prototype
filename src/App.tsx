@@ -1,5 +1,8 @@
 import { HEROS } from './data'
+import BoutonSon from './hud/BoutonSon'
+import EcranFin from './hud/EcranFin'
 import PanneauDe from './hud/PanneauDe'
+import useSons from './hud/useSons'
 import LongueVue from './longuevue/LongueVue'
 import PanneauPartie from './hud/PanneauPartie'
 import Scene from './scene/Scene'
@@ -8,9 +11,8 @@ import { useJeu } from './store'
 export default function App() {
   const vue = useJeu((e) => e.vue)
   const choisirVue = useJeu((e) => e.choisirVue)
-  const statut = useJeu((e) => e.statut)
-  const motif = useJeu((e) => e.motif)
   const longueVue = useJeu((e) => e.longueVue)
+  useSons()
   const ouvrirLongueVue = useJeu((e) => e.ouvrirLongueVue)
 
   return (
@@ -29,16 +31,12 @@ export default function App() {
         </div>
       </div>
       <LongueVue />
-      {statut !== 'en-cours' && (
-        <div className={`bandeau bandeau-${statut}`} role="status">
-          <strong>{statut === 'victoire' ? 'Victoire' : 'Défaite'}</strong>
-          <span>{motif}</span>
-        </div>
-      )}
+      <EcranFin />
       <div className="hud-bas">
         <button onClick={() => choisirVue(vue === 'dessus' ? 'table' : 'dessus')}>
           {vue === 'dessus' ? 'Vue de la table' : 'Vue du dessus'}
         </button>
+        <BoutonSon />
         <div className="lv-lanceur" role="group" aria-label="Longue-vue">
           <span>Longue-vue</span>
           {HEROS.map((h) => (
