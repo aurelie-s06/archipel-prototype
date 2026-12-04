@@ -1,0 +1,109 @@
+:root {
+  --fond: #0b1120;
+  --panneau: rgba(20, 29, 50, 0.82);
+  --bord: rgba(120, 140, 190, 0.28);
+  --texte: #e9edf5;
+  --texte-doux: #9aa7c2;
+  --lumiere: #ffd75e;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: var(--texte);
+  background: var(--panneau);
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+  padding: 0.6rem 1.1rem;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+button:hover {
+  border-color: var(--lumiere);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+.app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.scene {
+  position: absolute !important;
+  inset: 0;
+}
+
+.hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding: 1rem 1.25rem;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hud > * {
+  pointer-events: auto;
+}
+
+.hud-haut {
+  top: 0;
+}
+
+.hud-bas {
+  bottom: 0;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.titre h1 {
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+}
+
+.surtitre {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.7rem;
+  color: var(--texte-doux);
+}
+
+.aide {
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .aide {
+    display: none;
+  }
+}
