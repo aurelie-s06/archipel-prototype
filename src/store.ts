@@ -69,6 +69,7 @@ interface Partie {
   deplace: boolean
   explore: boolean
   ombre: PhaseOmbre
+  lancers: Resultat[]
 }
 
 interface De {
@@ -89,6 +90,7 @@ interface EtatJeu extends Pieces, Partie {
   lancerPartie: () => void
   finirTour: () => void
   mancheSuivante: () => void
+  resterSurPlace: () => void
   resoudre: (heros: HerosId, etape: number) => void
   choisirVue: (vue: Vue) => void
   deplacerFigurine: (heros: HerosId, emplacement: string) => void
@@ -189,6 +191,7 @@ function partieInitiale(dureeMin = DUREE_PAR_DEFAUT): Partie {
     deplace: false,
     explore: false,
     ombre: null,
+    lancers: [],
   }
 }
 
@@ -254,6 +257,7 @@ function chargerPartie(): Partie {
   if (!Number.isInteger(partie.manche) || partie.manche < 1) partie.manche = 1
   if (!['brume', 'evenement', 'fini', null].includes(partie.ombre)) partie.ombre = null
   if (partie.joueur === OMBRE && !partie.ombre) partie.ombre = 'brume'
+  if (!Array.isArray(partie.lancers)) partie.lancers = []
   while (partie.etape > 1 && !etapeDebloquee(partie.resolues, partie.etape)) partie.etape -= 1
   return partie
 }
@@ -339,14 +343,14 @@ export const useJeu = create<EtatJeu>((set, get) => {
         if (!herosActif(e) || e.joueur >= OMBRE) return e
         const joueur = e.joueur + 1
         if (joueur === OMBRE)
-          return { joueur, ombre: 'brume', longueVue: null, deplace: false, explore: false, journal: entree(e, "Tous les héros ont joué : au tour de l'Ombre.", 'malus') }
+          return { joueur, ombre: 'brume', lancers: [], resultat: null, longueVue: null, deplace: false, explore: false, journal: entree(e, "Tous les héros ont joué : au tour de l'Ombre.", 'malus') }
         return { joueur, deplace: false, explore: false, longueVue: null, journal: entree(e, `Au tour ${deNom(HEROS[joueur].nom)}.`) }
       }),
     mancheSuivante: () =>
       set((e) => {
         if (e.joueur !== OMBRE || e.ombre !== 'fini' || e.choix || e.statut !== 'en-cours') return e
         const manche = e.manche + 1
-        return { manche, joueur: 0, ombre: null, deplace: false, explore: false, resultat: null, journal: entree(e, `Manche ${manche} : au tour ${deNom(HEROS[0].nom)}.`) }
+        return { manche, joueur: 0, ombre: null, lancers: [], deplace: false, explore: false, resultat: null, journal: entree(e, `Manche ${manche} : au tour ${deNom(HEROS[0].nom)}.`) }
       }),
     resoudre: (heros, etape) =>
       set((e) => {
@@ -355,11 +359,13 @@ export const useJeu = create<EtatJeu>((set, get) => {
         const resolues = { ...e.resolues, [cle]: true }
         const nom = HEROS.find((h) => h.id === heros)!.nom
         let journal = entree(e, `${nom} a résolu « ${enigmeTitre(etape, heros)} ».`, 'bonus')
-        if (HEROS.every((h) => resolues[`${h.id}-${etape}`])) journal = entree({ ...e, journal }, `Étape ${etape} terminée par toute l'équipe !`, 'bonus')
-        return { resolues, journal }
+        if (!etapeTerminee(resolues, etape) || etape !== e.etape || etape >= ETAPES.length) return { resolues, journal }
+        journal = entree({ ...e, journal }, `Étape ${etape} terminée par toute l'équipe ! Place à l'étape ${etape + 1} : ${ETAPES[etape].titre}.`, 'bonus')
+        return { resolues, journal, etape: etape + 1 }
       }),
 
     choisirVue: (vue) => set((e) => ({ vue, demandeVue: e.demandeVue + 1 })),
+    resterSurPlace: () => set((e) => (herosActif(e) ? { deplace: true } : e)),
     deplacerFigurine: (heros, emplacement) =>
       set((e) => (e.figurines[heros] === emplacement ? e : { figurines: { ...e.figurines, [heros]: emplacement }, deplace: e.deplace || heros === herosActif(e) })),
     poserJeton: (emplacement) => {
@@ -427,6 +433,10 @@ export const useJeu = create<EtatJeu>((set, get) => {
       const tourOmbre = e.joueur === OMBRE
       set({ de: { ...e.de, roule: false } })
       if (tourOmbre) set({ ombre: type === 'ombre' ? 'evenement' : 'fini' })
+      const consigner = () => {
+        const r = get().resultat
+        if (tourOmbre && r) set((s) => ({ lancers: [...s.lancers, r] }))
+      }
       if (e.statut !== 'en-cours') return
 
       if (type === 'ombre') {
@@ -445,6 +455,7 @@ export const useJeu = create<EtatJeu>((set, get) => {
             journal,
           }
         })
+        consigner()
         get().verifierFin()
         return
       }
@@ -476,6 +487,7 @@ export const useJeu = create<EtatJeu>((set, get) => {
         else noter('Aucune brume à retirer.')
       }
       if (effet?.bouclier) set({ choix: { type: 'bouclier' } })
+      consigner()
       get().verifierFin()
     },
 
@@ -555,6 +567,7 @@ useJeu.subscribe((e) => {
     deplace: e.deplace,
     explore: e.explore,
     ombre: e.ombre,
+    lancers: e.lancers,
   })
 })
 
