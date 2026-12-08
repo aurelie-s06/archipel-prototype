@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { CARTES, CICATRICES, COULEURS_CARTES, ETAPES, HEROS, destinataireCarte, type HerosId } from '../data'
-import { etapeDebloquee, herosActif, herosEnAttente, useJeu } from '../store'
+import { etapeDebloquee, herosEnAttente, peutLancer, useJeu } from '../store'
 import { ENIGMES, INDICES, type Indice } from './contenu'
 import type { ProprietesEnigme } from './commun'
 import { Balance, Chaudron, Faisceau, Vannes } from './etape1'
@@ -42,7 +42,7 @@ function Indices({ heros, etape }: { heros: HerosId; etape: number }) {
     })
   }
   if (etape === 4 && heros === 'sombrelune') {
-    liste.push({ pour: 'sombrelune', texte: 'Pour ton verrou, observe les fragments encastrés au pied du phare, sur le plateau.' })
+    liste.push({ pour: 'sombrelune', texte: 'Tes alliés vont te dicter leurs mots de lumière : note-les pour ouvrir ton verrou.' })
   }
 
   return (
@@ -84,8 +84,6 @@ function CartesEnMain({ heros }: { heros: HerosId }) {
 
 function Equipe({ etape }: { etape: number }) {
   const resolues = useJeu((e) => e.resolues)
-  const changerEtape = useJeu((e) => e.changerEtape)
-  const enCours = useJeu((e) => e.statut === 'en-cours')
   const attente = herosEnAttente(resolues, etape)
 
   return (
@@ -102,15 +100,11 @@ function Equipe({ etape }: { etape: number }) {
       </div>
       {attente.length > 0 ? (
         <p>
-          {etape < 4 ? `L'étape ${ROMAINS[etape]} s'ouvrira quand toute l'équipe aura résolu celle-ci.` : 'Le verrou final attend toute l’équipe.'}{' '}
+          {etape < 4 ? `L'étape ${ROMAINS[etape]} s'ouvrira quand toute l'équipe aura résolu celle-ci.` : 'Le phare attend les quatre offrandes.'}{' '}
           <em>En attente : {attente.map((h) => h.nom).join(', ')}.</em>
         </p>
-      ) : etape < 4 ? (
-        <button className="lv-bouton lv-bouton-laiton" onClick={() => changerEtape(etape + 1)} disabled={!enCours}>
-          Tourner la page : étape {ROMAINS[etape]}
-        </button>
       ) : (
-        <p>Toute l'équipe a terminé.</p>
+        <p>Toute l'équipe a terminé cette étape.</p>
       )}
     </footer>
   )
@@ -124,7 +118,7 @@ export default function LongueVue() {
   const resolues = useJeu((e) => e.resolues)
   const resoudre = useJeu((e) => e.resoudre)
   const enCours = useJeu((e) => e.statut === 'en-cours')
-  const actif = useJeu(herosActif)
+  const blocage = useJeu((e) => (e.longueVue ? peutLancer(e, e.longueVue).raison : ''))
 
   useEffect(() => {
     if (!ouverte) return
@@ -166,7 +160,6 @@ export default function LongueVue() {
                   {h.nom[0]}
                 </span>
                 {h.nom}
-                {h.id === actif && <span className="lv-onglet-tour">joue</span>}
               </button>
             ))}
           </nav>
@@ -201,7 +194,17 @@ export default function LongueVue() {
             <h3>{enigme.titre}</h3>
             <p className="lv-consigne">{enigme.consigne}</p>
             <div className="lv-plateau">
-              {etape === 2 ? <Cicatrice key={`${ouverte}-2`} heros={ouverte} {...proprietes} /> : Composant && <Composant key={`${ouverte}-${etape}`} {...proprietes} />}
+              {!resolu && blocage ? (
+                <div className="lv-bloque">
+                  <p className="lv-bloque-titre">La brume voile encore ce lieu.</p>
+                  <p>{blocage}</p>
+                  <p className="lv-petit">Si la brume te barre la route, Sombrelune peut te prêter sa vision pour lancer l'énigme quand même.</p>
+                </div>
+              ) : etape === 2 ? (
+                <Cicatrice key={`${ouverte}-2`} heros={ouverte} {...proprietes} />
+              ) : (
+                Composant && <Composant key={`${ouverte}-${etape}`} {...proprietes} />
+              )}
             </div>
             <Equipe etape={etape} />
           </section>

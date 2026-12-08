@@ -1,31 +1,41 @@
 import { useMemo, useRef } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
-import { BRUME_MAX } from '../data'
-import { useGlisse } from '../glisse'
+import { JETONS_BRUME } from '../data'
 import { EMPLACEMENTS, EPAISSEUR_JETON, RESERVE } from '../plateau'
-import { totalBrume, useJeu } from '../store'
+import { ciblesPouvoir, totalBrume, useJeu } from '../store'
 import Etiquette from './Etiquette'
-import { survol, useSaisie } from './saisie'
 import { textureBrume } from './textures'
 
 const RAYON_JETON = 0.2
-const PAR_PILE = 6
+const PAR_PILE = 8
 
-function Pile({ x, y, z, nombre, origine }: { x: number; y: number; z: number; nombre: number; origine: string }) {
-  const saisir = useSaisie()
+function Pile({ x, y, z, nombre, origine, ciblable }: { x: number; y: number; z: number; nombre: number; origine: string; ciblable?: boolean }) {
   if (nombre <= 0) return null
   const surAppui = (e: ThreeEvent<PointerEvent>) => {
-    const jeu = useJeu.getState()
-    if (jeu.choix?.type === 'cristal') {
-      e.stopPropagation()
-      if (origine !== 'reserve') jeu.retirerCristal(origine)
-      return
-    }
-    saisir(e, { type: 'jeton', origine })
+    if (!ciblable) return
+    e.stopPropagation()
+    useJeu.getState().retirerAvecPouvoir(origine)
   }
+  const survol = ciblable
+    ? {
+        onPointerOver: (e: ThreeEvent<PointerEvent>) => {
+          e.stopPropagation()
+          document.body.style.cursor = 'pointer'
+        },
+        onPointerOut: () => {
+          document.body.style.cursor = ''
+        },
+      }
+    : {}
   return (
     <group position={[x, y, z]} onPointerDown={surAppui} {...survol}>
+      {ciblable && (
+        <mesh position={[0, 0.15, 0]}>
+          <cylinderGeometry args={[0.36, 0.36, 0.4, 16]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      )}
       {Array.from({ length: nombre }, (_, i) => (
         <mesh key={i} position={[0, EPAISSEUR_JETON * (i + 0.5), 0]} rotation={[0, i * 0.7, 0]} castShadow receiveShadow>
           <cylinderGeometry args={[RAYON_JETON, RAYON_JETON, EPAISSEUR_JETON * 0.92, 32]} />
@@ -86,16 +96,9 @@ function Reserve({ nombre }: { nombre: number }) {
 
 export default function Jetons() {
   const jetons = useJeu((e) => e.jetons)
-  const glisse = useGlisse((e) => e.glisse)
-  const origine = glisse?.type === 'jeton' ? glisse.origine : null
-
-  const affiches = useMemo(() => {
-    const copie = { ...jetons }
-    if (origine && origine !== 'reserve' && copie[origine]) copie[origine] -= 1
-    return Object.entries(copie).filter(([, n]) => n > 0)
-  }, [jetons, origine])
-
-  const enReserve = BRUME_MAX - totalBrume(jetons) - (origine === 'reserve' ? 1 : 0)
+  const ciblage = useJeu((e) => e.ciblage)
+  const cibles = useMemo(() => (ciblage ? ciblesPouvoir(jetons, ciblage.heros) : []), [jetons, ciblage])
+  const affiches = Object.entries(jetons).filter(([, n]) => n > 0)
 
   return (
     <group>
@@ -103,18 +106,12 @@ export default function Jetons() {
         const e = EMPLACEMENTS[place]
         return (
           <group key={place}>
-            <Pile x={e.x} y={e.y} z={e.z} nombre={n} origine={place} />
+            <Pile x={e.x} y={e.y} z={e.z} nombre={n} origine={place} ciblable={cibles.includes(place)} />
             <Nappe x={e.x} y={e.y + n * EPAISSEUR_JETON} z={e.z} nombre={n} />
           </group>
         )
       })}
-      <Reserve nombre={enReserve} />
-      {glisse?.type === 'jeton' && (
-        <mesh position={[glisse.x, 0.55, glisse.z]} castShadow>
-          <cylinderGeometry args={[RAYON_JETON, RAYON_JETON, EPAISSEUR_JETON * 0.92, 32]} />
-          <meshStandardMaterial color="#b3bac6" roughness={0.5} />
-        </mesh>
-      )}
+      <Reserve nombre={JETONS_BRUME - totalBrume(jetons)} />
     </group>
   )
 }

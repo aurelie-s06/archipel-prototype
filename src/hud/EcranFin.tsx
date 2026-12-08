@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BRUME_MAX, ETAPES } from '../data'
+import { ETAPES } from '../data'
 import { totalBrume, useJeu } from '../store'
 import { formater } from '../temps'
 
@@ -43,10 +43,8 @@ export default function EcranFin() {
             <dd>{formater(restantMs)}</dd>
           </div>
           <div>
-            <dt>Brume</dt>
-            <dd>
-              {brume} / {BRUME_MAX}
-            </dd>
+            <dt>Brume restante</dt>
+            <dd>{brume} jetons</dd>
           </div>
           <div>
             <dt>Énigmes résolues</dt>

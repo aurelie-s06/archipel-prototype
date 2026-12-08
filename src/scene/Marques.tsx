@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { EMPLACEMENTS, EPAISSEUR_JETON } from '../plateau'
-import { useJeu } from '../store'
+import { ciblesPouvoir, useJeu } from '../store'
 
 function Anneau({ x, y, z, couleur }: { x: number; y: number; z: number; couleur: string }) {
   const ref = useRef<THREE.Mesh>(null)
@@ -20,7 +20,7 @@ function Anneau({ x, y, z, couleur }: { x: number; y: number; z: number; couleur
 export default function Marques() {
   const marques = useJeu((e) => e.marques)
   const jetons = useJeu((e) => e.jetons)
-  const choix = useJeu((e) => e.choix)
+  const ciblage = useJeu((e) => e.ciblage)
   const effacerMarques = useJeu((e) => e.effacerMarques)
 
   useEffect(() => {
@@ -30,7 +30,7 @@ export default function Marques() {
   }, [marques, effacerMarques])
 
   const hauteur = (place: string) => EMPLACEMENTS[place].y + (jetons[place] ?? 0) * EPAISSEUR_JETON + 0.02
-  const aRetirer = choix?.type === 'cristal' ? Object.keys(jetons) : []
+  const aRetirer = ciblage ? ciblesPouvoir(jetons, ciblage.heros) : []
 
   return (
     <group>

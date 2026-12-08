@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { HAUT_QUAI } from '../plateau'
-import { lumiereDuPhare, totalBrume, useJeu } from '../store'
+import { lumiereDuPhare, useJeu } from '../store'
 import { textureDegrade } from './textures'
 
 const HAUT_TOUR = 2.6
@@ -19,10 +19,10 @@ function rayonA(h: number) {
 }
 
 export default function Phare() {
-  const brume = useJeu((e) => totalBrume(e.jetons))
+  const resolues = useJeu((e) => Object.values(e.resolues).filter(Boolean).length)
   const statut = useJeu((e) => e.statut)
   const clignote = useJeu((e) => e.clignote)
-  const cible = lumiereDuPhare(brume, statut)
+  const cible = lumiereDuPhare(resolues, statut)
   const lumiere = useRef(cible)
   const rotation = useRef<THREE.Group>(null)
   const ampoule = useRef<THREE.PointLight>(null)

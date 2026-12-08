@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { useJeu } from '../store'
 import { Message, Reussite, egal, sansAccents, useRetour, type ProprietesEnigme } from './commun'
 
 const SYMBOLES_ANNEAUX = ['Flamme', 'Opale', 'Lune', 'Engrenage', 'Goutte', 'Étoile']
@@ -130,34 +129,20 @@ export function Miroirs({ resolu, resoudre }: ProprietesEnigme) {
   )
 }
 
-const SYMBOLES_FRAGMENTS = ['Engrenage', 'Goutte', 'Opale', 'Lune']
-const POINTS_CARDINAUX = ['Nord', 'Est', 'Sud', 'Ouest']
-
 export function Verrou({ resolu, resoudre }: ProprietesEnigme) {
-  const victoire = useJeu((e) => e.victoire)
   const [mots, setMots] = useState(['', '', ''])
-  const [sequence, setSequence] = useState(['', '', '', ''])
   const [retour, setRetour] = useRetour()
-  if (resolu) return <Reussite texte="Le verrou cède : le Grand Phare s'allume !" />
+  if (resolu) return <Reussite texte="Le masque tombe : Sombrelune voit enfin la lanterne." />
 
   function valider() {
     const saisis = mots.map(sansAccents).sort()
-    const motsJustes = egal(saisis, ['COURAGE', 'PARTAGE', 'REMEDE'])
-    const sequenceJuste = egal(sequence, ['Engrenage', 'Goutte', 'Opale', 'Lune'])
-    if (motsJustes && sequenceJuste) {
-      resoudre()
-      victoire()
-      return
-    }
-    setRetour({
-      type: 'erreur',
-      texte: !motsJustes ? 'Les mots de lumière ne résonnent pas.' : 'La séquence des fragments est fausse.',
-    })
+    if (egal(saisis, ['COURAGE', 'PARTAGE', 'REMEDE'])) resoudre()
+    else setRetour({ type: 'erreur', texte: 'Les mots de lumière ne résonnent pas.' })
   }
 
   return (
     <div className="lv-enigme">
-      <p className="lv-sous-titre">Les 3 mots de lumière</p>
+      <p className="lv-sous-titre">Les 3 mots de lumière dictés par tes alliés</p>
       {mots.map((m, i) => (
         <input
           key={i}
@@ -169,22 +154,8 @@ export function Verrou({ resolu, resoudre }: ProprietesEnigme) {
           spellCheck={false}
         />
       ))}
-      <p className="lv-sous-titre">Les fragments autour du phare</p>
-      {POINTS_CARDINAUX.map((p, i) => (
-        <label key={p} className="lv-champ lv-champ-ligne">
-          <span>{p}</span>
-          <select value={sequence[i]} onChange={(e) => setSequence(sequence.map((v, j) => (j === i ? e.target.value : v)))}>
-            <option value="">—</option>
-            {SYMBOLES_FRAGMENTS.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </label>
-      ))}
-      <button className="principal lv-plein" onClick={valider} disabled={mots.some((m) => !m.trim()) || sequence.includes('')}>
-        Ouvrir le verrou
+      <button className="principal lv-plein" onClick={valider} disabled={mots.some((m) => !m.trim())}>
+        Retirer le masque
       </button>
       <Message retour={retour} />
     </div>

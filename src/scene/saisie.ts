@@ -2,6 +2,7 @@ import type { ThreeEvent } from '@react-three/fiber'
 import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useGlisse, type Glisse } from '../glisse'
+import { useJeu } from '../store'
 
 type Controles = { enabled: boolean } | null
 type SansPosition<T> = T extends unknown ? Omit<T, 'x' | 'z' | 'dx' | 'dz'> : never
@@ -14,6 +15,7 @@ export function useSaisie() {
   const controles = useThree((e) => e.controls) as unknown as Controles
 
   return (e: ThreeEvent<PointerEvent>, glisse: SansPosition<Glisse>, centre?: { x: number; z: number }) => {
+    if (useJeu.getState().ciblage) return
     e.stopPropagation()
     if (!e.ray.intersectPlane(PLAN_GLISSE, point)) point.copy(e.point)
     if (controles) controles.enabled = false

@@ -4,12 +4,12 @@ import * as THREE from 'three'
 import { HEROS, type Heros, type HerosId } from '../data'
 import { useGlisse } from '../glisse'
 import { EMPLACEMENTS, EPAISSEUR_JETON } from '../plateau'
-import { herosActif, useJeu } from '../store'
+import { prochainPas, useJeu } from '../store'
 import { survol, useSaisie } from './saisie'
 
 const HAUTEUR_LEVEE = 0.55
 
-function Pion({ heros, cible, jouable }: { heros: Heros; cible: [number, number, number]; jouable: boolean }) {
+function Pion({ heros, cible, avance }: { heros: Heros; cible: [number, number, number]; avance: boolean }) {
   const groupe = useRef<THREE.Group>(null)
   const anneau = useRef<THREE.Mesh>(null)
   const vecteur = useMemo(() => new THREE.Vector3(), [])
@@ -35,10 +35,10 @@ function Pion({ heros, cible, jouable }: { heros: Heros; cible: [number, number,
   return (
     <group
       ref={groupe}
-      onPointerDown={(e) => jouable && saisir(e, { type: 'figurine', id: heros.id })}
-      {...(jouable ? survol : {})}
+      onPointerDown={(e) => saisir(e, { type: 'figurine', id: heros.id })}
+      {...survol}
     >
-      {jouable && (
+      {avance && (
         <mesh ref={anneau} position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.2, 0.27, 40]} />
           <meshBasicMaterial color={couleur} transparent opacity={0.7} depthWrite={false} toneMapped={false} />
@@ -72,10 +72,9 @@ export default function Figurines() {
   const figurines = useJeu((e) => e.figurines)
   const jetons = useJeu((e) => e.jetons)
   const glisse = useGlisse((e) => e.glisse)
-  const actif = useJeu(herosActif)
+  const etat = useJeu()
 
   const enMain = glisse?.type === 'figurine' ? glisse.id : null
-  const origineJeton = glisse?.type === 'jeton' ? glisse.origine : null
 
   const positions = useMemo(() => {
     const parPlace = new Map<string, HerosId[]>()
@@ -87,7 +86,7 @@ export default function Figurines() {
     const resultat = {} as Record<HerosId, [number, number, number]>
     for (const [place, liste] of parPlace) {
       const e = EMPLACEMENTS[place]
-      const pile = (jetons[place] ?? 0) - (origineJeton === place ? 1 : 0)
+      const pile = jetons[place] ?? 0
       liste.forEach((id, i) => {
         const angle = (i / liste.length) * Math.PI * 2 + Math.PI / 4
         const ecart = liste.length > 1 ? 0.15 : 0
@@ -95,14 +94,14 @@ export default function Figurines() {
       })
     }
     return resultat
-  }, [figurines, jetons, enMain, origineJeton])
+  }, [figurines, jetons, enMain])
 
   return (
     <group>
       {HEROS.map((h) => {
         const cible: [number, number, number] =
           h.id === enMain && glisse ? [glisse.x, HAUTEUR_LEVEE, glisse.z] : positions[h.id]
-        return <Pion key={h.id} heros={h} cible={cible} jouable={h.id === actif} />
+        return <Pion key={h.id} heros={h} cible={cible} avance={etat.commencee && prochainPas(etat, h.id)?.bloque === null} />
       })}
     </group>
   )

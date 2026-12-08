@@ -4,7 +4,6 @@ import Ambiance from './Ambiance'
 import Camera from './Camera'
 import Cartes from './Cartes'
 import Fragments from './Fragments'
-import De from './De'
 import Marques from './Marques'
 import Figurines from './Figurines'
 import Glisseur from './Glisseur'
@@ -47,7 +46,6 @@ export default function Scene() {
       <Cartes />
       <Fragments />
       <Glisseur />
-      <De />
       <Marques />
       <Camera />
     </Canvas>

@@ -1,11 +1,10 @@
 import { create } from 'zustand'
 import type { HerosId, Symbole } from './data'
-import { EMPLACEMENTS_BRUME, EMPLACEMENTS_FIGURINE, ENCOCHES, RESERVE } from './plateau'
+import { EMPLACEMENTS_FIGURINE, ENCOCHES } from './plateau'
 import { useJeu } from './store'
 
 export type Glisse =
   | { type: 'figurine'; id: HerosId; x: number; z: number; dx: number; dz: number }
-  | { type: 'jeton'; origine: string; x: number; z: number; dx: number; dz: number }
   | { type: 'carte'; id: string; x: number; z: number; dx: number; dz: number }
   | { type: 'fragment'; id: Symbole; x: number; z: number; dx: number; dz: number }
 
@@ -18,7 +17,6 @@ interface EtatGlisse {
 }
 
 const SEUIL = 0.7
-const SEUIL_RESERVE = 1.3
 const SEUIL_ENCOCHE = 0.45
 
 function plusProche(liste: { id: string; x: number; z: number }[], x: number, z: number, seuil: number) {
@@ -39,9 +37,7 @@ function trouverCible(g: Glisse): string | null {
   const z = g.z + g.dz
   if (g.type === 'figurine') return plusProche(EMPLACEMENTS_FIGURINE, x, z, SEUIL)
   if (g.type === 'fragment') return plusProche(ENCOCHES, x, z, SEUIL_ENCOCHE)
-  if (g.type === 'carte') return null
-  if (Math.hypot(RESERVE.x - x, RESERVE.z - z) < SEUIL_RESERVE) return 'reserve'
-  return plusProche(EMPLACEMENTS_BRUME, x, z, SEUIL)
+  return null
 }
 
 export const useGlisse = create<EtatGlisse>((set, get) => ({
@@ -73,15 +69,6 @@ export const useGlisse = create<EtatGlisse>((set, get) => ({
       else jeu.poserFragment(g.id, x, z)
       return
     }
-    if (g.type === 'figurine') {
-      if (cible) jeu.deplacerFigurine(g.id, cible)
-      return
-    }
-    if (g.origine === 'reserve') {
-      if (cible && cible !== 'reserve') jeu.poserJeton(cible)
-      return
-    }
-    if (!cible || cible === 'reserve') jeu.retirerJeton(g.origine)
-    else jeu.deplacerJeton(g.origine, cible)
+    if (cible) jeu.deplacerFigurine(g.id, cible)
   },
 }))

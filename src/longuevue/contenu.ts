@@ -33,7 +33,7 @@ export const ENIGMES: Record<number, Record<HerosId, Enigme>> = {
     ignis: { titre: 'Les anneaux de la lanterne', consigne: 'Tourne les 3 anneaux pour aligner les bons symboles, puis verrouille.' },
     vespera: { titre: "L'infusion de lumière", consigne: 'Incline ton téléphone dans la bonne zone et tiens la position 10 secondes.' },
     aria: { titre: 'Les miroirs', consigne: 'Oriente les 3 miroirs pour guider la lumière jusqu’à la lanterne.' },
-    sombrelune: { titre: 'Le verrou final', consigne: 'Saisis les 3 mots de lumière dictés par tes alliés, puis la séquence des fragments encastrés autour du phare.' },
+    sombrelune: { titre: 'Le masque de Sombrelune', consigne: 'Saisis les 3 mots de lumière dictés par tes alliés pour retirer ton masque.' },
   },
 }
 

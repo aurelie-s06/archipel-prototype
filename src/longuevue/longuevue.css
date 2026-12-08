@@ -987,3 +987,20 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.lv-bloque {
+  display: grid;
+  gap: 10px;
+  padding: 26px 22px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(160, 170, 190, 0.25), transparent 70%),
+    rgba(120, 110, 95, 0.08);
+  border-radius: 4px;
+}
+
+.lv-bloque-titre {
+  font-family: var(--titre);
+  font-size: 1.5rem;
+  font-weight: 700;
+}

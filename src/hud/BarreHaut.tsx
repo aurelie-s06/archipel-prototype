@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { BRUME_MAX, ETAPES, HEROS } from '../data'
+import { ETAPES, HEROS } from '../data'
 import { abonnerSon, basculerSon, sonActif } from '../sons'
 import { totalBrume, useJeu } from '../store'
 import { MINUTE, formater, restantDe } from '../temps'
@@ -55,17 +55,12 @@ function Etape() {
 
 function Brume() {
   const brume = useJeu((e) => totalBrume(e.jetons))
-  const alerte = brume >= BRUME_MAX - 3
+  const quai = useJeu((e) => e.jetons.quai ?? 0)
   return (
-    <div className={`barre-bloc barre-brume${alerte ? ' alerte' : ''}`} title={`À ${BRUME_MAX} jetons, le phare s'éteint et la partie est perdue.`}>
-      <span className="barre-etiquette">Brume</span>
-      <span className="barre-valeur">
-        {brume}
-        <small>/{BRUME_MAX}</small>
-      </span>
-      <span className="barre-jauge" aria-hidden="true">
-        <span style={{ width: `${(brume / BRUME_MAX) * 100}%` }} />
-      </span>
+    <div className="barre-bloc barre-brume" title="Chaque jeton bloque une case. Le Quai doit être entièrement dégagé pour allumer le phare.">
+      <span className="barre-etiquette">Brume sur le plateau</span>
+      <span className="barre-valeur">{brume}</span>
+      <span className={`barre-quai${quai ? ' alerte' : ''}`}>{quai ? `dont ${quai} sur le Quai` : 'Quai dégagé'}</span>
     </div>
   )
 }

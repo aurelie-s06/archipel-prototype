@@ -80,9 +80,9 @@ export const BRUME_QUAI: Emplacement = {
   court: 'Quai',
   type: 'brume-quai',
   ile: null,
-  x: Math.cos((3 * Math.PI) / 8) * 0.98,
+  x: 0,
   y: HAUT_QUAI,
-  z: Math.sin((3 * Math.PI) / 8) * 0.98,
+  z: 1.15,
 }
 
 export const EMPLACEMENTS_FIGURINE = [...CASES, ...PLACES_QUAI]
@@ -101,7 +101,6 @@ export const ENCOCHES = [
   { id: 'ouest', nom: 'Ouest', x: -0.85, z: 0 },
 ]
 
-export const PLATEAU_DE = { x: 7.9, z: 2.1 }
 
 export const LARGEUR_TABLE = 22
 export const PROFONDEUR_TABLE = 17

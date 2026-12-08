@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { FRAGMENTS, type Fragment } from '../data'
+import { FRAGMENTS, HEROS, type Fragment } from '../data'
 import { useGlisse } from '../glisse'
 import { ENCOCHES, HAUT_QUAI, hauteurSol } from '../plateau'
-import { useJeu, type EtatFragment } from '../store'
+import { QUAI, rangDe, useJeu, type EtatFragment } from '../store'
 import { survol, useSaisie } from './saisie'
 import { textureFragment } from './textures'
 
@@ -36,7 +36,20 @@ function Tuile({ fragment, etat }: { fragment: Fragment; etat: EtatFragment }) {
   })
 
   return (
-    <group ref={groupe} onPointerDown={(e) => saisir(e, { type: 'fragment', id: fragment.id }, centre)} {...survol}>
+    <group
+      ref={groupe}
+      onPointerDown={(e) => {
+        const jeu = useJeu.getState()
+        if (jeu.ciblage) return
+        if (rangDe(fragment.ile, jeu.figurines[fragment.ile]) !== QUAI) {
+          e.stopPropagation()
+          jeu.signaler(`${HEROS.find((h) => h.id === fragment.ile)!.nom} doit d'abord atteindre le Quai du Phare pour prendre ce fragment.`)
+          return
+        }
+        saisir(e, { type: 'fragment', id: fragment.id }, centre)
+      }}
+      {...survol}
+    >
       <mesh castShadow receiveShadow>
         <boxGeometry args={[TAILLE, EPAISSEUR, TAILLE]} />
         <meshStandardMaterial attach="material-0" color="#9cc0e3" roughness={0.3} />
