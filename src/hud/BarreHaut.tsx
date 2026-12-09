@@ -3,6 +3,7 @@ import { ETAPES, HEROS } from '../data'
 import { abonnerSon, basculerSon, sonActif } from '../sons'
 import { totalBrume, useJeu } from '../store'
 import { MINUTE, formater, restantDe } from '../temps'
+import { useDemo } from './Demo'
 
 const ROMAINS = ['I', 'II', 'III', 'IV']
 
@@ -76,6 +77,7 @@ function Menu() {
   const pause = useJeu((e) => e.pause)
   const demarrer = useJeu((e) => e.demarrer)
   const nouvellePartie = useJeu((e) => e.nouvellePartie)
+  const lancerDemo = useDemo((e) => e.lancer)
   const son = useSyncExternalStore(abonnerSon, sonActif)
 
   useEffect(() => {
@@ -101,6 +103,14 @@ function Menu() {
           <button onClick={() => choisirVue(vue === 'dessus' ? 'table' : 'dessus')}>{vue === 'dessus' ? 'Vue de la table' : 'Vue du dessus'}</button>
           <button onClick={basculerSon}>{son ? 'Couper le son' : 'Activer le son'}</button>
           <button onClick={recommencer}>Nouvelle partie</button>
+          <button
+            onClick={() => {
+              setOuvert(false)
+              lancerDemo()
+            }}
+          >
+            Partie de démonstration
+          </button>
           <p className="menu-titre">Journal de bord</p>
           <ol className="menu-journal">
             {journal.length === 0 && <li>Rien pour l’instant.</li>}

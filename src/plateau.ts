@@ -1,4 +1,4 @@
-import { HEROS, type HerosId } from './data'
+import { HEROS, LIEUX, type HerosId } from './data'
 
 export const DISTANCE_ILE = 4.3
 export const RAYON_ILE = 1.6
@@ -47,10 +47,10 @@ function creerCases(id: HerosId, nomIle: string, angle: number, cx: number, cz: 
   })
   const base = { type: 'case' as const, ile: id }
   return [
-    { ...base, id: `${id}-1`, nom: `${nomIle}, case 1`, court: '1', ...autour(-1.3, 0.82) },
-    { ...base, id: `${id}-2`, nom: `${nomIle}, case 2`, court: '2', ...autour(0, 0.82) },
-    { ...base, id: `${id}-3`, nom: `${nomIle}, case 3`, court: '3', ...autour(1.3, 0.82) },
-    { ...base, id: `${id}-pont`, nom: `${nomIle}, bord du pont`, court: 'Pont', ...autour(Math.PI, 1.0) },
+    { ...base, id: `${id}-1`, nom: `${LIEUX[id]['1']} (${nomIle})`, court: '1', ...autour(-1.3, 0.82) },
+    { ...base, id: `${id}-2`, nom: `${LIEUX[id]['2']} (${nomIle})`, court: '2', ...autour(0, 0.82) },
+    { ...base, id: `${id}-3`, nom: `${LIEUX[id]['3']} (${nomIle})`, court: '3', ...autour(1.3, 0.82) },
+    { ...base, id: `${id}-pont`, nom: `${LIEUX[id].pont} (${nomIle})`, court: 'Pont', ...autour(Math.PI, 1.0) },
   ]
 }
 

@@ -1,5 +1,6 @@
 import Accueil from './hud/Accueil'
 import BarreHaut from './hud/BarreHaut'
+import Demo from './hud/Demo'
 import EcranFin from './hud/EcranFin'
 import Guide from './hud/Guide'
 import useSons from './hud/useSons'
@@ -20,6 +21,7 @@ export default function App() {
       <LongueVue />
       <EcranFin />
       <Accueil />
+      <Demo />
     </main>
   )
 }

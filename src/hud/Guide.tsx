@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { ETAPES, FRAGMENTS, HEROS, POUVOIRS, type Heros, type Symbole } from '../data'
-import { codeFinalPret, nomDuRang, peutLancer, prochainPas, rangDe, useJeu } from '../store'
+import { INDICES } from '../longuevue/contenu'
+import { QUAI, ciblesPouvoir, codeFinalPret, indicesCaches, nomEmplacement, rangDe, useJeu } from '../store'
+import { EMPLACEMENTS } from '../plateau'
 
 const ROMAINS = ['I', 'II', 'III', 'IV']
 
 const OBJECTIFS = [
-  "Chacun réveille son poste dans sa longue-vue. Les indices sont chez les autres : décrivez-vous vos écrans. Puis dégagez la brume des cases 2 avec vos pouvoirs et avancez.",
+  "Chacun réveille son poste. Les réponses sont cachées sur les îles des autres : explorez vos lieux dans la longue-vue et dites ce que vous voyez. La brume ferme certains lieux : dissipez-la avec vos pouvoirs.",
   'Chacun lit sa phrase corrompue et demande à ses alliés de lire à voix haute les cartes vérité de sa couleur. Une fausse carte ajoute 1 jeton Brume sur le Quai.',
-  "Traversez votre pont. Dès qu'un héros a résolu son énigme et que son pont est dégagé, il avance sur le Quai et prend son fragment.",
-  "Réunis sur le Quai, faites chacun votre offrande, encastrez vos fragments au pied du phare et dégagez le Quai de sa brume.",
+  "De nouveaux indices sont apparus, certains près des ponts encore dans la brume. Explorez, parlez-vous, et pensez à dégager vos ponts pour l'étape suivante.",
+  "Le Quai s'ouvre : traversez votre pont pour y prendre votre fragment. Faites chacun votre offrande, encastrez les fragments au pied du phare et dégagez le Quai de sa brume.",
 ]
 
 function Alerte() {
@@ -58,6 +60,7 @@ function Ciblage() {
   const ciblage = useJeu((e) => e.ciblage)
   const accorderVision = useJeu((e) => e.accorderVision)
   const terminerPouvoir = useJeu((e) => e.terminerPouvoir)
+  const retirerAvecPouvoir = useJeu((e) => e.retirerAvecPouvoir)
   const etat = useJeu()
   if (!ciblage) return null
   const heros = HEROS.find((h) => h.id === ciblage.heros)!
@@ -71,8 +74,8 @@ function Ciblage() {
           {heros.nom} · {pouvoir.nom}
         </strong>{' '}
         {pouvoir.cible === 'allie'
-          ? 'À quel allié prêter ta vision ? Il pourra lancer son énigme même si sa case est dans la brume.'
-          : `Clique sur une pile de brume entourée de vert sur le plateau (encore ${ciblage.restant} jeton${ciblage.restant > 1 ? 's' : ''}).`}
+          ? 'À quel allié prêter ta vision ? Il pourra observer un lieu de son île caché par la brume.'
+          : `Choisis où retirer la brume, ici ou en cliquant une pile entourée de vert sur le plateau (encore ${ciblage.restant} jeton${ciblage.restant > 1 ? 's' : ''}).`}
       </p>
       <div className="guide-boutons">
         {pouvoir.cible === 'allie' &&
@@ -82,12 +85,27 @@ function Ciblage() {
               className="guide-ile"
               style={{ '--couleur': h.couleur } as React.CSSProperties}
               onClick={() => accorderVision(h.id)}
-              disabled={peutLancer(etat, h.id).ok || Boolean(etat.resolues[`${h.id}-${etat.etape}`])}
-              title={peutLancer(etat, h.id).ok ? `${h.nom} peut déjà lancer son énigme.` : undefined}
+              disabled={indicesCaches(etat, h.id).length === 0}
+              title={indicesCaches(etat, h.id).length === 0 ? `Aucun indice de ${h.nom} n'est caché par la brume.` : undefined}
             >
               {h.nom}
             </button>
           ))}
+        {pouvoir.cible !== 'allie' &&
+          ciblesPouvoir(etat.jetons, heros.id).map((id) => {
+            const lieu = EMPLACEMENTS[id]
+            const ile = HEROS.find((h) => h.id === lieu.ile)
+            return (
+              <button
+                key={id}
+                className="guide-ile"
+                style={{ '--couleur': ile?.couleur ?? '#c9a14e' } as React.CSSProperties}
+                onClick={() => retirerAvecPouvoir(id)}
+              >
+                {lieu.nom} · {etat.jetons[id]}
+              </button>
+            )
+          })}
         <button onClick={terminerPouvoir}>{dejaUtilise ? 'Terminer' : 'Annuler'}</button>
       </div>
     </div>
@@ -129,25 +147,21 @@ function CodeFinal({ code, setCode }: { code: (Symbole | '')[]; setCode: (c: (Sy
 function CarteHeros({ heros }: { heros: Heros }) {
   const etat = useJeu()
   const etape = etat.etape
-  const rang = rangDe(heros.id, etat.figurines[heros.id])
+  const surQuai = rangDe(heros.id, etat.figurines[heros.id]) === QUAI
   const resolu = Boolean(etat.resolues[`${heros.id}-${etape}`])
-  const acces = peutLancer(etat, heros.id)
-  const pas = prochainPas(etat, heros.id)
   const pouvoir = POUVOIRS[heros.id]
   const actif = etat.pouvoirs[heros.id]
-  const vision = etat.visions[`${heros.id}-${etape}`] && rang < (etape === 4 ? 5 : etape)
-  const surQuai = rang === 5
   const fragment = FRAGMENTS.find((f) => f.ile === heros.id)!
   const encastre = Boolean(etat.fragments[fragment.id].encoche)
+  const liste = INDICES[etape][heros.id]
+  const trouves = liste.filter((_, i) => etat.notes[`${heros.id}-${etape}-${i}`]).length
+  const caches = indicesCaches(etat, heros.id).length
 
-  let enigme: { texte: string; classe: string }
-  if (resolu) enigme = { texte: 'Énigme résolue', classe: 'fait' }
-  else if (!acces.ok) enigme = { texte: `Doit être sur ${nomDuRang(etape === 4 ? 5 : etape)}`, classe: 'bloque' }
-  else enigme = { texte: vision ? 'Énigme ouverte grâce à la vision' : 'Énigme à résoudre', classe: 'actuel' }
-
+  const enigme = resolu ? { texte: 'Énigme résolue', classe: 'fait' } : { texte: 'Énigme à résoudre', classe: 'actuel' }
   let chemin: { texte: string; classe: string } | null = null
-  if (pas) chemin = pas.bloque ? { texte: `Avancer : ${nomDuRang(pas.vers)} est dans la brume`, classe: 'bloque' } : { texte: `Peut avancer sur ${nomDuRang(pas.vers)}`, classe: 'actuel' }
-  else if (surQuai && etape >= 3) chemin = encastre ? { texte: 'Fragment encastré au phare', classe: 'fait' } : { texte: 'Peut encastrer son fragment', classe: 'actuel' }
+  if (etape === 4 && surQuai) chemin = encastre ? { texte: 'Fragment encastré au phare', classe: 'fait' } : { texte: 'Peut encastrer son fragment', classe: 'actuel' }
+  else if (caches > 0) chemin = { texte: `${caches} indice${caches > 1 ? 's' : ''} sous la brume`, classe: 'bloque' }
+  else if (liste.length > 0) chemin = { texte: `Indices repérés : ${trouves} / ${liste.length}`, classe: trouves === liste.length ? 'fait' : 'actuel' }
 
   return (
     <li className="equipe-heros" style={{ '--couleur': heros.couleur } as React.CSSProperties}>
@@ -155,7 +169,7 @@ function CarteHeros({ heros }: { heros: Heros }) {
         <span className="equipe-pastille">{heros.nom[0]}</span>
         <div>
           <strong>{heros.nom}</strong>
-          <span>{surQuai ? 'Sur le Quai du Phare' : `${nomDuRang(rang)[0].toUpperCase()}${nomDuRang(rang).slice(1)} · ${heros.ile}`}</span>
+          <span>{surQuai ? 'Sur le Quai du Phare' : `${nomEmplacement(heros.id, etat.figurines[heros.id])} · ${heros.ile}`}</span>
         </div>
       </header>
       <ul className="equipe-etats">

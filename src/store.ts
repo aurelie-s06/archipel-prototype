@@ -1,7 +1,7 @@
 import { create } from 'zustand'
-import { BRUME_DEPART, CARTES, DUREE_PAR_DEFAUT, ETAPES, FRAGMENTS, HEROS, JETONS_BRUME, POUVOIRS, destinataireCarte, type HerosId, type Symbole } from './data'
+import { BRUME_DEPART, CARTES, DUREE_PAR_DEFAUT, ETAPES, FRAGMENTS, HEROS, JETONS_BRUME, LIEUX, POUVOIRS, destinataireCarte, type HerosId, type Lieu, type Symbole } from './data'
 import { BRUME_QUAI, EMPLACEMENTS, ENCOCHES, PIOCHE, PLACES_QUAI, limiterATable, placeDansZone } from './plateau'
-import { ENIGMES } from './longuevue/contenu'
+import { ENIGMES, INDICES } from './longuevue/contenu'
 import { charger, sauver } from './storage'
 import { MINUTE, formater, restantDe } from './temps'
 
@@ -54,6 +54,7 @@ interface Partie {
   resolues: Record<string, boolean>
   pouvoirs: Record<HerosId, boolean>
   visions: Record<string, boolean>
+  notes: Record<string, boolean>
 }
 
 export type Ciblage = { heros: HerosId; restant: number } | null
@@ -70,6 +71,7 @@ interface EtatJeu extends Pieces, Partie {
   resoudre: (heros: HerosId, etape: number) => void
   choisirVue: (vue: Vue) => void
   deplacerFigurine: (heros: HerosId, emplacement: string) => void
+  noter: (heros: HerosId, etape: number, index: number) => void
   lancerPartie: () => void
   demarrer: () => void
   pause: () => void
@@ -107,14 +109,14 @@ export function emplacementDuRang(heros: HerosId, rang: number) {
   return rang === QUAI ? `quai-${heros}` : `${heros}-${CHEMIN[rang - 1]}`
 }
 
-export function nomDuRang(rang: number) {
-  if (rang === QUAI) return 'le Quai du Phare'
-  if (rang === 4) return 'le pont'
-  return `la case ${rang}`
+export function lieuDe(heros: HerosId, emplacement: string): Lieu | null {
+  const rang = rangDe(heros, emplacement)
+  return rang > 0 && rang < QUAI ? CHEMIN[rang - 1] : null
 }
 
-export function rangRequis(etape: number) {
-  return etape === 4 ? QUAI : etape
+export function nomEmplacement(heros: HerosId, emplacement: string) {
+  const lieu = lieuDe(heros, emplacement)
+  return lieu ? LIEUX[heros][lieu] : 'Le Quai du Phare'
 }
 
 function cartesEnPioche(): Cartes {
@@ -186,6 +188,7 @@ function partieInitiale(dureeMin = DUREE_PAR_DEFAUT): Partie {
     resolues: {},
     pouvoirs: tousActifs(),
     visions: {},
+    notes: {},
   }
 }
 
@@ -206,44 +209,24 @@ export function herosEnAttente(resolues: Record<string, boolean>, etape: number)
   return HEROS.filter((h) => !resolues[`${h.id}-${etape}`])
 }
 
-export function rangMaximum(resolues: Record<string, boolean>, heros: HerosId) {
-  if (resolues[`${heros}-3`]) return QUAI
-  if (resolues[`${heros}-2`]) return 3
-  if (resolues[`${heros}-1`]) return 2
-  return 1
-}
-
-type VueJeu = Pick<EtatJeu, 'figurines' | 'jetons' | 'resolues' | 'visions' | 'etape'>
-
-export function peutLancer(e: VueJeu, heros: HerosId, etape = e.etape) {
-  const rang = rangDe(heros, e.figurines[heros])
-  const requis = rangRequis(etape)
-  if (rang >= requis || e.visions[`${heros}-${etape}`]) return { ok: true, raison: '' }
-  return { ok: false, raison: `Avance ta figurine sur ${nomDuRang(requis)} pour lancer cette énigme.` }
-}
+type VueJeu = Pick<EtatJeu, 'figurines' | 'jetons' | 'etape'>
 
 export function obstacle(e: VueJeu, heros: HerosId, cible: string) {
-  const depuis = rangDe(heros, e.figurines[heros])
-  const vers = rangDe(heros, cible)
-  if (vers < 0) return `La figurine de ${HEROS.find((h) => h.id === heros)!.nom} reste sur son île.`
-  if (vers <= depuis) return null
-  const max = rangMaximum(e.resolues, heros)
-  if (vers > max) return max === 1 ? "Résous d'abord ton énigme pour avancer." : `Tu ne peux pas aller plus loin que ${nomDuRang(max)} pour l'instant.`
-  for (let r = depuis + 1; r <= Math.min(vers, 4); r++) {
-    if (e.jetons[emplacementDuRang(heros, r)]) {
-      const nom = nomDuRang(r)
-      return `${nom[0].toUpperCase()}${nom.slice(1)} est dans la brume : un pouvoir doit d'abord la dissiper.`
-    }
+  const rang = rangDe(heros, cible)
+  if (rang < 0) return `${nomHeros(heros)} ne peut se déplacer que sur son île.`
+  if (cible === e.figurines[heros]) return null
+  if (rang === QUAI) {
+    if (e.etape < 4) return "Le Quai du Phare ne s'ouvre qu'à l'étape IV."
+    if (e.jetons[`${heros}-pont`]) return `${LIEUX[heros].pont} est dans la brume : impossible de traverser le pont.`
+    return null
   }
+  if (e.jetons[cible]) return `${nomEmplacement(heros, cible)} est dans la brume : un pouvoir doit d'abord la dissiper.`
   return null
 }
 
-export function prochainPas(e: VueJeu, heros: HerosId) {
-  const rang = rangDe(heros, e.figurines[heros])
-  const max = rangMaximum(e.resolues, heros)
-  if (rang >= max) return null
-  const vers = max === QUAI ? QUAI : rang + 1
-  return { vers, bloque: obstacle(e, heros, emplacementDuRang(heros, vers)) }
+export function indicesCaches(e: Pick<EtatJeu, 'jetons' | 'etape' | 'notes' | 'visions'>, heros: HerosId) {
+  if (e.visions[`${heros}-${e.etape}`]) return []
+  return INDICES[e.etape][heros].filter((indice, i) => e.jetons[`${heros}-${indice.lieu}`] && !e.notes[`${heros}-${e.etape}-${i}`])
 }
 
 export function ciblesPouvoir(jetons: Jetons, heros: HerosId) {
@@ -297,6 +280,7 @@ function chargerPartie(): Partie {
   if (!Array.isArray(partie.journal)) partie.journal = []
   if (typeof partie.resolues !== 'object' || partie.resolues === null) partie.resolues = {}
   if (typeof partie.visions !== 'object' || partie.visions === null) partie.visions = {}
+  if (typeof partie.notes !== 'object' || partie.notes === null) partie.notes = {}
   const pouvoirs = typeof partie.pouvoirs === 'object' && partie.pouvoirs !== null ? partie.pouvoirs : tousActifs()
   partie.pouvoirs = Object.fromEntries(HEROS.map((h) => [h.id, pouvoirs[h.id] !== false])) as Record<HerosId, boolean>
   while (partie.etape > 1 && !etapeDebloquee(partie.resolues, partie.etape)) partie.etape -= 1
@@ -372,12 +356,16 @@ export const useJeu = create<EtatJeu>((set, get) => {
         get().signaler(raison)
         return
       }
-      const rang = rangDe(heros, emplacement)
       set((s) => ({
         figurines: { ...s.figurines, [heros]: emplacement },
-        journal: rang > rangDe(heros, s.figurines[heros]) ? entree(s, `${nomHeros(heros)} avance sur ${nomDuRang(rang)}.`) : s.journal,
+        journal: entree(s, `${nomHeros(heros)} se rend : ${nomEmplacement(heros, emplacement)}.`),
       }))
     },
+    noter: (heros, etape, index) =>
+      set((e) => {
+        const cle = `${heros}-${etape}-${index}`
+        return e.notes[cle] ? e : { notes: { ...e.notes, [cle]: true } }
+      }),
 
     lancerPartie: () =>
       set((e) => {
@@ -386,6 +374,8 @@ export const useJeu = create<EtatJeu>((set, get) => {
         return {
           commencee: true,
           finA: suivant.finA,
+          vue: 'table',
+          demandeVue: e.demandeVue + 1,
           cartes: cartesDistribuees(),
           journal: entree(suivant, 'La partie commence : les cartes vérité sont distribuées, le phare luit faiblement.'),
         }
@@ -434,6 +424,10 @@ export const useJeu = create<EtatJeu>((set, get) => {
     utiliserPouvoir: (heros) => {
       const e = get()
       if (!e.pouvoirs[heros] || e.statut !== 'en-cours' || !e.commencee) return
+      if (POUVOIRS[heros].cible === 'allie' && !HEROS.some((h) => h.id !== heros && indicesCaches(e, h.id).length > 0)) {
+        get().signaler("Aucun allié n'a besoin de ta vision pour l'instant : elle sert à observer un lieu de son île caché par la brume.")
+        return
+      }
       if (POUVOIRS[heros].cible !== 'allie' && ciblesPouvoir(e.jetons, heros).length === 0) {
         get().signaler(`Aucun jeton Brume ne peut être retiré avec « ${POUVOIRS[heros].nom} » pour l'instant.`)
         return
@@ -529,6 +523,7 @@ useJeu.subscribe((e) => {
     resolues: e.resolues,
     pouvoirs: e.pouvoirs,
     visions: e.visions,
+    notes: e.notes,
   })
 })
 

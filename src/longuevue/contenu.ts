@@ -1,13 +1,30 @@
-import type { HerosId } from '../data'
+import type { HerosId, Lieu } from '../data'
 
 export interface Enigme {
   titre: string
   consigne: string
 }
 
+export type Icone = 'minerai' | 'enclume' | 'fiole' | 'fleur' | 'poussiere' | 'lune' | 'flamme' | 'opale'
+
+export type Objet =
+  | { type: 'gravure'; icone: Icone; marque: string }
+  | { type: 'cadran'; valeur: number; couleur: string }
+  | { type: 'etoiles'; forme: 'triangle' | 'croix' | 'arc'; direction: string }
+  | { type: 'bassin'; valeur: number }
+  | { type: 'parchemin' }
+  | { type: 'cristaux'; couleurs: string[]; debut: number }
+  | { type: 'schema'; forme: 'carre' | 'etoile' | 'rond'; couleur: string; position: string }
+  | { type: 'fiole'; angle: number }
+  | { type: 'miroir'; numero: number; direction: string }
+  | { type: 'anneau'; icone: Icone; position: string }
+  | { type: 'sablier' }
+
 export interface Indice {
   pour: HerosId
   texte: string
+  lieu: Lieu
+  objet: Objet
 }
 
 export const ENIGMES: Record<number, Record<HerosId, Enigme>> = {
@@ -40,66 +57,66 @@ export const ENIGMES: Record<number, Record<HerosId, Enigme>> = {
 export const INDICES: Record<number, Record<HerosId, Indice[]>> = {
   1: {
     ignis: [
-      { pour: 'vespera', texte: 'Sur l’établi de la Fonderie, un minerai marqué ①.' },
-      { pour: 'aria', texte: 'Une enclume gravée dans le métal, avec le chiffre I.' },
-      { pour: 'sombrelune', texte: "Par la fenêtre de l'Atelier : un triangle d'étoiles, vers le Nord-Ouest." },
+      { pour: 'vespera', lieu: '1', texte: "Sur l'établi, un minerai marqué ①.", objet: { type: 'gravure', icone: 'minerai', marque: '①' } },
+      { pour: 'aria', lieu: '2', texte: 'Une enclume gravée dans le métal, avec le chiffre I.', objet: { type: 'gravure', icone: 'enclume', marque: 'I' } },
+      { pour: 'sombrelune', lieu: '3', texte: "Par la lucarne : un triangle d'étoiles, vers le Nord-Ouest.", objet: { type: 'etoiles', forme: 'triangle', direction: 'NO' } },
     ],
     vespera: [
-      { pour: 'ignis', texte: 'Le thermomètre de la Grotte indique 3, sur la graduation rouge.' },
-      { pour: 'aria', texte: 'Une fiole gravée dans la roche, avec le chiffre II.' },
-      { pour: 'sombrelune', texte: "Par la fissure du Gouffre : une croix d'étoiles, à l'Est." },
+      { pour: 'ignis', lieu: '1', texte: 'Le thermomètre indique 3, sur la graduation rouge.', objet: { type: 'cadran', valeur: 3, couleur: '#c0392b' } },
+      { pour: 'aria', lieu: '2', texte: 'Une fiole gravée dans la roche, avec le chiffre II.', objet: { type: 'gravure', icone: 'fiole', marque: 'II' } },
+      { pour: 'sombrelune', lieu: '2', texte: "Par la fissure : une croix d'étoiles, à l'Est.", objet: { type: 'etoiles', forme: 'croix', direction: 'E' } },
     ],
     aria: [
-      { pour: 'ignis', texte: 'Le cadran de la Tour indique 5, avec une aiguille bleue.' },
-      { pour: 'vespera', texte: 'Dans le jardin des Remparts, une fleur marquée ②.' },
-      { pour: 'sombrelune', texte: "Par la meurtrière : un arc d'étoiles, au Sud." },
+      { pour: 'ignis', lieu: '2', texte: 'Le cadran de la Tour indique 5, avec une aiguille bleue.', objet: { type: 'cadran', valeur: 5, couleur: '#2f6fb3' } },
+      { pour: 'vespera', lieu: '1', texte: 'Au milieu des massifs, une fleur marquée ②.', objet: { type: 'gravure', icone: 'fleur', marque: '②' } },
+      { pour: 'sombrelune', lieu: '3', texte: "Par la meurtrière : un arc d'étoiles, au Sud.", objet: { type: 'etoiles', forme: 'arc', direction: 'S' } },
     ],
     sombrelune: [
-      { pour: 'ignis', texte: 'Le bassin aux reflets verts : 4 cercles flottent à sa surface.' },
-      { pour: 'vespera', texte: "Sur la Coupole, de la poussière d'étoile marquée ③." },
-      { pour: 'aria', texte: 'Un croissant de lune gravé sur le télescope, avec le chiffre III.' },
+      { pour: 'ignis', lieu: '1', texte: 'Le bassin aux reflets verts : 4 cercles flottent à sa surface.', objet: { type: 'bassin', valeur: 4 } },
+      { pour: 'vespera', lieu: '2', texte: "Sous la Coupole, de la poussière d'étoile marquée ③.", objet: { type: 'gravure', icone: 'poussiere', marque: '③' } },
+      { pour: 'aria', lieu: '3', texte: 'Un croissant de lune gravé sur le télescope, avec le chiffre III.', objet: { type: 'gravure', icone: 'lune', marque: 'III' } },
     ],
   },
   2: { ignis: [], vespera: [], aria: [], sombrelune: [] },
   3: {
     ignis: [
-      { pour: 'vespera', texte: 'Le premier cristal à toucher est vert.' },
-      { pour: 'aria', texte: '« Au départ, deux dalles côté droit. »' },
-      { pour: 'sombrelune', texte: "« Le Premier feu brilla avant l'Ère des Forges. »" },
+      { pour: 'vespera', lieu: '3', texte: 'Le premier cristal à toucher est vert.', objet: { type: 'cristaux', couleurs: ['#3fa66a'], debut: 1 } },
+      { pour: 'aria', lieu: '1', texte: '« Au départ, deux dalles côté droit. »', objet: { type: 'parchemin' } },
+      { pour: 'sombrelune', lieu: 'pont', texte: "« Le Premier feu brilla avant l'Ère des Forges. »", objet: { type: 'parchemin' } },
     ],
     vespera: [
-      { pour: 'ignis', texte: 'Schéma gravé : en haut, un engrenage carré en cuivre.' },
-      { pour: 'aria', texte: '« Au milieu, deux dalles au centre. »' },
-      { pour: 'sombrelune', texte: '« Après les Forges vinrent les Failles, puis la Citadelle. »' },
+      { pour: 'ignis', lieu: '3', texte: 'Schéma gravé : en haut, un engrenage carré en cuivre.', objet: { type: 'schema', forme: 'carre', couleur: '#b87333', position: 'haut' } },
+      { pour: 'aria', lieu: '1', texte: '« Au milieu, deux dalles au centre. »', objet: { type: 'parchemin' } },
+      { pour: 'sombrelune', lieu: 'pont', texte: '« Après les Forges vinrent les Failles, puis la Citadelle. »', objet: { type: 'parchemin' } },
     ],
     aria: [
-      { pour: 'ignis', texte: 'Schéma gravé : au milieu, un engrenage en étoile, en acier.' },
-      { pour: 'vespera', texte: 'Ensuite le cristal bleu, puis le rouge.' },
-      { pour: 'sombrelune', texte: "« L'Observatoire s'éleva juste avant l'Allumage du Phare. »" },
+      { pour: 'ignis', lieu: '3', texte: 'Schéma gravé : au milieu, un engrenage en étoile, en acier.', objet: { type: 'schema', forme: 'etoile', couleur: '#8d99a6', position: 'milieu' } },
+      { pour: 'vespera', lieu: '2', texte: 'Ensuite le cristal bleu, puis le rouge.', objet: { type: 'cristaux', couleurs: ['#3d7fd6', '#d6453d'], debut: 2 } },
+      { pour: 'sombrelune', lieu: 'pont', texte: "« L'Observatoire s'éleva juste avant l'Allumage du Phare. »", objet: { type: 'parchemin' } },
     ],
     sombrelune: [
-      { pour: 'ignis', texte: 'Schéma gravé : en bas, un engrenage rond en laiton.' },
-      { pour: 'vespera', texte: 'Le cristal jaune se touche en dernier.' },
-      { pour: 'aria', texte: '« À la fin, à gauche jusqu’au bout. »' },
+      { pour: 'ignis', lieu: '1', texte: 'Schéma gravé : en bas, un engrenage rond en laiton.', objet: { type: 'schema', forme: 'rond', couleur: '#c9a14e', position: 'bas' } },
+      { pour: 'vespera', lieu: '3', texte: 'Le cristal jaune se touche en dernier.', objet: { type: 'cristaux', couleurs: ['#e8b923'], debut: 4 } },
+      { pour: 'aria', lieu: '2', texte: '« À la fin, à gauche jusqu’au bout. »', objet: { type: 'parchemin' } },
     ],
   },
   4: {
     ignis: [
-      { pour: 'vespera', texte: 'La fiole doit pencher de plus de 30°.' },
-      { pour: 'aria', texte: 'Miroir 1 : vers le Nord-Est.' },
+      { pour: 'vespera', lieu: '1', texte: 'La fiole doit pencher de plus de 30°.', objet: { type: 'fiole', angle: 30 } },
+      { pour: 'aria', lieu: 'pont', texte: 'Miroir 1 : vers le Nord-Est.', objet: { type: 'miroir', numero: 1, direction: 'NE' } },
     ],
     vespera: [
-      { pour: 'ignis', texte: "Anneau extérieur : la flamme." },
-      { pour: 'aria', texte: 'Miroir 2 : vers le Sud.' },
+      { pour: 'ignis', lieu: '2', texte: 'Anneau extérieur : la flamme.', objet: { type: 'anneau', icone: 'flamme', position: 'extérieur' } },
+      { pour: 'aria', lieu: '1', texte: 'Miroir 2 : vers le Sud.', objet: { type: 'miroir', numero: 2, direction: 'S' } },
     ],
     aria: [
-      { pour: 'ignis', texte: "Anneau du milieu : l'opale." },
-      { pour: 'vespera', texte: 'Jamais au-delà de 45°.' },
+      { pour: 'ignis', lieu: '1', texte: "Anneau du milieu : l'opale.", objet: { type: 'anneau', icone: 'opale', position: 'milieu' } },
+      { pour: 'vespera', lieu: '3', texte: 'Jamais au-delà de 45°.', objet: { type: 'fiole', angle: 45 } },
     ],
     sombrelune: [
-      { pour: 'ignis', texte: 'Anneau intérieur : la lune.' },
-      { pour: 'vespera', texte: 'Tiens la position 10 secondes sans trembler.' },
-      { pour: 'aria', texte: "Miroir 3 : vers l'Ouest." },
+      { pour: 'ignis', lieu: '2', texte: 'Anneau intérieur : la lune.', objet: { type: 'anneau', icone: 'lune', position: 'intérieur' } },
+      { pour: 'vespera', lieu: '1', texte: 'Tiens la position 10 secondes sans trembler.', objet: { type: 'sablier' } },
+      { pour: 'aria', lieu: 'pont', texte: "Miroir 3 : vers l'Ouest.", objet: { type: 'miroir', numero: 3, direction: 'O' } },
     ],
   },
 }

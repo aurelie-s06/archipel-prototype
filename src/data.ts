@@ -137,3 +137,12 @@ export const FRAGMENTS: Fragment[] = [
 export function deNom(nom: string) {
   return /^[AEIOUYÉÈ]/i.test(nom) ? `d'${nom}` : `de ${nom}`
 }
+
+export type Lieu = '1' | '2' | '3' | 'pont'
+
+export const LIEUX: Record<HerosId, Record<Lieu, string>> = {
+  ignis: { '1': 'La Fonderie', '2': "L'Atelier", '3': 'La Cheminée', pont: 'Le Débarcadère' },
+  vespera: { '1': 'La Grotte', '2': 'Le Gouffre', '3': 'Le Laboratoire', pont: 'La Passerelle' },
+  aria: { '1': 'Le Jardin', '2': 'La Tour', '3': 'Les Remparts', pont: 'La Grande Porte' },
+  sombrelune: { '1': 'Le Bassin', '2': 'La Coupole', '3': 'Le Télescope', pont: "L'Escalier" },
+}

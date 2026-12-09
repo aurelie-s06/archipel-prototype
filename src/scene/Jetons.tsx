@@ -32,7 +32,7 @@ function Pile({ x, y, z, nombre, origine, ciblable }: { x: number; y: number; z:
     <group position={[x, y, z]} onPointerDown={surAppui} {...survol}>
       {ciblable && (
         <mesh position={[0, 0.15, 0]}>
-          <cylinderGeometry args={[0.36, 0.36, 0.4, 16]} />
+          <cylinderGeometry args={[0.5, 0.5, 0.6, 16]} />
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
       )}
