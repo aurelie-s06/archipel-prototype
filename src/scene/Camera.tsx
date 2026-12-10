@@ -6,11 +6,11 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { useJeu, type Vue } from '../store'
 
 const POSITIONS: Record<Vue, THREE.Vector3> = {
-  table: new THREE.Vector3(0, 14.5, 19.6),
+  table: new THREE.Vector3(0, 15.6, 18.2),
   dessus: new THREE.Vector3(0, 21, 1.01),
 }
 const CIBLES: Record<Vue, THREE.Vector3> = {
-  table: new THREE.Vector3(0, 0, 3.4),
+  table: new THREE.Vector3(0, 0, 0.8),
   dessus: new THREE.Vector3(0, 0, 1),
 }
 const LIMITE_MIN = new THREE.Vector3(-8, 0, -7)
@@ -45,7 +45,7 @@ export default function Camera() {
     <OrbitControls
       ref={controles}
       makeDefault
-      target={[0, 0, 3.4]}
+      target={[0, 0, 0.8]}
       enableDamping
       dampingFactor={0.08}
       minDistance={4}

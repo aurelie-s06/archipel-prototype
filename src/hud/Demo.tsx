@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { create } from 'zustand'
-import { CICATRICES, HEROS, type HerosId, type Lieu } from '../data'
+import { CARTES, CICATRICES, HEROS, RITUELS, destinataireCarte, type HerosId, type Lieu } from '../data'
 import { INDICES } from '../longuevue/contenu'
 import { CODE_FINAL, useJeu } from '../store'
 
@@ -31,17 +31,19 @@ export const useDemo = create<EtatDemo>((set) => ({
     useJeu.getState().ouvrirLongueVue(null)
     useJeu.getState().terminerPouvoir()
     useJeu.getState().activerMaree(true)
+    useJeu.getState().fermerCarte()
     set({ active: false })
   },
 }))
 
 const jeu = () => useJeu.getState()
 const nom = (id: HerosId) => HEROS.find((h) => h.id === id)!.nom
+const carte = (id: string) => CARTES.find((c) => c.id === id)!
 const ORDRE: HerosId[] = ['ignis', 'vespera', 'aria', 'sombrelune']
 
 function enigme(heros: HerosId, etape: number, texte: string, chapitre: string): Pas[] {
   return [
-    { chapitre, texte, action: () => voir(heros, 'enigme'), duree: 4200 },
+    { chapitre, texte, action: () => voir(heros), duree: 4200 },
     { chapitre, texte: `${nom(heros)} trouve la solution grâce aux indices de ses alliés.`, action: () => jeu().resoudre(heros, etape), duree: 2600 },
   ]
 }
@@ -58,18 +60,31 @@ function aller(heros: HerosId, lieu: Lieu | 'quai') {
   jeu().deplacerFigurine(heros, lieu === 'quai' ? `quai-${heros}` : `${heros}-${lieu}`)
 }
 
-function onglet(o: 'viseur' | 'enigme') {
-  window.dispatchEvent(new CustomEvent('archipel-onglet', { detail: o }))
-}
-
 function viser(index: number) {
-  onglet('viseur')
   window.setTimeout(() => window.dispatchEvent(new CustomEvent('archipel-viser', { detail: index })), 80)
 }
 
-function voir(heros: HerosId, o: 'viseur' | 'enigme' = 'viseur') {
+function poserRituel(heros: HerosId) {
+  RITUELS[heros].cartes.forEach((id, i) => jeu().deplacerIngredient(id, 0, 0, `rituel-${heros}-${i + 1}`))
+}
+
+function rituel(heros: HerosId, texte: string): Pas[] {
+  return [
+    { chapitre: E1, texte, action: () => poserRituel(heros), duree: 4500 },
+    {
+      chapitre: E1,
+      texte: `Sur ses cartes, dans l'ordre I, II, III, ${nom(heros)} lit le mot ${RITUELS[heros].mot} et le tape sur sa longue-vue : le rituel est accompli.`,
+      action: () => {
+        voir(heros)
+        jeu().resoudre(heros, 1)
+      },
+      duree: 4500,
+    },
+  ]
+}
+
+function voir(heros: HerosId) {
   jeu().ouvrirLongueVue(heros)
-  onglet(o)
 }
 
 function toutNoter(etape: number) {
@@ -94,19 +109,19 @@ const SCRIPT: Pas[] = [
   },
   {
     chapitre: E1,
-    texte: "Voici le téléphone d'Ignis. Onglet Viseur : ce qu'il voit depuis le lieu où se trouve sa figurine, ici la Fonderie. Onglet Énigme : ses trois vannes à régler.",
+    texte: "Voici le téléphone d'Ignis. À gauche, ce qu'il voit depuis le lieu de sa figurine, ici la Fonderie. À droite, son énigme : trouver 3 cartes ingrédient au marché et les poser sur ses emplacements I, II, III.",
     action: () => voir('ignis'),
     duree: 7000,
   },
   {
     chapitre: E1,
-    texte: "En faisant pivoter sa longue-vue, Ignis repère un minerai marqué ①. Ce n'est pas pour lui : c'est l'indice qui manque à Vespera. Il le lui dit à voix haute.",
+    texte: "En faisant pivoter sa longue-vue, Ignis repère un minerai gravé du chiffre I. Ce n'est pas pour lui : Vespera doit poser la carte Minerai sur son emplacement I. Il le lui dit à voix haute.",
     action: () => viser(0),
     duree: 7000,
   },
   {
     chapitre: E1,
-    texte: "En bas, ses quatre lieux. Un point doré signale qu'il reste quelque chose à voir. L'Atelier, lui, est hachuré : il est dans la brume, impossible d'y entrer.",
+    texte: "En bas, ses quatre lieux. Un point doré signale qu'il reste quelque chose à voir. L'Atelier, lui, est rayé : il est dans la brume, impossible d'y entrer.",
     duree: 6500,
   },
   {
@@ -128,17 +143,17 @@ const SCRIPT: Pas[] = [
     },
     duree: 4000,
   },
-  { chapitre: E1, texte: 'Il y découvre une enclume gravée du chiffre I : un indice pour Aria et sa balance.', action: () => viser(1), duree: 6000 },
+  { chapitre: E1, texte: 'Il y découvre une enclume gravée du chiffre I : Aria devra poser la carte Enclume sur son emplacement I.', action: () => viser(1), duree: 6000 },
   {
     chapitre: E1,
-    texte: "Même chose chez Vespera, à la Grotte : son thermomètre indique 3 sur la graduation rouge. C'est la réponse de la vanne rouge d'Ignis.",
+    texte: "Même chose chez Vespera : elle aperçoit une flamme gravée du chiffre I. C'est la première carte d'Ignis.",
     action: () => voir('vespera'),
     duree: 4500,
   },
-  { chapitre: E1, texte: "Même chose chez Vespera, à la Grotte : son thermomètre indique 3 sur la graduation rouge. C'est la réponse de la vanne rouge d'Ignis.", action: () => viser(0), duree: 5500 },
+  { chapitre: E1, texte: "Même chose chez Vespera : elle aperçoit une flamme gravée du chiffre I. C'est la première carte d'Ignis.", action: () => viser(0), duree: 5500 },
   {
     chapitre: E1,
-    texte: "Les quatre joueurs explorent, se déplacent et échangent leurs trouvailles à voix haute. Chacun remplit son énigme avec ce que les autres lui décrivent.",
+    texte: "Les quatre joueurs explorent, se déplacent et échangent leurs trouvailles à voix haute. Chacun va chercher au marché les cartes que les autres lui décrivent.",
     action: () => {
       jeu().ouvrirLongueVue(null)
       aller('vespera', '2')
@@ -147,9 +162,9 @@ const SCRIPT: Pas[] = [
     },
     duree: 6000,
   },
-  ...enigme('ignis', 1, "Ignis règle ses vannes : rouge 3 (Vespera), bleue 5 (Aria), verte 4 (Sombrelune).", E1),
-  ...enigme('vespera', 1, 'Vespera verse ses ingrédients dans l\'ordre ①, ②, ③.', E1),
-  ...pouvoir('vespera', ['sombrelune-3', 'vespera-3'], E1, "En réussissant, Vespera a rechargé son pouvoir. Elle dissout la brume du Télescope de Sombrelune, où se cache le dernier indice d'Aria."),
+  ...rituel('ignis', "Ignis pose devant lui la Flamme en I, l'Engrenage en II et la Clé en III, comme ses alliés les lui ont décrits."),
+  ...rituel('vespera', "Vespera pose le Minerai en I, la Fleur en II et la Poussière d'étoile en III."),
+  ...pouvoir('vespera', ['sombrelune-3', 'vespera-3'], E1, "En réussissant, Vespera a rechargé son pouvoir. Elle dissout la brume du Télescope de Sombrelune, où se cache la dernière carte d'Aria."),
   {
     chapitre: E1,
     texte: 'Sombrelune se rend au Télescope et y voit un croissant de lune gravé du chiffre III.',
@@ -160,8 +175,8 @@ const SCRIPT: Pas[] = [
     duree: 4000,
   },
   { chapitre: E1, texte: 'Sombrelune se rend au Télescope et y voit un croissant de lune gravé du chiffre III.', action: () => viser(2), duree: 5000 },
-  ...enigme('aria', 1, "Aria a tout : l'enclume (I), la fiole (II), la lune (III). Elle compose son code sur la balance.", E1),
-  ...enigme('sombrelune', 1, 'Sombrelune capte ses trois astres grâce aux fenêtres de ses alliés.', E1),
+  ...rituel('aria', "Aria a tout : l'Enclume en I, la Fiole en II, la Lune en III."),
+  ...rituel('sombrelune', "Sombrelune pose l'Étoile, la Plume et la Couronne."),
   {
     chapitre: E1,
     texte: "Les quatre héros ont réussi : l'étape II s'ouvre pour toute l'équipe. Le phare brille un peu plus à chaque énigme résolue.",
@@ -174,28 +189,55 @@ const SCRIPT: Pas[] = [
 
   {
     chapitre: E2,
-    texte: "Chaque héros voit une phrase corrompue. Ses trois alliés ont chacun une carte de sa couleur : une seule est vraie. Ils la lui lisent à voix haute.",
-    action: () => voir('ignis', 'enigme'),
+    texte: "Chaque héros voit une phrase corrompue sur son téléphone. Ses trois alliés ont chacun devant eux une carte vérité de sa couleur, face cachée : une seule est vraie.",
+    action: () => voir('ignis'),
+    duree: 7000,
+  },
+  {
+    chapitre: E2,
+    texte: `${nom(destinataireCarte(carte('ignis-A')))} retourne la carte jaune posée devant sa place et la lit à voix haute à Ignis.`,
+    action: () => {
+      jeu().ouvrirLongueVue(null)
+      jeu().toucherCarte('ignis-A')
+    },
     duree: 6500,
   },
   {
     chapitre: E2,
-    texte: "Ignis se trompe d'abord de carte : le phare vacille et la Brume gagne 1 jeton sur le Quai du Phare.",
-    action: () => jeu().erreurCarte(),
-    duree: 5000,
+    texte: "Ignis croit la reconnaître et la scanne… raté : c'est une fausse carte. Elle se retourne et la Brume gagne 1 jeton sur le Quai.",
+    action: () => jeu().scannerCarte('ignis-A'),
+    duree: 6000,
   },
-  ...ORDRE.map(
-    (h, i): Pas => ({
+  {
+    chapitre: E2,
+    texte: `${nom(destinataireCarte(carte('ignis-B')))} retourne à son tour sa carte jaune et la lit.`,
+    action: () => jeu().toucherCarte('ignis-B'),
+    duree: 5500,
+  },
+  {
+    chapitre: E2,
+    texte: `Cette fois c'est la bonne : Ignis la scanne. La carte vient se poser face visible devant son île et il obtient son mot de lumière : ${CICATRICES.ignis.mot}.`,
+    action: () => jeu().scannerCarte('ignis-B'),
+    duree: 6500,
+  },
+  ...ORDRE.filter((h) => h !== 'ignis').map(
+    (h): Pas => ({
       chapitre: E2,
-      texte: `${nom(h)} trouve la vraie carte (${CICATRICES[h].vraie}) et la retourne sur la table. Mot de lumière obtenu : ${CICATRICES[h].mot}.`,
+      texte: `${nom(h)} écoute ses alliés et scanne la vraie carte (${CICATRICES[h].vraie}). Mot de lumière : ${CICATRICES[h].mot}.`,
       action: () => {
-        if (i > 0) voir(h, 'enigme')
-        jeu().retournerCarte(`${h}-${CICATRICES[h].vraie}`)
-        jeu().resoudre(h, 2)
+        const id = `${h}-${CICATRICES[h].vraie}`
+        jeu().toucherCarte(id)
+        jeu().scannerCarte(id)
       },
       duree: 3800,
     }),
   ),
+  {
+    chapitre: E2,
+    texte: 'Les quatre vraies cartes sont face visible devant chaque île : toute l\'équipe passe à l\'étape III.',
+    action: () => jeu().fermerCarte(),
+    duree: 4500,
+  },
   ...pouvoir('aria', ['quai'], E2, 'Aria utilise « Protéger » pour nettoyer le Quai du Phare, là où la fausse carte a fait tomber la Brume.'),
 
   {
@@ -213,7 +255,7 @@ const SCRIPT: Pas[] = [
   { chapitre: E3, texte: 'Sombrelune choisit Vespera.', action: () => jeu().accorderVision('vespera'), duree: 2500 },
   {
     chapitre: E3,
-    texte: "Sans bouger, Vespera touche la Passerelle dans sa liste de lieux : elle la voit à travers la brume…",
+    texte: "Sans bouger, Vespera touche la Passerelle dans ses lieux : elle la voit à travers la brume…",
     action: () => {
       voir('vespera')
       window.setTimeout(() => window.dispatchEvent(new CustomEvent('archipel-regarder', { detail: 'pont' })), 300)

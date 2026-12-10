@@ -1,6 +1,6 @@
 import { create } from 'zustand'
-import { BRUME_DEPART, CARTES, DUREE_PAR_DEFAUT, ETAPES, FRAGMENTS, HEROS, JETONS_BRUME, LIEUX, POUVOIRS, destinataireCarte, type HerosId, type Lieu, type Symbole } from './data'
-import { BRUME_QUAI, CASES, EMPLACEMENTS, ENCOCHES, PIOCHE, PLACES_QUAI, limiterATable, placeDansZone } from './plateau'
+import { BRUME_DEPART, CARTES, DUREE_PAR_DEFAUT, ETAPES, FRAGMENTS, HEROS, INGREDIENTS, JETONS_BRUME, LIEUX, POUVOIRS, destinataireCarte, type HerosId, type Lieu, type Symbole } from './data'
+import { BRUME_QUAI, CASES, EMPLACEMENTS, EMPLACEMENTS_RITUEL, ENCOCHES, ILES, PIOCHE, PLACES_QUAI, limiterATable, placeAuMarche, placeDansZone } from './plateau'
 import { ENIGMES, INDICES } from './longuevue/contenu'
 import { charger, sauver } from './storage'
 import { MINUTE, formater, restantDe } from './temps'
@@ -39,7 +39,16 @@ export interface Maree {
   tireA: number
 }
 
+export interface EtatIngredient {
+  x: number
+  z: number
+  rot: number
+  place: string | null
+  ordre: number
+}
+
 export type Cartes = Record<string, EtatCarte>
+export type Ingredients = Record<string, EtatIngredient>
 export type Fragments = Record<Symbole, EtatFragment>
 
 interface Pieces {
@@ -47,6 +56,7 @@ interface Pieces {
   jetons: Jetons
   cartes: Cartes
   fragments: Fragments
+  ingredients: Ingredients
 }
 
 interface Partie {
@@ -77,6 +87,11 @@ interface EtatJeu extends Pieces, Partie {
   ciblage: Ciblage
   alerte: { texte: string; id: number } | null
   mareeAuto: boolean
+  carteLue: string | null
+  retourScan: { id: string; juste: boolean } | null
+  toucherCarte: (id: string) => void
+  fermerCarte: () => void
+  scannerCarte: (id: string) => void
   ouvrirLongueVue: (heros: HerosId | null) => void
   resoudre: (heros: HerosId, etape: number) => void
   choisirVue: (vue: Vue) => void
@@ -102,6 +117,7 @@ interface EtatJeu extends Pieces, Partie {
   effacerMarques: (id: number) => void
   signaler: (texte: string) => void
   deplacerCarte: (id: string, x: number, z: number) => void
+  deplacerIngredient: (id: string, x: number, z: number, place: string | null) => void
   retournerCarte: (id: string) => void
   encastrerFragment: (id: Symbole, encoche: string) => void
   poserFragment: (id: Symbole, x: number, z: number) => void
@@ -166,12 +182,17 @@ function fragmentsInitiaux(): Fragments {
   ) as Fragments
 }
 
+function ingredientsAuMarche(): Ingredients {
+  return Object.fromEntries(INGREDIENTS.map((ing, i) => [ing.id, { ...placeAuMarche(i), place: null, ordre: i }]))
+}
+
 function piecesInitiales(): Pieces {
   return {
     figurines: Object.fromEntries(HEROS.map((h) => [h.id, `${h.id}-1`])) as Figurines,
     jetons: { ...BRUME_DEPART },
     cartes: cartesEnPioche(),
     fragments: fragmentsInitiaux(),
+    ingredients: ingredientsAuMarche(),
   }
 }
 
@@ -300,7 +321,16 @@ function chargerPieces(): Pieces {
     const s = sauve.fragments?.[f.id]
     if (s && estNombre(s.x) && estNombre(s.z)) fragments[f.id] = { x: s.x, z: s.z, encoche: ENCOCHES.some((e) => e.id === s.encoche) ? s.encoche : null }
   }
-  return { figurines, jetons, cartes, fragments }
+  const ingredients = ingredientsAuMarche()
+  const prises = new Set<string>()
+  for (const ing of INGREDIENTS) {
+    const s = sauve.ingredients?.[ing.id]
+    if (!s || !estNombre(s.x) || !estNombre(s.z) || !estNombre(s.rot) || !estNombre(s.ordre)) continue
+    const place = typeof s.place === 'string' && EMPLACEMENTS_RITUEL.some((e) => e.id === s.place) && !prises.has(s.place) ? s.place : null
+    if (place) prises.add(place)
+    ingredients[ing.id] = { x: s.x, z: s.z, rot: s.rot, ordre: s.ordre, place }
+  }
+  return { figurines, jetons, cartes, fragments, ingredients }
 }
 
 function chargerPartie(): Partie {
@@ -360,6 +390,37 @@ export const useJeu = create<EtatJeu>((set, get) => {
     ciblage: null,
     alerte: null,
     mareeAuto: true,
+    carteLue: null,
+    retourScan: null,
+    toucherCarte: (id) =>
+      set((e) => {
+        if (!e.cartes[id]) return e
+        if (e.cartes[id].recto) return { carteLue: id, retourScan: null }
+        const cartes = auDessus(e.cartes, id)
+        cartes[id] = { ...cartes[id], recto: true }
+        return { cartes, carteLue: id, retourScan: null }
+      }),
+    fermerCarte: () => set({ carteLue: null, retourScan: null }),
+    scannerCarte: (id) => {
+      const e = get()
+      const carte = CARTES.find((c) => c.id === id)
+      if (!carte || e.statut !== 'en-cours' || e.etape !== 2 || e.resolues[`${carte.heros}-2`]) return
+      if (!carte.vraie) {
+        get().erreurCarte()
+        set((s) => {
+          const cartes = { ...s.cartes, [id]: { ...s.cartes[id], recto: false } }
+          return { cartes, retourScan: { id, juste: false } }
+        })
+        return
+      }
+      const angle = ILES.find((i) => i.id === carte.heros)!.angle
+      set((s) => {
+        const cartes = auDessus(s.cartes, id)
+        cartes[id] = { ...cartes[id], x: Math.cos(angle) * 7.45, z: Math.sin(angle) * 7.45, rot: Math.PI / 2 - angle, recto: true }
+        return { cartes, retourScan: { id, juste: true } }
+      })
+      get().resoudre(carte.heros, 2)
+    },
     ouvrirLongueVue: (heros) => set({ longueVue: heros }),
     signaler: (texte) => set((e) => ({ alerte: { texte, id: (e.alerte?.id ?? 0) + 1 } })),
 
@@ -440,6 +501,8 @@ export const useJeu = create<EtatJeu>((set, get) => {
         ciblage: null,
         longueVue: null,
         alerte: null,
+        carteLue: null,
+        retourScan: null,
         marques: { ids: [], id: e.marques.id + 1 },
       })),
 
@@ -451,7 +514,7 @@ export const useJeu = create<EtatJeu>((set, get) => {
         jetons: pose ? ajouter(s.jetons, BRUME_QUAI.id, 1) : s.jetons,
         clignote: Date.now(),
         marques: { ids: [BRUME_QUAI.id], id: s.marques.id + 1 },
-        journal: entree(s, 'Fausse carte vérité : la Brume profite du doute, +1 jeton sur le Quai du Phare.', 'malus'),
+        journal: entree(s, 'Fausse carte vérité scannée : la Brume profite du doute, +1 jeton sur le Quai du Phare.', 'malus'),
       }))
     },
 
@@ -588,12 +651,25 @@ export const useJeu = create<EtatJeu>((set, get) => {
         const dejaComplet = FRAGMENTS.every((f) => e.fragments[f.id].encoche)
         return complet && !dejaComplet ? { fragments, journal: entree(e, 'Les 4 fragments sont emboîtés autour du phare : lisez les gravures.', 'bonus') } : { fragments }
       }),
+    deplacerIngredient: (id, x, z, place) =>
+      set((e) => {
+        const avant = e.ingredients[id]
+        const ordre = Math.max(...Object.values(e.ingredients).map((i) => i.ordre)) + 1
+        const ingredients = { ...e.ingredients }
+        const emplacement = place ? EMPLACEMENTS_RITUEL.find((p) => p.id === place) : null
+        if (emplacement) {
+          const occupant = Object.entries(e.ingredients).find(([cle, i]) => cle !== id && i.place === emplacement.id)
+          if (occupant) ingredients[occupant[0]] = { ...avant, ordre: occupant[1].ordre }
+          ingredients[id] = { x: emplacement.x, z: emplacement.z, rot: emplacement.rot, place: emplacement.id, ordre }
+        } else ingredients[id] = { ...avant, ...limiterATable(x, z), place: null, ordre }
+        return { ingredients }
+      }),
     poserFragment: (id, x, z) => set((e) => ({ fragments: { ...e.fragments, [id]: { encoche: null, ...limiterATable(x, z) } } })),
   }
 })
 
 useJeu.subscribe((e) => {
-  sauver(CLE_PIECES, { figurines: e.figurines, jetons: e.jetons, cartes: e.cartes, fragments: e.fragments })
+  sauver(CLE_PIECES, { figurines: e.figurines, jetons: e.jetons, cartes: e.cartes, fragments: e.fragments, ingredients: e.ingredients })
   sauver(CLE_PARTIE, {
     commencee: e.commencee,
     dureeMin: e.dureeMin,

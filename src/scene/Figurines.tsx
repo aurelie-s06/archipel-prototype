@@ -1,11 +1,12 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Html } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { HEROS, type Heros, type HerosId } from '../data'
 import { useGlisse } from '../glisse'
 import { EMPLACEMENTS, EPAISSEUR_JETON } from '../plateau'
 import { useJeu } from '../store'
-import { survol, useSaisie } from './saisie'
+import { useSaisie } from './saisie'
 
 const HAUTEUR_LEVEE = 0.55
 
@@ -15,6 +16,7 @@ function Pion({ heros, cible }: { heros: Heros; cible: [number, number, number] 
   const saisir = useSaisie()
   const couleur = useMemo(() => new THREE.Color(heros.couleur), [heros.couleur])
   const sombre = useMemo(() => couleur.clone().multiplyScalar(0.6), [couleur])
+  const [survole, setSurvole] = useState(false)
 
   useLayoutEffect(() => {
     groupe.current?.position.set(...cible)
@@ -30,8 +32,24 @@ function Pion({ heros, cible }: { heros: Heros; cible: [number, number, number] 
     <group
       ref={groupe}
       onPointerDown={(e) => saisir(e, { type: 'figurine', id: heros.id })}
-      {...survol}
+      onPointerOver={(e) => {
+        e.stopPropagation()
+        setSurvole(true)
+        if (!useGlisse.getState().glisse) document.body.style.cursor = 'pointer'
+      }}
+      onPointerOut={() => {
+        setSurvole(false)
+        if (!useGlisse.getState().glisse) document.body.style.cursor = ''
+      }}
     >
+      {survole && (
+        <Html position={[0, 0.8, 0]} center zIndexRange={[3, 0]} style={{ pointerEvents: 'none' }}>
+          <p className="figurine-etiquette" style={{ '--couleur': heros.couleur } as React.CSSProperties}>
+            <strong>{heros.nom}</strong>
+            Toucher pour ouvrir sa longue-vue
+          </p>
+        </Html>
+      )}
       <mesh position={[0, 0.03, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.15, 0.17, 0.06, 32]} />
         <meshStandardMaterial color={sombre} roughness={0.5} />

@@ -39,6 +39,7 @@ function Chrono() {
 function Etape() {
   const etape = useJeu((e) => e.etape)
   const resolues = useJeu((e) => e.resolues)
+  const ouvrir = useJeu((e) => e.ouvrirLongueVue)
   const faits = HEROS.filter((h) => resolues[`${h.id}-${etape}`])
   return (
     <div className="barre-bloc barre-etape">
@@ -48,7 +49,14 @@ function Etape() {
       <span className="barre-titre">{ETAPES[etape - 1].titre}</span>
       <span className="barre-heros" title={`${faits.length} héros sur 4 ont résolu leur énigme`}>
         {HEROS.map((h) => (
-          <i key={h.id} className={resolues[`${h.id}-${etape}`] ? 'fait' : ''} style={{ '--couleur': h.couleur } as React.CSSProperties} />
+          <button
+            key={h.id}
+            className={resolues[`${h.id}-${etape}`] ? 'fait' : ''}
+            style={{ '--couleur': h.couleur } as React.CSSProperties}
+            onClick={() => ouvrir(h.id)}
+            aria-label={`Longue-vue de ${h.nom}${resolues[`${h.id}-${etape}`] ? ', énigme résolue' : ''}`}
+            title={`${h.nom} : ouvrir sa longue-vue`}
+          />
         ))}
         <em>{faits.length}/4 énigmes</em>
       </span>

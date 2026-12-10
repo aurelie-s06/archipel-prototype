@@ -4,6 +4,7 @@ import type { Icone, Indice, Objet } from './contenu'
 
 const LARGEUR = 1400
 const VUE = 360
+const LARGE = 720
 const SOL = 268
 
 type Structure = { type: 'tour' | 'cheminee' | 'maison' | 'dome' | 'rocher' | 'arbre' | 'arche' | 'stalactites' | 'colonne' | 'phare' | 'telescope'; x: number; h: number }
@@ -156,7 +157,7 @@ function Silhouette({ s, couleur }: { s: Structure; couleur: string }) {
   }
 }
 
-function IconeDessin({ icone, taille = 1 }: { icone: Icone; taille?: number }) {
+export function IconeDessin({ icone, taille = 1 }: { icone: Icone; taille?: number }) {
   const t = `scale(${taille})`
   const trait = { fill: 'none', stroke: 'currentColor', strokeWidth: 3, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
   switch (icone) {
@@ -183,6 +184,30 @@ function IconeDessin({ icone, taille = 1 }: { icone: Icone; taille?: number }) {
       return <path transform={t} {...trait} d="M0 16 Q-14 14 -12 0 Q-10 -8 -2 -16 Q0 -6 6 -4 Q14 2 10 10 Q6 16 0 16 Z" />
     case 'opale':
       return <path transform={t} {...trait} d="M-14 -4 L-7 -13 H7 L14 -4 L0 15 Z M-14 -4 H14 M-7 -13 L-3 -4 L0 15 M7 -13 L3 -4" />
+    case 'engrenage':
+      return (
+        <g transform={t} {...trait}>
+          <circle r={9} />
+          <circle r={3.5} />
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+            <line key={a} x1={Math.cos((a * Math.PI) / 180) * 9} y1={Math.sin((a * Math.PI) / 180) * 9} x2={Math.cos((a * Math.PI) / 180) * 15} y2={Math.sin((a * Math.PI) / 180) * 15} strokeWidth={4} />
+          ))}
+        </g>
+      )
+    case 'cle':
+      return <path transform={t} {...trait} d="M-16 0 A6 6 0 1 0 -4 0 A6 6 0 1 0 -16 0 M-4 0 H16 M10 0 V7 M15 0 V5" />
+    case 'etoile':
+      return <path transform={t} {...trait} d="M0 -16 L4.7 -5 L16 -5 L7 2.5 L10 15 L0 8 L-10 15 L-7 2.5 L-16 -5 L-4.7 -5 Z" />
+    case 'plume':
+      return <path transform={t} {...trait} d="M12 -16 Q-12 -10 -10 12 Q6 8 12 -16 Z M-14 16 L4 -6 M-4 0 L4 0 M-7 5 L1 5" />
+    case 'couronne':
+      return <path transform={t} {...trait} d="M-16 10 L-16 -8 L-8 2 L0 -12 L8 2 L16 -8 L16 10 Z M-16 15 H16" />
+    case 'epee':
+      return <path transform={t} {...trait} d="M0 -17 L4 -12 V6 H-4 V-12 Z M-10 6 H10 M0 6 V16 M-3 16 H3" />
+    case 'champignon':
+      return <path transform={t} {...trait} d="M-16 0 Q-16 -15 0 -15 Q16 -15 16 0 Z M-6 0 V14 H6 V0 M-7 -8 A2 2 0 1 0 -6.9 -8 M6 -6 A2 2 0 1 0 6.1 -6" />
+    case 'coquillage':
+      return <path transform={t} {...trait} d="M0 14 L-15 -2 Q-12 -15 0 -15 Q12 -15 15 -2 Z M0 14 L-7 -14 M0 14 L0 -15 M0 14 L7 -14" />
   }
 }
 
@@ -380,8 +405,8 @@ export interface Repere {
 
 export function reperesDe(liste: Indice[], lieu: Lieu | 'quai'): Repere[] {
   const ici = liste.map((indice, index) => ({ indice, index })).filter((r) => r.indice.lieu === lieu)
-  const pas = (LARGEUR - 400) / Math.max(1, ici.length)
-  return ici.map((r, i) => ({ ...r, x: Math.round(200 + pas * (i + 0.5) + (i % 2 ? 60 : -40)) }))
+  const pas = 740 / Math.max(1, ici.length)
+  return ici.map((r, i) => ({ ...r, x: Math.round(330 + pas * (i + 0.5) + (i % 2 ? 30 : -30)) }))
 }
 
 function ombrer(couleur: string, part: number) {
@@ -409,14 +434,14 @@ export function Lentille({
   const boite = useRef<HTMLDivElement>(null)
   const couleur = HEROS.find((h) => h.id === heros)!.couleur
   const [haut, milieu, bas] = CIELS[heros]
-  const max = LARGEUR - VUE
+  const max = LARGEUR - LARGE
   const graine = useMemo(() => [...`${heros}${lieu}`].reduce((s, c) => s + c.charCodeAt(0), 0), [heros, lieu])
   const etoiles = useMemo(() => {
     const r = aleatoire(graine)
     return Array.from({ length: heros === 'sombrelune' ? 90 : 40 }, () => [r() * LARGEUR, r() * 170, r() * 1.6 + 0.4])
   }, [graine, heros])
 
-  const centre = pan + VUE / 2
+  const centre = pan + LARGE / 2
   const enVue = reperes.find((r) => Math.abs(r.x - centre) < 70) ?? null
 
   useEffect(() => {
@@ -430,24 +455,22 @@ export function Lentille({
   useEffect(() => {
     const viser = (ev: Event) => {
       const cible = reperes.find((r) => r.index === (ev as CustomEvent<number>).detail)
-      if (cible) setPan(Math.max(0, Math.min(max, cible.x - VUE / 2)))
+      if (cible) setPan(Math.max(0, Math.min(max, cible.x - LARGE / 2)))
     }
     window.addEventListener('archipel-viser', viser)
     return () => window.removeEventListener('archipel-viser', viser)
   }, [reperes, max])
 
-  const echelle = () => VUE / (boite.current?.clientWidth || VUE)
+  const echelle = () => LARGE / (boite.current?.clientWidth || LARGE)
   const tourner = (d: number) => setPan((p) => Math.max(0, Math.min(max, p + d)))
 
   return (
     <div className="lv-objectif">
-      <button className="lv-tourner" onClick={() => tourner(-180)} aria-label="Regarder à gauche" disabled={pan <= 0}>
-        ‹
-      </button>
       <div
         ref={boite}
         className={`lv-lentille${glisse ? ' glisse' : ''}`}
         tabIndex={0}
+        aria-label="Vue de la longue-vue : glisse ou utilise les flèches pour regarder autour"
         onKeyDown={(e) => {
           if (e.key === 'ArrowLeft') tourner(-60)
           if (e.key === 'ArrowRight') tourner(60)
@@ -470,7 +493,7 @@ export function Lentille({
           setGlisse(false)
         }}
       >
-        <svg viewBox={`0 0 ${VUE} ${VUE}`} aria-hidden="true">
+        <svg viewBox={`0 0 ${LARGE} ${VUE}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <defs>
             <linearGradient id="lv-ciel" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor={haut} />
@@ -482,7 +505,7 @@ export function Lentille({
               <stop offset="1" stopColor="#ffe9b0" stopOpacity="0" />
             </radialGradient>
           </defs>
-          <rect width={VUE} height={VUE} fill="url(#lv-ciel)" />
+          <rect width={LARGE} height={VUE} fill="url(#lv-ciel)" />
           <g className="lv-couche" style={{ transform: `translateX(${-pan * 0.25}px)` }}>
             {etoiles.map(([x, y, r], i) => (
               <circle key={i} cx={x} cy={y} r={r} fill="#fff6dc" opacity={0.75} />
@@ -508,14 +531,11 @@ export function Lentille({
                 </g>
               ))}
           </g>
-          {traverse && <rect className="lv-brume-legere" width={VUE} height={VUE} />}
-          {brume && <rect className="lv-brume-vue" width={VUE} height={VUE} />}
+          {traverse && <rect className="lv-brume-legere" width={LARGE} height={VUE} />}
+          {brume && <rect className="lv-brume-vue" width={LARGE} height={VUE} />}
         </svg>
         <span className="lv-reticule" aria-hidden="true" />
       </div>
-      <button className="lv-tourner" onClick={() => tourner(180)} aria-label="Regarder à droite" disabled={pan >= max}>
-        ›
-      </button>
     </div>
   )
 }

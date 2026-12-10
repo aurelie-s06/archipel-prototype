@@ -5,7 +5,7 @@ export interface Enigme {
   consigne: string
 }
 
-export type Icone = 'minerai' | 'enclume' | 'fiole' | 'fleur' | 'poussiere' | 'lune' | 'flamme' | 'opale'
+export type Icone = 'minerai' | 'enclume' | 'fiole' | 'fleur' | 'poussiere' | 'lune' | 'flamme' | 'opale' | 'engrenage' | 'cle' | 'etoile' | 'plume' | 'couronne' | 'epee' | 'champignon' | 'coquillage'
 
 export type Objet =
   | { type: 'gravure'; icone: Icone; marque: string }
@@ -29,16 +29,16 @@ export interface Indice {
 
 export const ENIGMES: Record<number, Record<HerosId, Enigme>> = {
   1: {
-    ignis: { titre: 'Les trois vannes', consigne: 'Règle chaque vanne de 1 à 6 pour relancer la chaudière des Forges. Tes alliés voient les bonnes valeurs sur leur île.' },
-    vespera: { titre: 'Le chaudron', consigne: 'Pose ton téléphone à plat, puis verse les 3 bons ingrédients dans le bon ordre.' },
-    aria: { titre: "La balance d'opale", consigne: 'Compose le code à 3 symboles sur les plateaux de la balance.' },
-    sombrelune: { titre: 'Le faisceau astral', consigne: 'Incline ton téléphone pour diriger le faisceau dans le noir, puis capte les 3 astres décrits par tes alliés.' },
+    ignis: { titre: 'La chaudière des Forges', consigne: "Prends 3 cartes au marché et pose-les sur tes emplacements I, II, III. Lis leurs lettres dans l'ordre : c'est ton mot." },
+    vespera: { titre: 'Le chaudron', consigne: "Prends 3 cartes au marché et pose-les sur tes emplacements I, II, III. Lis leurs lettres dans l'ordre : c'est ton mot." },
+    aria: { titre: "La balance d'opale", consigne: "Prends 3 cartes au marché et pose-les sur tes emplacements I, II, III. Lis leurs lettres dans l'ordre : c'est ton mot." },
+    sombrelune: { titre: 'Le télescope endormi', consigne: "Prends 3 cartes au marché et pose-les sur tes emplacements I, II, III. Lis leurs lettres dans l'ordre : c'est ton mot." },
   },
   2: {
-    ignis: { titre: 'La cicatrice du passé', consigne: 'Une phrase corrompue est apparue. Tes alliés te lisent leurs cartes jaunes : scanne la vraie en saisissant sa lettre.' },
-    vespera: { titre: 'La cicatrice du passé', consigne: 'Une phrase corrompue est apparue. Tes alliés te lisent leurs cartes rouges : scanne la vraie en saisissant sa lettre.' },
-    aria: { titre: 'La cicatrice du passé', consigne: 'Une phrase corrompue est apparue. Tes alliés te lisent leurs cartes vertes : scanne la vraie en saisissant sa lettre.' },
-    sombrelune: { titre: 'La cicatrice du passé', consigne: 'Une phrase corrompue est apparue. Tes alliés te lisent leurs cartes bleues : scanne la vraie en saisissant sa lettre.' },
+    ignis: { titre: 'La cicatrice du passé', consigne: 'Une phrase corrompue est apparue. Trouve la carte vérité qui la guérit.' },
+    vespera: { titre: 'La cicatrice du passé', consigne: 'Une phrase corrompue est apparue. Trouve la carte vérité qui la guérit.' },
+    aria: { titre: 'La cicatrice du passé', consigne: 'Une phrase corrompue est apparue. Trouve la carte vérité qui la guérit.' },
+    sombrelune: { titre: 'La cicatrice du passé', consigne: 'Une phrase corrompue est apparue. Trouve la carte vérité qui la guérit.' },
   },
   3: {
     ignis: { titre: 'Le mécanisme du pont', consigne: 'Place un engrenage sur chacun des 3 axes, puis actionne le levier.' },
@@ -57,23 +57,23 @@ export const ENIGMES: Record<number, Record<HerosId, Enigme>> = {
 export const INDICES: Record<number, Record<HerosId, Indice[]>> = {
   1: {
     ignis: [
-      { pour: 'vespera', lieu: '1', texte: "Sur l'établi, un minerai marqué ①.", objet: { type: 'gravure', icone: 'minerai', marque: '①' } },
+      { pour: 'vespera', lieu: '1', texte: "Sur l'établi, un minerai marqué I.", objet: { type: 'gravure', icone: 'minerai', marque: 'I' } },
       { pour: 'aria', lieu: '2', texte: 'Une enclume gravée dans le métal, avec le chiffre I.', objet: { type: 'gravure', icone: 'enclume', marque: 'I' } },
-      { pour: 'sombrelune', lieu: '3', texte: "Par la lucarne : un triangle d'étoiles, vers le Nord-Ouest.", objet: { type: 'etoiles', forme: 'triangle', direction: 'NO' } },
+      { pour: 'sombrelune', lieu: '3', texte: 'Une étoile gravée sur la cheminée, avec le chiffre I.', objet: { type: 'gravure', icone: 'etoile', marque: 'I' } },
     ],
     vespera: [
-      { pour: 'ignis', lieu: '1', texte: 'Le thermomètre indique 3, sur la graduation rouge.', objet: { type: 'cadran', valeur: 3, couleur: '#c0392b' } },
+      { pour: 'ignis', lieu: '1', texte: 'Une flamme gravée dans la roche, avec le chiffre I.', objet: { type: 'gravure', icone: 'flamme', marque: 'I' } },
       { pour: 'aria', lieu: '2', texte: 'Une fiole gravée dans la roche, avec le chiffre II.', objet: { type: 'gravure', icone: 'fiole', marque: 'II' } },
-      { pour: 'sombrelune', lieu: '2', texte: "Par la fissure : une croix d'étoiles, à l'Est.", objet: { type: 'etoiles', forme: 'croix', direction: 'E' } },
+      { pour: 'sombrelune', lieu: '2', texte: 'Une plume posée dans la fissure, marquée II.', objet: { type: 'gravure', icone: 'plume', marque: 'II' } },
     ],
     aria: [
-      { pour: 'ignis', lieu: '2', texte: 'Le cadran de la Tour indique 5, avec une aiguille bleue.', objet: { type: 'cadran', valeur: 5, couleur: '#2f6fb3' } },
-      { pour: 'vespera', lieu: '1', texte: 'Au milieu des massifs, une fleur marquée ②.', objet: { type: 'gravure', icone: 'fleur', marque: '②' } },
-      { pour: 'sombrelune', lieu: '3', texte: "Par la meurtrière : un arc d'étoiles, au Sud.", objet: { type: 'etoiles', forme: 'arc', direction: 'S' } },
+      { pour: 'ignis', lieu: '2', texte: "Un engrenage scellé dans le mur de la Tour, marqué II.", objet: { type: 'gravure', icone: 'engrenage', marque: 'II' } },
+      { pour: 'vespera', lieu: '1', texte: 'Au milieu des massifs, une fleur marquée II.', objet: { type: 'gravure', icone: 'fleur', marque: 'II' } },
+      { pour: 'sombrelune', lieu: '3', texte: 'Une couronne sculptée sur les remparts, marquée III.', objet: { type: 'gravure', icone: 'couronne', marque: 'III' } },
     ],
     sombrelune: [
-      { pour: 'ignis', lieu: '1', texte: 'Le bassin aux reflets verts : 4 cercles flottent à sa surface.', objet: { type: 'bassin', valeur: 4 } },
-      { pour: 'vespera', lieu: '2', texte: "Sous la Coupole, de la poussière d'étoile marquée ③.", objet: { type: 'gravure', icone: 'poussiere', marque: '③' } },
+      { pour: 'ignis', lieu: '1', texte: 'Au fond du bassin, une clé marquée III.', objet: { type: 'gravure', icone: 'cle', marque: 'III' } },
+      { pour: 'vespera', lieu: '2', texte: "Sous la Coupole, de la poussière d'étoile marquée III.", objet: { type: 'gravure', icone: 'poussiere', marque: 'III' } },
       { pour: 'aria', lieu: '3', texte: 'Un croissant de lune gravé sur le télescope, avec le chiffre III.', objet: { type: 'gravure', icone: 'lune', marque: 'III' } },
     ],
   },

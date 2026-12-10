@@ -419,3 +419,61 @@ export function texturePouvoirVerso(couleur: string) {
   ctx.fillText('pour la redresser', l / 2, h / 2 + 66)
   return finaliser(canvas, true)
 }
+
+export function textureIngredient(options: { icone: string; nom: string; lettre: string }) {
+  const { canvas, ctx } = canvasCarte()
+  const { width: l, height: h } = canvas
+  const texture = finaliser(canvas)
+  ctx.fillStyle = '#efe4c8'
+  ctx.fillRect(0, 0, l, h)
+  ctx.strokeStyle = '#7a5a32'
+  ctx.lineWidth = 10
+  ctx.strokeRect(16, 16, l - 32, h - 32)
+  ctx.lineWidth = 2
+  ctx.strokeRect(34, 34, l - 68, h - 68)
+
+  ctx.fillStyle = '#7a5a32'
+  ctx.beginPath()
+  ctx.arc(110, 112, 62, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#f6ecd2'
+  ctx.font = "700 92px Georgia, 'Times New Roman', serif"
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(options.lettre, 110, 118)
+
+  ctx.fillStyle = '#2b2118'
+  ctx.font = "600 54px Georgia, 'Times New Roman', serif"
+  ctx.fillText(options.nom, l / 2, 610)
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 40 40" width="340" height="340" color="#3b2a12">${options.icone}</svg>`
+  const image = new Image()
+  image.onload = () => {
+    ctx.drawImage(image, l / 2 - 170, 200, 340, 340)
+    texture.needsUpdate = true
+  }
+  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+  return texture
+}
+
+export function textureEmplacement(chiffre: string) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 370
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = 'rgba(30, 20, 10, 0.55)'
+  ctx.fillRect(0, 0, 256, 370)
+  ctx.strokeStyle = 'rgba(233, 217, 180, 0.7)'
+  ctx.lineWidth = 5
+  ctx.setLineDash([16, 10])
+  ctx.strokeRect(10, 10, 236, 350)
+  ctx.fillStyle = 'rgba(233, 217, 180, 0.75)'
+  ctx.font = "700 140px Georgia, 'Times New Roman', serif"
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(chiffre, 128, 192)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 8
+  return texture
+}

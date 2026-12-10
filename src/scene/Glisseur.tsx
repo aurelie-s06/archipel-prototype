@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useGlisse } from '../glisse'
-import { EMPLACEMENTS, ENCOCHES, EPAISSEUR_JETON, HAUT_QUAI } from '../plateau'
+import { EMPLACEMENTS, EMPLACEMENTS_RITUEL, ENCOCHES, EPAISSEUR_JETON, HAUT_QUAI, HAUTEUR_CARTE, LARGEUR_CARTE } from '../plateau'
 import { useJeu } from '../store'
 import { PLAN_GLISSE, depart } from './saisie'
 
@@ -56,6 +56,14 @@ function Surbrillance() {
   })
 
   if (!cible) return null
+  const rituel = EMPLACEMENTS_RITUEL.find((e) => e.id === cible)
+  if (rituel)
+    return (
+      <mesh position={[rituel.x, 0.03, rituel.z]} rotation={[-Math.PI / 2, 0, rituel.rot]} renderOrder={3}>
+        <planeGeometry args={[LARGEUR_CARTE + 0.12, HAUTEUR_CARTE + 0.12]} />
+        <meshBasicMaterial color="#ffe27a" transparent opacity={0.35} depthTest={false} toneMapped={false} />
+      </mesh>
+    )
   const encoche = ENCOCHES.find((e) => e.id === cible)
   const place = encoche ? { ...encoche, y: HAUT_QUAI } : EMPLACEMENTS[cible]
   const rayon = encoche ? 0.28 : 0.36

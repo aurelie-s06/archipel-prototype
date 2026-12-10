@@ -8,6 +8,7 @@ import Fragments from './Fragments'
 import Marques from './Marques'
 import Figurines from './Figurines'
 import Glisseur from './Glisseur'
+import Ingredients from './Ingredients'
 import Jetons from './Jetons'
 import Phare from './Phare'
 import Plateau from './Plateau'
@@ -46,6 +47,7 @@ export default function Scene() {
       <Figurines />
       <Cartes />
       <CartesPouvoir />
+      <Ingredients />
       <Fragments />
       <Glisseur />
       <Marques />

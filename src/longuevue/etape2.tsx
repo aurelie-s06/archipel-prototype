@@ -1,18 +1,9 @@
-import { CICATRICES, type HerosId, type Lettre } from '../data'
-import { useJeu } from '../store'
-import { Message, Reussite, useRetour, type ProprietesEnigme } from './commun'
+import { CICATRICES, COULEURS_CARTES, HEROS, type HerosId } from '../data'
+import { Reussite, type ProprietesEnigme } from './commun'
 
-export function Cicatrice({ heros, resolu, resoudre }: ProprietesEnigme & { heros: HerosId }) {
-  const erreurCarte = useJeu((e) => e.erreurCarte)
-  const enCours = useJeu((e) => e.statut === 'en-cours')
-  const [retour, setRetour] = useRetour()
+export function Cicatrice({ heros, resolu }: ProprietesEnigme & { heros: HerosId }) {
   const cicatrice = CICATRICES[heros]
-
-  function scanner(lettre: Lettre) {
-    if (lettre === cicatrice.vraie) return resoudre()
-    if (enCours) erreurCarte()
-    setRetour({ type: 'erreur', texte: `La carte ${lettre} était fausse : la brume s'épaissit sur le Quai du Phare.` })
-  }
+  const allies = HEROS.filter((h) => h.id !== heros)
 
   return (
     <div className="lv-enigme">
@@ -25,18 +16,14 @@ export function Cicatrice({ heros, resolu, resoudre }: ProprietesEnigme & { hero
           <p className="lv-petit">Retiens-le : Sombrelune en aura besoin pour le verrou final.</p>
         </Reussite>
       ) : (
-        <>
-          <p className="lv-petit">Scanner la carte (simulé) : saisis sa lettre.</p>
-          <div className="lv-lettres">
-            {(['A', 'B', 'C'] as Lettre[]).map((l) => (
-              <button key={l} className="lv-lettre" onClick={() => scanner(l)}>
-                {l}
-              </button>
-            ))}
-          </div>
-        </>
+        <ol className="lv-scan">
+          <li>
+            {allies.map((h) => h.nom).join(', ')} ont chacun une carte {COULEURS_CARTES[heros].toLowerCase()} devant eux, face cachée.
+          </li>
+          <li>Ils la retournent sur la table et te la lisent à voix haute.</li>
+          <li>Scanne celle qui guérit ta phrase. Attention : une fausse carte fait monter la brume.</li>
+        </ol>
       )}
-      <Message retour={retour} />
     </div>
   )
 }

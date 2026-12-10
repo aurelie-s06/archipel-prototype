@@ -146,3 +146,37 @@ export const LIEUX: Record<HerosId, Record<Lieu, string>> = {
   aria: { '1': 'Le Jardin', '2': 'La Tour', '3': 'Les Remparts', pont: 'La Grande Porte' },
   sombrelune: { '1': 'Le Bassin', '2': 'La Coupole', '3': 'Le Télescope', pont: "L'Escalier" },
 }
+
+export type IconeIngredient = 'minerai' | 'enclume' | 'fiole' | 'fleur' | 'poussiere' | 'lune' | 'flamme' | 'engrenage' | 'cle' | 'etoile' | 'plume' | 'couronne' | 'epee' | 'champignon' | 'coquillage'
+
+export interface Ingredient {
+  id: string
+  icone: IconeIngredient
+  nom: string
+  lettre: string
+}
+
+export const INGREDIENTS: Ingredient[] = [
+  { id: 'ing-minerai', icone: 'minerai', nom: 'Minerai', lettre: 'S' },
+  { id: 'ing-fleur', icone: 'fleur', nom: 'Fleur', lettre: 'E' },
+  { id: 'ing-poussiere', icone: 'poussiere', nom: "Poussière d'étoile", lettre: 'L' },
+  { id: 'ing-enclume', icone: 'enclume', nom: 'Enclume', lettre: 'R' },
+  { id: 'ing-fiole', icone: 'fiole', nom: 'Fiole', lettre: 'O' },
+  { id: 'ing-lune', icone: 'lune', nom: 'Lune', lettre: 'I' },
+  { id: 'ing-flamme', icone: 'flamme', nom: 'Flamme', lettre: 'M' },
+  { id: 'ing-engrenage', icone: 'engrenage', nom: 'Engrenage', lettre: 'U' },
+  { id: 'ing-cle', icone: 'cle', nom: 'Clé', lettre: 'R' },
+  { id: 'ing-etoile', icone: 'etoile', nom: 'Étoile', lettre: 'V' },
+  { id: 'ing-plume', icone: 'plume', nom: 'Plume', lettre: 'U' },
+  { id: 'ing-couronne', icone: 'couronne', nom: 'Couronne', lettre: 'E' },
+  { id: 'ing-epee', icone: 'epee', nom: 'Épée', lettre: 'A' },
+  { id: 'ing-champignon', icone: 'champignon', nom: 'Champignon', lettre: 'T' },
+  { id: 'ing-coquillage', icone: 'coquillage', nom: 'Coquillage', lettre: 'N' },
+]
+
+export const RITUELS: Record<HerosId, { mot: string; cartes: [string, string, string] }> = {
+  ignis: { mot: 'MUR', cartes: ['ing-flamme', 'ing-engrenage', 'ing-cle'] },
+  vespera: { mot: 'SEL', cartes: ['ing-minerai', 'ing-fleur', 'ing-poussiere'] },
+  aria: { mot: 'ROI', cartes: ['ing-enclume', 'ing-fiole', 'ing-lune'] },
+  sombrelune: { mot: 'VUE', cartes: ['ing-etoile', 'ing-plume', 'ing-couronne'] },
+}

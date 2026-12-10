@@ -459,34 +459,44 @@
   line-height: 1;
 }
 
-.lv-vannes {
+.lv-rituel {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(3, 72px);
+  justify-content: center;
+  gap: 14px;
 }
 
-.lv-vanne {
+.lv-rituel-case {
   display: grid;
   justify-items: center;
-  gap: 8px;
-  padding: 16px 8px;
-  border: 1.5px solid color-mix(in srgb, var(--couleur) 70%, #2a2118);
-  border-radius: 50% 50% 8px 8px;
-  background: color-mix(in srgb, var(--couleur) 10%, transparent);
+  gap: 6px;
 }
 
-.lv-vanne-nom {
+.lv-rituel-case span {
   font-family: var(--titre);
   font-weight: 700;
-  font-size: 1.25rem;
-  color: color-mix(in srgb, var(--couleur) 70%, #2a2118);
+  font-size: 1.1rem;
+  color: var(--laiton-fonce);
 }
 
-.lv-vanne-valeur {
+.lv-rituel-case input {
+  width: 72px;
+  height: 92px;
+  text-align: center;
   font-family: var(--titre);
-  font-size: 3.2rem;
+  font-size: 2.6rem;
   font-weight: 700;
-  line-height: 1;
+  text-transform: uppercase;
+  color: var(--encre);
+  background: #efe4c8;
+  border: 2px solid #7a5a32;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 4px #efe4c8, inset 0 0 0 5px rgba(122, 90, 50, 0.5);
+}
+
+.lv-rituel-case input:focus {
+  outline: 2px solid var(--laiton);
+  outline-offset: 2px;
 }
 
 .lv-curseur {
@@ -504,44 +514,6 @@
   accent-color: var(--laiton-fonce);
 }
 
-.lv-grille-2 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-
-.lv-emplacements {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-
-.lv-emplacement {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 2px;
-  min-height: 84px;
-  padding: 8px;
-  border: 1.5px dashed var(--encre-douce);
-  border-radius: 50%;
-  font-style: italic;
-  text-align: center;
-}
-
-.lv-emplacement.plein {
-  border: 2px solid var(--laiton-fonce);
-  background: rgba(176, 138, 62, 0.15);
-}
-
-.lv-emplacement small {
-  font-family: var(--titre);
-  font-style: normal;
-  font-weight: 700;
-  font-size: 1.1rem;
-  color: var(--laiton-fonce);
-}
-
 .lv-ciel {
   width: 100%;
   max-width: 300px;
@@ -553,14 +525,6 @@
 .lv-ciel.lv-ciel-carre {
   border-radius: 6px;
   max-width: 420px;
-}
-
-.lv-ciel-dir {
-  fill: #cdbf9a;
-  font-family: var(--titre);
-  font-size: 10px;
-  font-weight: 700;
-  text-anchor: middle;
 }
 
 .lv-etoile {
@@ -594,20 +558,6 @@
   text-decoration-color: var(--rouge-encre);
   border-left-color: var(--encre-douce);
   text-shadow: none;
-}
-
-.lv-lettres {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-}
-
-.lv .lv-lettre {
-  font-family: var(--titre);
-  font-size: 3rem;
-  font-weight: 700;
-  padding: 10px 0;
-  line-height: 1;
 }
 
 .lv-champ {
@@ -982,10 +932,6 @@
     overflow: visible;
     padding: 20px;
   }
-
-  .lv-grille-2 {
-    grid-template-columns: 1fr 1fr;
-  }
 }
 
 .lv-fond:has(.tel) {
@@ -993,27 +939,31 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
 }
 
 .tel-joueurs {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
 }
 
 .tel-joueurs button {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 16px 9px 12px;
-  border: 1px solid transparent;
+  gap: 8px;
+  padding: 7px 14px 7px 11px;
+  border: 0;
   border-radius: 999px;
   background: transparent;
-  color: rgba(233, 237, 245, 0.6);
-  font-family: var(--texte-livre);
-  font-size: 1.05rem;
+  color: rgba(255, 255, 255, 0.65);
+  font-family: var(--systeme);
+  font-size: 0.9rem;
+  font-weight: 500;
 }
 
 .tel-joueurs button:hover {
@@ -1021,36 +971,35 @@
 }
 
 .tel-joueurs button.actif {
-  border-color: rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.07);
-  color: #fff;
+  background: #fff;
+  color: #15171c;
 }
 
 .tel-joueurs span {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: var(--couleur);
 }
 
 .lv.tel {
-  --ecran: #11141c;
-  --surface: #1b202c;
-  --clair: #eef0f5;
-  --gris: #949bab;
+  --systeme: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --titre: var(--systeme);
+  --texte-livre: var(--systeme);
 
   position: relative;
-  width: min(880px, calc(100vw - 40px));
-  height: min(440px, calc(100dvh - 110px));
+  width: min(940px, calc(100vw - 40px));
+  height: min(520px, calc(100dvh - 100px));
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 390px;
   grid-template-rows: auto minmax(0, 1fr);
   padding: 0;
   overflow: hidden;
-  color: var(--clair);
-  background: var(--ecran);
-  border: 11px solid #1a1c21;
-  border-radius: 48px;
+  color: #fff;
+  background: #000;
+  font-family: var(--systeme);
+  border: 11px solid #16171b;
+  border-radius: 46px;
   box-shadow:
     0 0 0 1px #3a3d45,
     0 30px 70px rgba(0, 0, 0, 0.6);
@@ -1060,118 +1009,122 @@
   content: '';
   position: absolute;
   top: 50%;
-  left: 9px;
-  z-index: 2;
-  width: 22px;
-  height: 90px;
+  left: 8px;
+  z-index: 5;
+  width: 20px;
+  height: 84px;
   translate: 0 -50%;
   border-radius: 999px;
   background: #000;
 }
 
-.tel-tete {
+.tel-haut {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 12px 18px 8px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px 10px 44px;
+  background: #0d0f14;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tel-scene {
+  position: relative;
+  min-height: 0;
+}
+
+.tel-qui {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .tel-pastille {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
+  align-self: center;
+  width: 10px;
+  height: 10px;
   flex: none;
   border-radius: 50%;
   background: var(--couleur);
-  color: #fff;
-  font-family: var(--titre);
-  font-weight: 700;
-  font-size: 1.2rem;
 }
 
-.tel-tete div {
-  display: grid;
-  line-height: 1.15;
-  min-width: 0;
+.tel-qui strong {
+  font-size: 1rem;
+  font-weight: 600;
 }
 
-.tel-tete strong {
-  font-family: var(--titre);
-  font-size: 1.25rem;
-}
-
-.tel-tete div span {
-  color: var(--gris);
+.tel-qui span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.7;
   font-size: 0.9rem;
 }
 
-.tel-etape {
-  margin-left: auto;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--gris);
+.tel-droite {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   font-size: 0.85rem;
   white-space: nowrap;
 }
 
+.tel-droite span {
+  opacity: 0.7;
+}
+
 .lv.tel .tel-fermer {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--surface);
-  color: var(--clair);
-  font-size: 1.3rem;
+  background: rgba(255, 255, 255, 0.18);
+  color: inherit;
+  font-size: 1.2rem;
   line-height: 1;
 }
 
-.tel-ecran {
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-
-.tel-viseur {
-  height: 100%;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 22px;
-  padding: 4px 22px 18px 12px;
+.v-vue {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
 }
 
 .tel .lv-objectif {
-  display: block;
-  height: 100%;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
   margin: 0;
-  padding: 9px;
-}
-
-.tel-cote {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-height: 0;
-}
-
-.tel .lv-tourner {
-  display: none;
 }
 
 .tel .lv-lentille {
-  height: 100%;
-  width: auto;
-  box-shadow:
-    0 0 0 4px #000,
-    0 0 0 7px #8a6a2c,
-    0 0 0 9px #000;
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+
+.tel .lv-lentille::before {
+  display: none;
+}
+
+.tel .lv-lentille::after {
+  border-radius: 0;
+  background: radial-gradient(ellipse 75% 95% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.85) 100%);
 }
 
 .tel .lv-lentille:focus-visible {
-  outline-offset: 12px;
+  outline: 2px solid #fff;
+  outline-offset: -6px;
+}
+
+.tel .lv-reticule {
+  width: 70px;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
 }
 
 .lv-couche {
@@ -1243,222 +1196,248 @@
   pointer-events: none;
 }
 
-.tel-bas {
-  flex: 1;
-  min-height: 62px;
+.v-centre {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  max-width: 340px;
+  margin: 0;
+  padding: 12px 18px;
+  translate: -50% -50%;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #1d2230;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+}
+
+.v-lieux {
+  position: absolute;
+  left: 40px;
+  right: 14px;
+  bottom: 12px;
+  z-index: 3;
   display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.v-lieux p {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 2px 2px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.v-lieux p span {
+  font-weight: 400;
+}
+
+.lv.tel .v-lieu {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background: rgba(12, 14, 20, 0.62);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-family: var(--systeme);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-align: left;
 }
 
-.tel-info {
+.lv.tel .v-lieu:hover:not(:disabled) {
+  background: rgba(40, 44, 56, 0.8);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #fff;
+}
+
+.lv.tel .v-lieu.ici,
+.lv.tel .v-lieu.ici:hover:not(:disabled) {
+  background: #fff;
+  border-color: #fff;
+  color: #15171c;
+}
+
+.lv.tel .v-lieu.regard {
+  border: 1px dashed #a9c6ff;
+}
+
+.lv.tel .v-lieu.brume {
+  color: rgba(255, 255, 255, 0.55);
+  background: repeating-linear-gradient(135deg, rgba(150, 160, 180, 0.28) 0 6px, rgba(12, 14, 20, 0.62) 6px 12px);
+}
+
+.lv.tel .v-lieu:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.v-lieu small {
+  font-size: 0.75rem;
+  opacity: 0.65;
+}
+
+.v-lieu i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffd75e;
+  box-shadow: 0 0 6px #ffd75e;
+}
+
+.v-note {
+  position: absolute;
+  top: 12px;
+  left: 40px;
+  right: 14px;
+  z-index: 3;
+  padding: 12px 15px 14px;
+  border-top: 4px solid var(--couleur);
+  border-radius: 12px;
+  background: #fffdf7;
+  color: #1d1a16;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  animation: v-note 0.3s ease-out;
+}
+
+@keyframes v-note {
+  from {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+}
+
+.v-note p {
   margin: 0;
-  color: var(--gris);
-  font-size: 1rem;
 }
 
-.tel-info.alerte {
-  color: #f0a59c;
+.v-note-qui {
+  margin-bottom: 4px !important;
+  color: color-mix(in srgb, var(--couleur) 70%, #000);
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
-.tel-indice {
-  margin: 0;
-  padding: 10px 14px;
-  border-left: 3px solid var(--couleur);
-  border-radius: 0 10px 10px 0;
-  background: var(--surface);
+.v-note-texte {
   font-size: 1.05rem;
   line-height: 1.35;
 }
 
-.tel-indice span {
-  display: block;
-  margin-bottom: 2px;
-  color: var(--couleur);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.tel-mot {
-  margin: 0;
-  color: var(--gris);
-  font-size: 0.95rem;
-}
-
-.tel-mot strong {
-  color: #ffd75e;
-  letter-spacing: 0.08em;
-}
-
-.tel-lieux-tete {
-  display: flex;
-  justify-content: space-between;
-  color: var(--gris);
-  font-size: 0.82rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.tel-lieux {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.lv.tel .tel-lieu {
-  position: relative;
-  padding: 11px 10px;
-  border: 1.5px solid transparent;
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--clair);
-  font-family: var(--texte-livre);
-  font-size: 1rem;
-}
-
-.lv.tel .tel-lieu:hover:not(:disabled) {
-  background: #252b3a;
-  color: var(--clair);
-  border-color: transparent;
-}
-
-.lv.tel .tel-lieu.ici {
-  border-color: var(--couleur);
-  background: color-mix(in srgb, var(--couleur) 22%, var(--surface));
-}
-
-.lv.tel .tel-lieu.regard {
-  border-color: #6f9be0;
-  border-style: dashed;
-}
-
-.lv.tel .tel-lieu.brume {
-  color: var(--gris);
-  background: repeating-linear-gradient(135deg, #1b202c 0 8px, #222837 8px 16px);
-}
-
-.tel-point {
+.v-aide {
   position: absolute;
-  top: 8px;
-  right: 9px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #ffd75e;
+  left: 50%;
+  top: 14px;
+  z-index: 3;
+  max-width: 320px;
+  margin: 0;
+  padding: 8px 14px;
+  translate: -50% 0;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 0.88rem;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
 }
 
-.tel-onglets {
-  grid-row: 1 / -1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+.v-aide.alerte {
+  color: #ffc2b8;
+}
+
+.e-page {
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 16px 18px 18px;
+  background: #f6f2ea;
+  color: #1f1c18;
+  scrollbar-width: thin;
+}
+
+.e-tete {
+  display: grid;
   gap: 6px;
-  width: 128px;
-  padding: 14px 10px 14px 42px;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  background: var(--ecran);
 }
 
-.lv.tel .tel-onglets button {
-  padding: 10px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--gris);
-  font-family: var(--texte-livre);
-  font-size: 1.05rem;
+.e-tete .e-sur {
+  color: color-mix(in srgb, var(--couleur) 70%, #000);
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
-.lv.tel .tel-onglets button:hover:not(:disabled) {
-  background: transparent;
-  color: var(--clair);
-}
-
-.lv.tel .tel-onglets button.actif {
-  background: var(--surface);
-  color: var(--clair);
-}
-
-.tel-aide {
+.e-tete h3 {
   margin: 0;
-  color: var(--gris);
-  font-size: 0.95rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.e-tete p {
+  margin: 0;
+  color: #4a443c;
+  font-size: 0.88rem;
   line-height: 1.4;
 }
 
-.tel-cartes {
-  display: grid;
-  gap: 12px;
-  padding: 8px 18px 18px;
-}
-
-.tel-cartes ul {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tel-cartes li {
-  padding: 12px 14px;
+.e-tete .e-astuce {
+  padding: 9px 11px;
   border-left: 3px solid var(--couleur);
-  border-radius: 0 10px 10px 0;
-  background: var(--surface);
-  font-style: italic;
-  line-height: 1.4;
+  border-radius: 0 8px 8px 0;
+  background: #fff;
+  color: #1f1c18;
 }
 
-.tel-carte-pour {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--couleur);
-  font-style: normal;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.e-mot strong {
+  color: #9a6a00;
+  letter-spacing: 0.04em;
 }
 
-.tel-enigme {
-  min-height: 100%;
-  display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  align-items: start;
-  gap: 22px;
-  padding: 16px 20px 20px;
-  color: var(--encre);
-  background: var(--papier);
-}
-
-.tel-enigme h3 {
-  margin: 0 0 4px;
-  font-family: var(--titre);
-  font-size: 1.5rem;
-}
-
-.tel-enigme .tel-aide {
-  color: var(--encre-douce);
-}
-
-.tel-consigne {
-  position: sticky;
-  top: 0;
-  display: grid;
-  gap: 8px;
-}
-
-.tel-plateau {
+.e-droite {
   min-width: 0;
 }
 
 .tel .lv-ciel {
-  max-width: 170px;
+  max-width: 150px;
 }
 
 .tel .lv-anneaux {
-  max-width: 210px;
+  max-width: 140px;
+}
+
+.tel .lv-enigme:has(> .lv-anneaux) {
+  grid-template-columns: 140px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.tel .lv-enigme > .lv-anneaux {
+  grid-row: 1 / span 3;
+  grid-column: 1;
+}
+
+.tel .lv-enigme:has(> .lv-anneaux) > :not(.lv-anneaux) {
+  grid-column: 2;
+}
+
+.tel .lv-enigme:has(> .lv-anneaux) > .lv-plein,
+.tel .lv-enigme:has(> .lv-anneaux) > :last-child {
+  grid-column: 1 / -1;
 }
 
 .tel .lv-ciel.lv-ciel-carre {
@@ -1469,22 +1448,44 @@
   max-width: 170px;
 }
 
-.tel .lv-enigme:has(> .lv-anneaux) {
-  grid-template-columns: 170px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px 18px;
+.lv-scan {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--encre);
+  font-size: 0.95rem;
+  line-height: 1.4;
 }
 
-.tel .lv-enigme > .lv-anneaux {
-  grid-row: 1 / span 4;
-  grid-column: 1;
+.lv-scan-alerte {
+  margin-left: -1.2em;
+  color: var(--rouge-encre);
+  list-style: none;
 }
 
-.tel .lv-enigme:has(> .lv-anneaux) > :not(.lv-anneaux) {
-  grid-column: 2;
+.tel .lv-ligne {
+  gap: 8px;
+  font-style: normal;
+  font-size: 0.88rem;
 }
 
-.lv.tel .tel-lieu:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.tel .lv-ligne .rangee {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.tel .lv-ligne .lv-rond {
+  width: 36px;
+  height: 36px;
+  font-size: 1.1rem;
+}
+
+.tel .lv-phrase {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-shadow: none;
 }

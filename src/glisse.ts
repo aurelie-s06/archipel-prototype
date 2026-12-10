@@ -1,12 +1,13 @@
 import { create } from 'zustand'
 import type { HerosId, Symbole } from './data'
-import { EMPLACEMENTS_FIGURINE, ENCOCHES } from './plateau'
+import { EMPLACEMENTS_FIGURINE, EMPLACEMENTS_RITUEL, ENCOCHES } from './plateau'
 import { useJeu } from './store'
 
 export type Glisse =
   | { type: 'figurine'; id: HerosId; x: number; z: number; dx: number; dz: number }
   | { type: 'carte'; id: string; x: number; z: number; dx: number; dz: number }
   | { type: 'fragment'; id: Symbole; x: number; z: number; dx: number; dz: number }
+  | { type: 'ingredient'; id: string; x: number; z: number; dx: number; dz: number }
 
 interface EtatGlisse {
   glisse: Glisse | null
@@ -37,6 +38,7 @@ function trouverCible(g: Glisse): string | null {
   const z = g.z + g.dz
   if (g.type === 'figurine') return plusProche(EMPLACEMENTS_FIGURINE, x, z, SEUIL)
   if (g.type === 'fragment') return plusProche(ENCOCHES, x, z, SEUIL_ENCOCHE)
+  if (g.type === 'ingredient') return plusProche(EMPLACEMENTS_RITUEL, x, z, SEUIL)
   return null
 }
 
@@ -59,11 +61,18 @@ export const useGlisse = create<EtatGlisse>((set, get) => ({
     const z = g.z + g.dz
 
     if (g.type === 'carte') {
-      if (clic) jeu.retournerCarte(g.id)
+      if (clic) jeu.toucherCarte(g.id)
       else jeu.deplacerCarte(g.id, x, z)
       return
     }
-    if (clic) return
+    if (g.type === 'ingredient') {
+      if (!clic) jeu.deplacerIngredient(g.id, x, z, cible)
+      return
+    }
+    if (clic) {
+      if (g.type === 'figurine') jeu.ouvrirLongueVue(g.id)
+      return
+    }
     if (g.type === 'fragment') {
       if (cible) jeu.encastrerFragment(g.id, cible)
       else jeu.poserFragment(g.id, x, z)

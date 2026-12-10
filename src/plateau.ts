@@ -148,3 +148,34 @@ export function limiterATable(x: number, z: number) {
     z: Math.max(-PROFONDEUR_TABLE / 2 + 0.5, Math.min(PROFONDEUR_TABLE / 2 - 0.5, z)),
   }
 }
+
+export interface EmplacementRituel {
+  id: string
+  heros: HerosId
+  numero: number
+  x: number
+  z: number
+  rot: number
+}
+
+const DISTANCE_RITUEL = 7.25
+const DECALAGES_RITUEL = [2.9, 1.75, 0.6]
+
+export const EMPLACEMENTS_RITUEL: EmplacementRituel[] = ILES.flatMap((ile) =>
+  DECALAGES_RITUEL.map((d, i) => ({
+    id: `rituel-${ile.id}-${i + 1}`,
+    heros: ile.id,
+    numero: i + 1,
+    x: Math.cos(ile.angle) * DISTANCE_RITUEL - Math.sin(ile.angle) * d,
+    z: Math.sin(ile.angle) * DISTANCE_RITUEL + Math.cos(ile.angle) * d,
+    rot: Math.PI / 2 - ile.angle,
+  }))
+)
+
+export const MARCHE = { x: -9.5, z: 0, largeur: 3.2, profondeur: 7.3 }
+
+export function placeAuMarche(rang: number) {
+  const colonne = rang % 3
+  const ligne = Math.floor(rang / 3)
+  return { x: MARCHE.x - 1 + colonne, z: MARCHE.z - 2.8 + ligne * 1.4, rot: 0 }
+}

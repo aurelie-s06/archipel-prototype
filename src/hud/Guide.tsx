@@ -1,14 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
-import { ETAPES, FRAGMENTS, HEROS, POUVOIRS, type Heros, type Symbole } from '../data'
-import { INDICES } from '../longuevue/contenu'
-import { QUAI, ciblesPouvoir, codeFinalPret, indicesCaches, nomEmplacement, prisDansLaBrume, rangDe, useJeu } from '../store'
+import { useEffect, useState } from 'react'
+import { ETAPES, FRAGMENTS, HEROS, POUVOIRS, type Symbole } from '../data'
+import { ciblesPouvoir, codeFinalPret, indicesCaches, useJeu } from '../store'
 import { EMPLACEMENTS } from '../plateau'
 
 const ROMAINS = ['I', 'II', 'III', 'IV']
 
 const OBJECTIFS = [
-  "Chacun réveille son poste. Les réponses sont cachées sur les îles des autres : explorez vos lieux dans la longue-vue et dites ce que vous voyez. La brume ferme certains lieux : dissipez-la avec vos pouvoirs.",
-  'Chacun lit sa phrase corrompue et demande à ses alliés de lire à voix haute les cartes vérité de sa couleur. Une fausse carte ajoute 1 jeton Brume sur le Quai.',
+  "Chacun doit poser 3 cartes du marché sur ses emplacements I, II, III, mais ce sont les autres qui les voient sur leurs îles. Touchez votre figurine, explorez vos lieux et dites à voix haute ce que vous voyez. La brume bloque des lieux : jouez vos cartes pouvoir.",
+  "Chacun lit sa phrase corrompue. Ses alliés retournent les cartes vérité de sa couleur posées devant eux (cliquez une carte sur la table) et les lisent à voix haute. Il scanne celle qui guérit sa phrase : une fausse carte ajoute 1 jeton Brume sur le Quai.",
   "De nouveaux indices sont apparus, certains près des ponts encore dans la brume. Explorez, parlez-vous, et pensez à dégager vos ponts pour l'étape suivante.",
   "Le Quai s'ouvre : traversez votre pont pour y prendre votre fragment. Faites chacun votre offrande, encastrez les fragments au pied du phare et dégagez le Quai de sa brume.",
 ]
@@ -34,24 +33,24 @@ function Alerte() {
 
 function Annonce() {
   const etape = useJeu((e) => e.etape)
+  const commencee = useJeu((e) => e.commencee)
   const [visible, setVisible] = useState(false)
-  const premier = useRef(true)
 
   useEffect(() => {
-    if (premier.current) {
-      premier.current = false
-      return
-    }
+    if (!commencee) return
     setVisible(true)
-    const t = setTimeout(() => setVisible(false), 2400)
+    const t = setTimeout(() => setVisible(false), 7000)
     return () => clearTimeout(t)
-  }, [etape])
+  }, [etape, commencee])
 
   if (!visible) return null
   return (
-    <div className="annonce" style={{ '--couleur': '#f2e3b8' } as React.CSSProperties} aria-hidden="true">
-      <p className="annonce-sous">Toute l'équipe a réussi · étape {ROMAINS[etape - 1]}</p>
-      <p className="annonce-titre">{ETAPES[etape - 1].titre}</p>
+    <div className="annonce" onPointerDown={() => setVisible(false)} role="status">
+      <div className="annonce-carte">
+        <p className="annonce-sous">Étape {ROMAINS[etape - 1]} sur IV</p>
+        <p className="annonce-titre">{ETAPES[etape - 1].titre}</p>
+        <p className="annonce-texte">{OBJECTIFS[etape - 1]}</p>
+      </div>
     </div>
   )
 }
@@ -144,100 +143,44 @@ function CodeFinal({ code, setCode }: { code: (Symbole | '')[]; setCode: (c: (Sy
   )
 }
 
-function CarteHeros({ heros }: { heros: Heros }) {
-  const etat = useJeu()
-  const etape = etat.etape
-  const surQuai = rangDe(heros.id, etat.figurines[heros.id]) === QUAI
-  const resolu = Boolean(etat.resolues[`${heros.id}-${etape}`])
-  const pouvoir = POUVOIRS[heros.id]
-  const actif = etat.pouvoirs[heros.id]
-  const fragment = FRAGMENTS.find((f) => f.ile === heros.id)!
-  const encastre = Boolean(etat.fragments[fragment.id].encoche)
-  const liste = INDICES[etape][heros.id]
-  const trouves = liste.filter((_, i) => etat.notes[`${heros.id}-${etape}-${i}`]).length
-  const caches = indicesCaches(etat, heros.id).length
-
-  const enigme = resolu ? { texte: 'Énigme résolue', classe: 'fait' } : { texte: 'Énigme à résoudre', classe: 'actuel' }
-  let chemin: { texte: string; classe: string } | null = null
-  if (prisDansLaBrume(etat, heros.id)) chemin = { texte: 'Pris dans la brume : longue-vue voilée', classe: 'bloque' }
-  else if (etape === 4 && surQuai) chemin = encastre ? { texte: 'Fragment encastré au phare', classe: 'fait' } : { texte: 'Peut encastrer son fragment', classe: 'actuel' }
-  else if (caches > 0) chemin = { texte: `${caches} indice${caches > 1 ? 's' : ''} sous la brume`, classe: 'bloque' }
-  else if (liste.length > 0) chemin = { texte: `Indices repérés : ${trouves} / ${liste.length}`, classe: trouves === liste.length ? 'fait' : 'actuel' }
-
-  return (
-    <li className="equipe-heros" style={{ '--couleur': heros.couleur } as React.CSSProperties}>
-      <header>
-        <span className="equipe-pastille">{heros.nom[0]}</span>
-        <div>
-          <strong>{heros.nom}</strong>
-          <span>{surQuai ? 'Sur le Quai du Phare' : `${nomEmplacement(heros.id, etat.figurines[heros.id])} · ${heros.ile}`}</span>
-        </div>
-      </header>
-      <ul className="equipe-etats">
-        <li className={enigme.classe}>{enigme.texte}</li>
-        {chemin && <li className={chemin.classe}>{chemin.texte}</li>}
-      </ul>
-      <div className="equipe-actions">
-        <button onClick={() => etat.ouvrirLongueVue(heros.id)}>Longue-vue</button>
-        <button
-          className={`equipe-pouvoir${actif ? ' actif' : ''}`}
-          onClick={() => etat.utiliserPouvoir(heros.id)}
-          disabled={!actif || Boolean(etat.ciblage)}
-          title={`${pouvoir.texte}${actif ? '' : ' Se recharge quand ce héros résout une énigme.'}`}
-        >
-          <span>{pouvoir.nom}</span>
-          <small>{actif ? 'Carte face visible · jouer' : 'Carte retournée'}</small>
-        </button>
-      </div>
-    </li>
-  )
-}
-
 export default function Guide() {
   const commencee = useJeu((e) => e.commencee)
   const statut = useJeu((e) => e.statut)
   const finA = useJeu((e) => e.finA)
-  const etape = useJeu((e) => e.etape)
   const longueVue = useJeu((e) => e.longueVue)
   const ciblage = useJeu((e) => e.ciblage)
   const code = useJeu(codeFinalPret)
   const demarrer = useJeu((e) => e.demarrer)
   const [saisie, setSaisie] = useState<(Symbole | '')[]>(['', '', '', ''])
+  const [dejaOuverte, setDejaOuverte] = useState(false)
+
+  useEffect(() => {
+    if (longueVue) setDejaOuverte(true)
+  }, [longueVue])
 
   if (!commencee || statut !== 'en-cours') return null
 
+  let flot: React.ReactNode = null
+  if (!finA)
+    flot = (
+      <div className="guide-pause">
+        <p>La partie est en pause.</p>
+        <button className="guide-principal" onClick={demarrer}>
+          Reprendre
+        </button>
+      </div>
+    )
+  else if (ciblage) flot = <Ciblage />
+  else if (code) flot = <CodeFinal code={saisie} setCode={setSaisie} />
+
   return (
     <>
-      <section className={`guide${longueVue ? ' guide-cache' : ''}`} aria-live="polite">
-        <header className="guide-objectif">
-          <span className="guide-numero">{ROMAINS[etape - 1]}</span>
-          <div>
-            <p className="guide-sous">Étape {ROMAINS[etape - 1]} sur IV · tout le monde joue en même temps</p>
-            <h2>{ETAPES[etape - 1].titre}</h2>
-          </div>
-        </header>
-
-        {!finA ? (
-          <div className="guide-pause">
-            <p>La partie est en pause.</p>
-            <button className="guide-principal" onClick={demarrer}>
-              Reprendre
-            </button>
-          </div>
-        ) : ciblage ? (
-          <Ciblage />
-        ) : code ? (
-          <CodeFinal code={saisie} setCode={setSaisie} />
-        ) : (
-          <p className="guide-texte">{OBJECTIFS[etape - 1]}</p>
-        )}
-
-        <ol className="equipe">
-          {HEROS.map((h) => (
-            <CarteHeros key={h.id} heros={h} />
-          ))}
-        </ol>
-      </section>
+      {flot && !longueVue && (
+        <section className="guide" aria-live="polite">
+          {flot}
+        </section>
+      )}
+      {!flot && !longueVue && !dejaOuverte && <p className="astuce-figurine">Touche ta figurine sur le plateau pour ouvrir ta longue-vue.</p>}
       <Alerte />
       <Annonce />
     </>
