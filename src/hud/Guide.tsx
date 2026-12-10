@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ETAPES, FRAGMENTS, HEROS, POUVOIRS, type Symbole } from '../data'
 import { ciblesPouvoir, codeFinalPret, indicesCaches, useJeu } from '../store'
 import { EMPLACEMENTS } from '../plateau'
+import { useDemo } from './Demo'
 
 const ROMAINS = ['I', 'II', 'III', 'IV']
 
@@ -34,22 +35,38 @@ function Alerte() {
 function Annonce() {
   const etape = useJeu((e) => e.etape)
   const commencee = useJeu((e) => e.commencee)
+  const demo = useDemo((e) => e.active)
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
     if (!commencee) return
     setVisible(true)
+    if (!demo) return
     const t = setTimeout(() => setVisible(false), 7000)
     return () => clearTimeout(t)
-  }, [etape, commencee])
+  }, [etape, commencee, demo])
+
+  useEffect(() => {
+    if (!visible) return
+    const touche = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') setVisible(false)
+    }
+    window.addEventListener('keydown', touche)
+    return () => window.removeEventListener('keydown', touche)
+  }, [visible])
 
   if (!visible) return null
   return (
-    <div className="annonce" onPointerDown={() => setVisible(false)} role="status">
+    <div className="annonce" onClick={() => setVisible(false)} role="dialog" aria-label={`Étape ${ROMAINS[etape - 1]}`}>
       <div className="annonce-carte">
         <p className="annonce-sous">Étape {ROMAINS[etape - 1]} sur IV</p>
         <p className="annonce-titre">{ETAPES[etape - 1].titre}</p>
         <p className="annonce-texte">{OBJECTIFS[etape - 1]}</p>
+        {!demo && (
+          <button className="annonce-ok" autoFocus>
+            C'est parti
+          </button>
+        )}
       </div>
     </div>
   )
