@@ -24,11 +24,13 @@ export const useDemo = create<EtatDemo>((set) => ({
     jeu.nouvellePartie()
     jeu.changerDuree(40)
     jeu.lancerPartie()
+    jeu.activerMaree(false)
     set({ active: true })
   },
   quitter: () => {
     useJeu.getState().ouvrirLongueVue(null)
     useJeu.getState().terminerPouvoir()
+    useJeu.getState().activerMaree(true)
     set({ active: false })
   },
 }))
@@ -48,7 +50,7 @@ function pouvoir(heros: HerosId, cibles: string[], chapitre: string, texte: stri
   return [
     { chapitre, texte, action: () => jeu().utiliserPouvoir(heros), duree: 3200 },
     ...cibles.map((c) => ({ chapitre, texte: `Un jeton Brume est retiré du plateau et remis dans la réserve.`, action: () => jeu().retirerAvecPouvoir(c), duree: 2000 })),
-    { chapitre, texte: `Le pouvoir de ${nom(heros)} est maintenant épuisé. Il se rechargera quand ${nom(heros)} résoudra une énigme.`, action: () => jeu().terminerPouvoir(), duree: 3200 },
+    { chapitre, texte: `La carte pouvoir de ${nom(heros)} est retournée face cachée sur la table. Elle se redressera quand ${nom(heros)} résoudra une énigme.`, action: () => jeu().terminerPouvoir(), duree: 3200 },
   ]
 }
 
@@ -87,7 +89,7 @@ const SCRIPT: Pas[] = [
   },
   {
     chapitre: 'Mise en place',
-    texte: 'La partie est lancée : le chronomètre tourne, les cartes vérité sont distribuées et la Brume couvre déjà plusieurs lieux. Tout le monde joue en même temps, sans jamais montrer son écran.',
+    texte: 'La partie est lancée : le chronomètre tourne, les cartes vérité sont distribuées et la Brume couvre déjà plusieurs lieux. Devant chaque joueur, sa carte pouvoir, face visible. Tout le monde joue en même temps, sans jamais montrer son écran.',
     duree: 6500,
   },
   {
@@ -219,6 +221,28 @@ const SCRIPT: Pas[] = [
     duree: 4500,
   },
   { chapitre: E3, texte: "…et lit le parchemin : « Après les Forges vinrent les Failles, puis la Citadelle. » Elle le dicte à Sombrelune.", action: () => viser(2), duree: 6500 },
+  {
+    chapitre: E3,
+    texte: "Toutes les 3 minutes, la marée de l'Ombre frappe. Aria tire une carte de l'Ombre : la brume monte sur l'Atelier… là où se trouve Ignis.",
+    action: () => {
+      jeu().ouvrirLongueVue(null)
+      jeu().tirerMaree('ignis-2', 'aria')
+    },
+    duree: 7000,
+  },
+  {
+    chapitre: E3,
+    texte: "Aria prend un jeton dans la réserve et le pose elle-même sur la case entourée de violet. Si personne ne le pose dans les 20 secondes, l'Ombre en ajoute un sur le Quai.",
+    action: () => jeu().poserMaree(),
+    duree: 6500,
+  },
+  {
+    chapitre: E3,
+    texte: 'Ignis est pris dans la brume : sa longue-vue est voilée et sa figurine ne peut plus bouger.',
+    action: () => voir('ignis'),
+    duree: 5500,
+  },
+  ...pouvoir('vespera', ['ignis-2'], E3, "Vespera joue sa carte pouvoir « Dissoudre » pour libérer Ignis."),
   {
     chapitre: E3,
     texte: 'Les autres indices circulent de la même façon. Chacun résout son énigme.',

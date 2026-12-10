@@ -37,7 +37,7 @@ export const POUVOIRS: Record<HerosId, Pouvoir> = {
   ignis: { nom: 'Réparer', texte: 'Retire 1 jeton Brume sur un pont.', cible: 'pont', retrait: 1 },
   vespera: { nom: 'Dissoudre', texte: "Retire 2 jetons Brume sur n'importe quelle île.", cible: 'ile', retrait: 2 },
   aria: { nom: 'Protéger', texte: 'Retire 1 jeton Brume sur le Quai du Phare.', cible: 'quai', retrait: 1 },
-  sombrelune: { nom: 'Voir à travers la Brume', texte: 'Un allié peut lancer son énigme même si sa case est encore dans la brume.', cible: 'allie', retrait: 0 },
+  sombrelune: { nom: 'Voir à travers la Brume', texte: 'Un allié peut observer à travers la brume les lieux de son île.', cible: 'allie', retrait: 0 },
 }
 
 export const HEROS: Heros[] = [

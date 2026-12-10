@@ -1483,3 +1483,8 @@
 .tel .lv-enigme:has(> .lv-anneaux) > :not(.lv-anneaux) {
   grid-column: 2;
 }
+
+.lv.tel .tel-lieu:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

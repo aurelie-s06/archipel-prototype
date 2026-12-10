@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { BRUME_DEPART, CARTES, DUREE_PAR_DEFAUT, ETAPES, FRAGMENTS, HEROS, JETONS_BRUME, LIEUX, POUVOIRS, destinataireCarte, type HerosId, type Lieu, type Symbole } from './data'
-import { BRUME_QUAI, EMPLACEMENTS, ENCOCHES, PIOCHE, PLACES_QUAI, limiterATable, placeDansZone } from './plateau'
+import { BRUME_QUAI, CASES, EMPLACEMENTS, ENCOCHES, PIOCHE, PLACES_QUAI, limiterATable, placeDansZone } from './plateau'
 import { ENIGMES, INDICES } from './longuevue/contenu'
 import { charger, sauver } from './storage'
 import { MINUTE, formater, restantDe } from './temps'
@@ -32,6 +32,13 @@ export interface EtatFragment {
   z: number
 }
 
+export interface Maree {
+  cible: string
+  heros: HerosId
+  texte: string
+  tireA: number
+}
+
 export type Cartes = Record<string, EtatCarte>
 export type Fragments = Record<Symbole, EtatFragment>
 
@@ -55,6 +62,8 @@ interface Partie {
   pouvoirs: Record<HerosId, boolean>
   visions: Record<string, boolean>
   notes: Record<string, boolean>
+  marees: number
+  maree: Maree | null
 }
 
 export type Ciblage = { heros: HerosId; restant: number } | null
@@ -67,6 +76,7 @@ interface EtatJeu extends Pieces, Partie {
   longueVue: HerosId | null
   ciblage: Ciblage
   alerte: { texte: string; id: number } | null
+  mareeAuto: boolean
   ouvrirLongueVue: (heros: HerosId | null) => void
   resoudre: (heros: HerosId, etape: number) => void
   choisirVue: (vue: Vue) => void
@@ -85,6 +95,10 @@ interface EtatJeu extends Pieces, Partie {
   terminerPouvoir: () => void
   saisirCode: (code: Symbole[]) => boolean
   verifierFin: () => void
+  verifierMaree: () => void
+  tirerMaree: (cible?: string, heros?: HerosId) => void
+  poserMaree: (tardif?: boolean) => void
+  activerMaree: (actif: boolean) => void
   effacerMarques: (id: number) => void
   signaler: (texte: string) => void
   deplacerCarte: (id: string, x: number, z: number) => void
@@ -97,6 +111,10 @@ const CLE_PIECES = 'archipel-plateau-v4'
 const CLE_PARTIE = 'archipel-partie-v4'
 
 export const CHEMIN = ['1', '2', '3', 'pont'] as const
+export const INTERVALLE_MAREE = 3 * MINUTE
+export const DELAI_POSE = 20000
+const ORDRE_MAREE: HerosId[] = ['ignis', 'vespera', 'aria', 'sombrelune']
+const PHRASES_MAREE = ['La brume monte sur', "L'Ombre souffle sur", 'Un brouillard glacé recouvre', 'Les nappes grises avalent']
 export const QUAI = 5
 
 export function rangDe(heros: HerosId, emplacement: string) {
@@ -189,7 +207,17 @@ function partieInitiale(dureeMin = DUREE_PAR_DEFAUT): Partie {
     pouvoirs: tousActifs(),
     visions: {},
     notes: {},
+    marees: 0,
+    maree: null,
   }
+}
+
+export function ecoule(e: Pick<Partie, 'dureeMin' | 'finA' | 'restantMs'>, maintenant = Date.now()) {
+  return e.dureeMin * MINUTE - restantDe(e, maintenant)
+}
+
+export function prisDansLaBrume(e: Pick<EtatJeu, 'figurines' | 'jetons'>, heros: HerosId) {
+  return Boolean(e.jetons[e.figurines[heros]])
 }
 
 export function totalBrume(jetons: Jetons) {
@@ -215,6 +243,7 @@ export function obstacle(e: VueJeu, heros: HerosId, cible: string) {
   const rang = rangDe(heros, cible)
   if (rang < 0) return `${nomHeros(heros)} ne peut se déplacer que sur son île.`
   if (cible === e.figurines[heros]) return null
+  if (e.jetons[e.figurines[heros]]) return `${nomHeros(heros)} est pris dans la brume : un allié doit d'abord la dissiper.`
   if (rang === QUAI) {
     if (e.etape < 4) return "Le Quai du Phare ne s'ouvre qu'à l'étape IV."
     if (e.jetons[`${heros}-pont`]) return `${LIEUX[heros].pont} est dans la brume : impossible de traverser le pont.`
@@ -281,6 +310,9 @@ function chargerPartie(): Partie {
   if (typeof partie.resolues !== 'object' || partie.resolues === null) partie.resolues = {}
   if (typeof partie.visions !== 'object' || partie.visions === null) partie.visions = {}
   if (typeof partie.notes !== 'object' || partie.notes === null) partie.notes = {}
+  if (!Number.isInteger(partie.marees) || partie.marees < 0) partie.marees = 0
+  const m = partie.maree
+  if (!m || !CASES.some((c) => c.id === m.cible) || !HEROS.some((h) => h.id === m.heros) || typeof m.texte !== 'string' || !estNombre(m.tireA)) partie.maree = null
   const pouvoirs = typeof partie.pouvoirs === 'object' && partie.pouvoirs !== null ? partie.pouvoirs : tousActifs()
   partie.pouvoirs = Object.fromEntries(HEROS.map((h) => [h.id, pouvoirs[h.id] !== false])) as Record<HerosId, boolean>
   while (partie.etape > 1 && !etapeDebloquee(partie.resolues, partie.etape)) partie.etape -= 1
@@ -313,6 +345,7 @@ export const useJeu = create<EtatJeu>((set, get) => {
       motif,
       ciblage: null,
       longueVue: null,
+      maree: null,
       journal: entree(e, motif, statut === 'victoire' ? 'victoire' : 'defaite'),
     }))
 
@@ -326,6 +359,7 @@ export const useJeu = create<EtatJeu>((set, get) => {
     longueVue: null,
     ciblage: null,
     alerte: null,
+    mareeAuto: true,
     ouvrirLongueVue: (heros) => set({ longueVue: heros }),
     signaler: (texte) => set((e) => ({ alerte: { texte, id: (e.alerte?.id ?? 0) + 1 } })),
 
@@ -481,6 +515,55 @@ export const useJeu = create<EtatJeu>((set, get) => {
       const e = get()
       if (e.statut === 'en-cours' && e.finA && restantDe(e) <= 0) terminer('defaite', "Le temps est écoulé : la Brume submerge le Quai et l'Archipel reste figé.")
     },
+    verifierMaree: () => {
+      const e = get()
+      if (!e.mareeAuto || e.statut !== 'en-cours' || !e.commencee || !e.finA) return
+      const t = ecoule(e)
+      if (e.maree) {
+        if (t - e.maree.tireA > DELAI_POSE) get().poserMaree(true)
+        return
+      }
+      if (t >= (e.marees + 1) * INTERVALLE_MAREE) get().tirerMaree()
+    },
+    tirerMaree: (cible, heros) => {
+      const e = get()
+      if (e.maree || e.statut !== 'en-cours') return
+      const tireur = heros ?? ORDRE_MAREE[e.marees % ORDRE_MAREE.length]
+      const libres = CASES.filter((c) => !e.jetons[c.id]).map((c) => c.id)
+      const choix = cible ?? libres[Math.floor(Math.random() * libres.length)]
+      if (totalBrume(e.jetons) >= JETONS_BRUME || !choix) {
+        set((s) => ({ marees: s.marees + 1, journal: entree(s, "Marée de l'Ombre : la réserve de brume est vide, l'Ombre reprend son souffle.") }))
+        return
+      }
+      const texte = PHRASES_MAREE[e.marees % PHRASES_MAREE.length]
+      set((s) => ({
+        marees: s.marees + 1,
+        maree: { cible: choix, heros: tireur, texte, tireA: ecoule(s) },
+        marques: { ids: [choix], id: s.marques.id + 1 },
+        journal: entree(s, `Marée de l'Ombre : ${nomHeros(tireur)} tire une carte. ${texte} ${EMPLACEMENTS[choix].nom}.`, 'malus'),
+      }))
+    },
+    poserMaree: (tardif = false) => {
+      const e = get()
+      const m = e.maree
+      if (!m) return
+      let jetons = totalBrume(e.jetons) < JETONS_BRUME ? ajouter(e.jetons, m.cible, 1) : e.jetons
+      let journal = entree(e, tardif ? `La brume tombe d'elle-même sur ${EMPLACEMENTS[m.cible].nom}.` : `${nomHeros(m.heros)} pose un jeton Brume sur ${EMPLACEMENTS[m.cible].nom}.`, 'malus')
+      if (tardif && totalBrume(jetons) < JETONS_BRUME) {
+        jetons = ajouter(jetons, BRUME_QUAI.id, 1)
+        journal = entree({ ...e, journal }, "L'Ombre s'impatiente : le jeton n'a pas été posé à temps, +1 brume sur le Quai du Phare.", 'malus')
+      }
+      const pieges = HEROS.filter((h) => e.figurines[h.id] === m.cible)
+      for (const h of pieges) journal = entree({ ...e, journal }, `${h.nom} est pris dans la brume : sa longue-vue se voile et il ne peut plus bouger.`, 'malus')
+      set((s) => ({
+        jetons,
+        journal,
+        maree: null,
+        clignote: Date.now(),
+        marques: { ids: tardif ? [m.cible, BRUME_QUAI.id] : [m.cible], id: s.marques.id + 1 },
+      }))
+    },
+    activerMaree: (actif) => set({ mareeAuto: actif }),
     effacerMarques: (id) => set((e) => (e.marques.id === id ? { marques: { ids: [], id } } : e)),
 
     deplacerCarte: (id, x, z) =>
@@ -524,6 +607,8 @@ useJeu.subscribe((e) => {
     pouvoirs: e.pouvoirs,
     visions: e.visions,
     notes: e.notes,
+    marees: e.marees,
+    maree: e.maree,
   })
 })
 

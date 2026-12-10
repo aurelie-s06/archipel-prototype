@@ -12,6 +12,7 @@ function Chrono() {
   const restantMs = useJeu((e) => e.restantMs)
   const statut = useJeu((e) => e.statut)
   const verifierFin = useJeu((e) => e.verifierFin)
+  const verifierMaree = useJeu((e) => e.verifierMaree)
   const [maintenant, setMaintenant] = useState(Date.now)
 
   useEffect(() => {
@@ -20,9 +21,10 @@ function Chrono() {
     const id = setInterval(() => {
       setMaintenant(Date.now())
       verifierFin()
+      verifierMaree()
     }, 250)
     return () => clearInterval(id)
-  }, [finA, verifierFin])
+  }, [finA, verifierFin, verifierMaree])
 
   const restant = restantDe({ finA, restantMs }, maintenant)
   const alerte = statut === 'en-cours' && restant <= 5 * MINUTE

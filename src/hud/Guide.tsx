@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ETAPES, FRAGMENTS, HEROS, POUVOIRS, type Heros, type Symbole } from '../data'
 import { INDICES } from '../longuevue/contenu'
-import { QUAI, ciblesPouvoir, codeFinalPret, indicesCaches, nomEmplacement, rangDe, useJeu } from '../store'
+import { QUAI, ciblesPouvoir, codeFinalPret, indicesCaches, nomEmplacement, prisDansLaBrume, rangDe, useJeu } from '../store'
 import { EMPLACEMENTS } from '../plateau'
 
 const ROMAINS = ['I', 'II', 'III', 'IV']
@@ -159,7 +159,8 @@ function CarteHeros({ heros }: { heros: Heros }) {
 
   const enigme = resolu ? { texte: 'Énigme résolue', classe: 'fait' } : { texte: 'Énigme à résoudre', classe: 'actuel' }
   let chemin: { texte: string; classe: string } | null = null
-  if (etape === 4 && surQuai) chemin = encastre ? { texte: 'Fragment encastré au phare', classe: 'fait' } : { texte: 'Peut encastrer son fragment', classe: 'actuel' }
+  if (prisDansLaBrume(etat, heros.id)) chemin = { texte: 'Pris dans la brume : longue-vue voilée', classe: 'bloque' }
+  else if (etape === 4 && surQuai) chemin = encastre ? { texte: 'Fragment encastré au phare', classe: 'fait' } : { texte: 'Peut encastrer son fragment', classe: 'actuel' }
   else if (caches > 0) chemin = { texte: `${caches} indice${caches > 1 ? 's' : ''} sous la brume`, classe: 'bloque' }
   else if (liste.length > 0) chemin = { texte: `Indices repérés : ${trouves} / ${liste.length}`, classe: trouves === liste.length ? 'fait' : 'actuel' }
 
@@ -185,7 +186,7 @@ function CarteHeros({ heros }: { heros: Heros }) {
           title={`${pouvoir.texte}${actif ? '' : ' Se recharge quand ce héros résout une énigme.'}`}
         >
           <span>{pouvoir.nom}</span>
-          <small>{actif ? 'Actif · utiliser' : 'Épuisé'}</small>
+          <small>{actif ? 'Carte face visible · jouer' : 'Carte retournée'}</small>
         </button>
       </div>
     </li>

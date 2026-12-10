@@ -50,6 +50,7 @@ function Viseur({ heros, etape }: { heros: HerosId; etape: number }) {
   const liste = INDICES[etape][heros]
   const reperes = useMemo(() => (regard === 'quai' ? [] : reperesDe(liste, regard)), [liste, regard])
   const brumeRegard = regard !== 'quai' && Boolean(jetons[`${heros}-${regard}`])
+  const voile = Boolean(jetons[figurine]) && !vision
   const trouves = liste.filter((_, i) => notes[`${heros}-${etape}-${i}`]).length
 
   useEffect(() => {
@@ -87,7 +88,8 @@ function Viseur({ heros, etape }: { heros: HerosId; etape: number }) {
   const allie = vu ? herosDe(vu.indice.pour) : null
 
   let bas: React.ReactNode
-  if (info) bas = <p className="tel-info alerte">{info}</p>
+  if (voile) bas = <p className="tel-info alerte">Tu es pris dans la brume : ta longue-vue est voilée. Un allié doit la dissiper.</p>
+  else if (info) bas = <p className="tel-info alerte">{info}</p>
   else if (brumeRegard && !vision) bas = <p className="tel-info">Ce lieu est dans la brume.</p>
   else if (vu && allie)
     bas = (
@@ -102,7 +104,7 @@ function Viseur({ heros, etape }: { heros: HerosId; etape: number }) {
 
   return (
     <div className="tel-viseur">
-      <Lentille heros={heros} lieu={regard} reperes={reperes} brume={brumeRegard && !vision} traverse={brumeRegard && vision} surVue={surVue} />
+      <Lentille heros={heros} lieu={regard} reperes={reperes} brume={voile || (brumeRegard && !vision)} traverse={!voile && brumeRegard && vision} surVue={surVue} />
       <div className="tel-cote">
         <div className="tel-bas">{bas}</div>
         {etape === 4 && heros !== 'sombrelune' && resolues[`${heros}-2`] && (
@@ -122,7 +124,7 @@ function Viseur({ heros, etape }: { heros: HerosId; etape: number }) {
           {lieux.map((l) => {
             const brume = l === 'quai' ? false : Boolean(jetons[`${heros}-${l}`])
             return (
-              <button key={l} className={`tel-lieu${l === ici ? ' ici' : ''}${l === regard && l !== ici ? ' regard' : ''}${brume ? ' brume' : ''}`} onClick={() => choisir(l)} aria-pressed={l === ici}>
+              <button key={l} className={`tel-lieu${l === ici ? ' ici' : ''}${l === regard && l !== ici ? ' regard' : ''}${brume ? ' brume' : ''}`} onClick={() => choisir(l)} aria-pressed={l === ici} disabled={voile}>
                 {nom(l)}
                 {l !== 'quai' && reste(l) && !brume && <span className="tel-point" aria-label="à observer" />}
               </button>

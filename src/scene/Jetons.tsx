@@ -78,6 +78,50 @@ function Nappe({ x, y, z, nombre }: { x: number; y: number; z: number; nombre: n
   )
 }
 
+function CibleMaree() {
+  const maree = useJeu((e) => e.maree)
+  const hauteur = useJeu((e) => (e.maree ? (e.jetons[e.maree.cible] ?? 0) * EPAISSEUR_JETON : 0))
+  const fantome = useRef<THREE.Mesh>(null)
+  const anneau = useRef<THREE.Mesh>(null)
+
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime
+    if (fantome.current) fantome.current.position.y = 0.55 + 0.08 * Math.sin(t * 3)
+    if (anneau.current) anneau.current.scale.setScalar(1 + 0.15 * Math.sin(t * 4))
+  })
+
+  if (!maree) return null
+  const e = EMPLACEMENTS[maree.cible]
+  return (
+    <group
+      position={[e.x, e.y + hauteur, e.z]}
+      onPointerDown={(ev) => {
+        ev.stopPropagation()
+        document.body.style.cursor = ''
+        useJeu.getState().poserMaree()
+      }}
+      onPointerOver={(ev) => {
+        ev.stopPropagation()
+        document.body.style.cursor = 'pointer'
+      }}
+      onPointerOut={() => (document.body.style.cursor = '')}
+    >
+      <mesh position={[0, 0.3, 0]}>
+        <cylinderGeometry args={[0.5, 0.5, 0.8, 16]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+      <mesh ref={anneau} position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={3}>
+        <ringGeometry args={[0.32, 0.4, 48]} />
+        <meshBasicMaterial color="#b58cff" transparent opacity={0.95} depthTest={false} toneMapped={false} />
+      </mesh>
+      <mesh ref={fantome}>
+        <cylinderGeometry args={[RAYON_JETON, RAYON_JETON, EPAISSEUR_JETON, 32]} />
+        <meshStandardMaterial color="#c9b8ff" emissive="#7a5cd6" emissiveIntensity={0.6} transparent opacity={0.75} />
+      </mesh>
+    </group>
+  )
+}
+
 function Reserve({ nombre }: { nombre: number }) {
   const piles = [Math.min(nombre, PAR_PILE), Math.max(0, nombre - PAR_PILE)]
   return (
@@ -111,6 +155,7 @@ export default function Jetons() {
           </group>
         )
       })}
+      <CibleMaree />
       <Reserve nombre={JETONS_BRUME - totalBrume(jetons)} />
     </group>
   )

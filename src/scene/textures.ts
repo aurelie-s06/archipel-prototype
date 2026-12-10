@@ -349,3 +349,73 @@ export function textureFragment(symbole: string, couleur: string) {
   texture.anisotropy = 8
   return texture
 }
+
+export function texturePouvoir(options: { heros: string; nom: string; texte: string; couleur: string }) {
+  const { canvas, ctx } = canvasCarte()
+  const { width: l, height: h } = canvas
+  ctx.fillStyle = '#1b1712'
+  ctx.fillRect(0, 0, l, h)
+  ctx.fillStyle = options.couleur
+  ctx.fillRect(22, 22, l - 44, h - 44)
+  const voile = ctx.createLinearGradient(0, 0, 0, h)
+  voile.addColorStop(0, 'rgba(255, 255, 255, 0.22)')
+  voile.addColorStop(1, 'rgba(0, 0, 0, 0.3)')
+  ctx.fillStyle = voile
+  ctx.fillRect(22, 22, l - 44, h - 44)
+  ctx.strokeStyle = 'rgba(255, 250, 235, 0.85)'
+  ctx.lineWidth = 3
+  ctx.strokeRect(44, 44, l - 88, h - 88)
+
+  ctx.fillStyle = '#fffaf0'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.font = "600 24px system-ui, -apple-system, 'Segoe UI', sans-serif"
+  ctx.fillText(`POUVOIR · ${options.heros.toUpperCase()}`, l / 2, 104)
+
+  ctx.beginPath()
+  ctx.arc(l / 2, 250, 86, 0, Math.PI * 2)
+  ctx.fillStyle = 'rgba(255, 250, 235, 0.92)'
+  ctx.fill()
+  ctx.fillStyle = options.couleur
+  ctx.font = "700 110px Georgia, 'Times New Roman', serif"
+  ctx.fillText(options.heros[0], l / 2, 258)
+
+  ctx.fillStyle = '#fffaf0'
+  ctx.font = "700 50px Georgia, 'Times New Roman', serif"
+  const titre = lignes(ctx, options.nom, l - 120)
+  titre.forEach((ligne, i) => ctx.fillText(ligne, l / 2, 410 + i * 56))
+
+  ctx.font = "italic 32px Georgia, 'Times New Roman', serif"
+  const texte = lignes(ctx, options.texte, l - 130)
+  const debut = 420 + titre.length * 56 + 30
+  texte.forEach((ligne, i) => ctx.fillText(ligne, l / 2, debut + i * 42))
+
+  return finaliser(canvas)
+}
+
+export function texturePouvoirVerso(couleur: string) {
+  const { canvas, ctx } = canvasCarte()
+  const { width: l, height: h } = canvas
+  ctx.fillStyle = '#26282f'
+  ctx.fillRect(0, 0, l, h)
+  ctx.strokeStyle = couleur
+  ctx.lineWidth = 10
+  ctx.strokeRect(30, 30, l - 60, h - 60)
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)'
+  ctx.lineWidth = 14
+  for (let x = -h; x < l; x += 46) {
+    ctx.beginPath()
+    ctx.moveTo(x, h)
+    ctx.lineTo(x + h, 0)
+    ctx.stroke()
+  }
+  ctx.fillStyle = '#d9dce4'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.font = "700 46px Georgia, 'Times New Roman', serif"
+  ctx.fillText('Épuisé', l / 2, h / 2 - 30)
+  ctx.font = "italic 28px Georgia, 'Times New Roman', serif"
+  ctx.fillText('Résous une énigme', l / 2, h / 2 + 30)
+  ctx.fillText('pour la redresser', l / 2, h / 2 + 66)
+  return finaliser(canvas, true)
+}

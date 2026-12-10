@@ -779,7 +779,9 @@
   justify-items: start;
   line-height: 1.1;
   text-align: left;
-  border-style: dashed;
+  border-radius: 4px;
+  border-color: rgba(255, 255, 255, 0.12);
+  background: repeating-linear-gradient(135deg, #1e2029 0 6px, #262935 6px 12px);
   color: var(--sourdine);
 }
 
@@ -795,15 +797,17 @@
 }
 
 .guide .equipe-pouvoir.actif {
-  border-style: solid;
-  border-color: var(--couleur);
-  background: color-mix(in srgb, var(--couleur) 16%, transparent);
-  color: var(--or-clair);
+  border-color: color-mix(in srgb, var(--couleur) 70%, #fff);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--couleur) 62%, #fff) 0%, var(--couleur) 100%);
+  color: #1a1408;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
 }
 
 .guide .equipe-pouvoir.actif:hover:not(:disabled) {
-  border-color: var(--couleur);
-  background: color-mix(in srgb, var(--couleur) 28%, transparent);
+  border-color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--couleur) 50%, #fff) 0%, var(--couleur) 100%);
+  color: #1a1408;
+  translate: 0 -1px;
 }
 
 .guide .equipe-pouvoir:disabled {
@@ -988,4 +992,96 @@ body:has(.demo-bas) .lv-fond:has(.tel) {
 
 body:has(.demo-bas) .lv.tel {
   height: min(440px, calc(100dvh - 230px));
+}
+
+.maree {
+  position: absolute;
+  top: 84px;
+  right: 20px;
+  z-index: 55;
+  width: min(360px, calc(100% - 40px));
+  box-sizing: border-box;
+  padding: 16px 18px;
+  border: 1px solid rgba(181, 140, 255, 0.45);
+  border-left: 4px solid var(--couleur);
+  border-radius: 6px;
+  background: #17141f;
+  color: #ece8f4;
+  font-family: 'EB Garamond', Georgia, serif;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  animation: maree-entree 0.4s ease-out;
+}
+
+@keyframes maree-entree {
+  from {
+    opacity: 0;
+    translate: 0 -12px;
+  }
+}
+
+.maree p {
+  margin: 0;
+}
+
+.maree-tete {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #b58cff;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.maree-tete span:last-child {
+  color: var(--couleur);
+}
+
+.maree-texte {
+  margin-top: 8px !important;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.maree-piege {
+  margin-top: 6px !important;
+  color: #f0a59c;
+}
+
+.maree-consigne {
+  margin-top: 8px !important;
+  color: #a9a3b8;
+  font-size: 0.95rem;
+}
+
+.maree-barre {
+  overflow: hidden;
+  height: 3px;
+  margin-top: 12px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.maree-barre span {
+  display: block;
+  height: 100%;
+  background: #b58cff;
+  transition: width 0.2s linear;
+}
+
+.maree button {
+  margin-top: 12px;
+  padding: 7px 14px;
+  border: 1px solid #b58cff;
+  border-radius: 4px;
+  background: transparent;
+  color: #ece8f4;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.maree button:hover {
+  background: #b58cff;
+  color: #17141f;
 }

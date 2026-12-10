@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import Ambiance from './Ambiance'
 import Camera from './Camera'
 import Cartes from './Cartes'
+import CartesPouvoir from './CartesPouvoir'
 import Fragments from './Fragments'
 import Marques from './Marques'
 import Figurines from './Figurines'
@@ -44,6 +45,7 @@ export default function Scene() {
       <Jetons />
       <Figurines />
       <Cartes />
+      <CartesPouvoir />
       <Fragments />
       <Glisseur />
       <Marques />

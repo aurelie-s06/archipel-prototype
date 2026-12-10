@@ -60,7 +60,8 @@ export default function Accueil() {
         <h2>Déroulement</h2>
         <ol className="feuillet-etapes">
           <li>Tout le monde joue en même temps : avancez vos figurines et résolvez l'énigme de votre île.</li>
-          <li>La Brume bloque les chemins. Un pouvoir la dissipe, puis se recharge à la prochaine énigme réussie.</li>
+          <li>La Brume bloque les chemins. Jouez votre carte pouvoir pour la dissiper : elle se retourne, et se redresse à votre prochaine énigme réussie.</li>
+          <li>Toutes les 3 minutes, la marée de l'Ombre : un joueur tire une carte et pose lui-même un jeton Brume. Un héros recouvert est pris dans la brume.</li>
           <li>Après les quatre étapes, retrouvez-vous sur le Quai, encastrez les fragments et donnez le code du phare.</li>
         </ol>
 
