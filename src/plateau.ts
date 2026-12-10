@@ -110,28 +110,34 @@ export const HAUTEUR_CARTE = 1.3
 export const EPAISSEUR_CARTE = 0.012
 export const PIOCHE = { x: 0, z: 7.5, rot: 0 }
 
-const DISTANCE_ZONE = 8.5
+const RANG_AVANT = 7.35
+const RANG_ARRIERE = 8.7
+const COTE: Record<HerosId, number> = { ignis: 1, vespera: -1, aria: 1, sombrelune: -1 }
+const COLONNES = [-1.1, 0, 1.1]
 
-export const ZONES: Record<HerosId, { x: number; z: number; rot: number }> = Object.fromEntries(
-  ILES.map((ile) => [
-    ile.id,
-    {
-      x: Math.cos(ile.angle) * DISTANCE_ZONE,
-      z: Math.sin(ile.angle) * DISTANCE_ZONE,
-      rot: Math.PI / 2 - ile.angle,
-    },
-  ])
-) as Record<HerosId, { x: number; z: number; rot: number }>
+function placeJoueur(heros: HerosId, distance: number, travers: number) {
+  const angle = ILES.find((i) => i.id === heros)!.angle
+  return {
+    x: Math.cos(angle) * distance + Math.sin(angle) * travers,
+    z: Math.sin(angle) * distance - Math.cos(angle) * travers,
+    rot: Math.PI / 2 - angle,
+  }
+}
+
+function colonne(heros: HerosId, rang: number) {
+  return COLONNES[rang] - COTE[heros] * 0.1
+}
 
 export function placeDansZone(heros: HerosId, rang: number) {
-  const zone = ZONES[heros]
-  const ile = ILES.find((i) => i.id === heros)!
-  const decalage = (rang - 1) * 1.1
-  return {
-    x: zone.x - Math.sin(ile.angle) * decalage,
-    z: zone.z + Math.cos(ile.angle) * decalage,
-    rot: zone.rot,
-  }
+  return placeJoueur(heros, RANG_ARRIERE, colonne(heros, Math.min(rang, 2)) + Math.max(0, rang - 2) * 0.15)
+}
+
+export function placeGuerie(heros: HerosId) {
+  return placeJoueur(heros, RANG_AVANT, COTE[heros] * 2.35)
+}
+
+export function placePouvoir(heros: HerosId) {
+  return placeJoueur(heros, 8.95, COTE[heros] * 2.5)
 }
 
 export function hauteurSol(x: number, z: number) {
@@ -158,18 +164,8 @@ export interface EmplacementRituel {
   rot: number
 }
 
-const DISTANCE_RITUEL = 7.25
-const DECALAGES_RITUEL = [2.9, 1.75, 0.6]
-
 export const EMPLACEMENTS_RITUEL: EmplacementRituel[] = ILES.flatMap((ile) =>
-  DECALAGES_RITUEL.map((d, i) => ({
-    id: `rituel-${ile.id}-${i + 1}`,
-    heros: ile.id,
-    numero: i + 1,
-    x: Math.cos(ile.angle) * DISTANCE_RITUEL - Math.sin(ile.angle) * d,
-    z: Math.sin(ile.angle) * DISTANCE_RITUEL + Math.cos(ile.angle) * d,
-    rot: Math.PI / 2 - ile.angle,
-  }))
+  [0, 1, 2].map((rang) => ({ id: `rituel-${ile.id}-${rang + 1}`, heros: ile.id, numero: rang + 1, ...placeJoueur(ile.id, RANG_AVANT, colonne(ile.id, rang)) }))
 )
 
 export const MARCHE = { x: -9.5, z: 0, largeur: 3.2, profondeur: 7.3 }

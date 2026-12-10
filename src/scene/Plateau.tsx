@@ -42,7 +42,7 @@ function Ile({ ile, graine }: { ile: IlePlateau; graine: number }) {
   }, [graine])
 
   const couleurCase = useMemo(() => new THREE.Color(ile.couleur).lerp(new THREE.Color('#ffffff'), 0.45), [ile.couleur])
-  const distanceNom = 7.0
+  const distanceNom = 6.25
 
   return (
     <group>
@@ -72,6 +72,7 @@ function Ile({ ile, graine }: { ile: IlePlateau; graine: number }) {
         texte={ile.nom}
         position={[Math.cos(ile.angle) * distanceNom, HAUT_MER + 0.01, Math.sin(ile.angle) * distanceNom]}
         largeur={2.1}
+        rotation={Math.PI / 2 - ile.angle}
         couleur={ile.couleur}
         fond="rgba(11, 17, 32, 0.72)"
       />

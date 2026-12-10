@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { BRUME_DEPART, CARTES, DUREE_PAR_DEFAUT, ETAPES, FRAGMENTS, HEROS, INGREDIENTS, JETONS_BRUME, LIEUX, POUVOIRS, destinataireCarte, type HerosId, type Lieu, type Symbole } from './data'
-import { BRUME_QUAI, CASES, EMPLACEMENTS, EMPLACEMENTS_RITUEL, ENCOCHES, ILES, PIOCHE, PLACES_QUAI, limiterATable, placeAuMarche, placeDansZone } from './plateau'
+import { BRUME_QUAI, CASES, EMPLACEMENTS, EMPLACEMENTS_RITUEL, ENCOCHES, PIOCHE, PLACES_QUAI, limiterATable, placeAuMarche, placeDansZone, placeGuerie } from './plateau'
 import { ENIGMES, INDICES } from './longuevue/contenu'
 import { charger, sauver } from './storage'
 import { MINUTE, formater, restantDe } from './temps'
@@ -413,10 +413,9 @@ export const useJeu = create<EtatJeu>((set, get) => {
         })
         return
       }
-      const angle = ILES.find((i) => i.id === carte.heros)!.angle
       set((s) => {
         const cartes = auDessus(s.cartes, id)
-        cartes[id] = { ...cartes[id], x: Math.cos(angle) * 7.45, z: Math.sin(angle) * 7.45, rot: Math.PI / 2 - angle, recto: true }
+        cartes[id] = { ...cartes[id], ...placeGuerie(carte.heros), recto: true }
         return { cartes, retourScan: { id, juste: true } }
       })
       get().resoudre(carte.heros, 2)

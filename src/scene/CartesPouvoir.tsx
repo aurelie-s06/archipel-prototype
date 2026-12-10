@@ -2,23 +2,18 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { HEROS, POUVOIRS, type Heros } from '../data'
-import { EPAISSEUR_CARTE, HAUTEUR_CARTE, ILES, LARGEUR_CARTE } from '../plateau'
+import { EPAISSEUR_CARTE, HAUTEUR_CARTE, LARGEUR_CARTE, placePouvoir } from '../plateau'
 import { useJeu } from '../store'
 import { texturePouvoir, texturePouvoirVerso } from './textures'
 
 const ECHELLE = 1.4
-const DISTANCE = 7.7
-const DECALAGE = 2
 
 function CartePouvoir({ heros }: { heros: Heros }) {
   const actif = useJeu((e) => e.pouvoirs[heros.id])
   const enCours = useJeu((e) => e.ciblage?.heros === heros.id)
   const jouable = useJeu((e) => e.commencee && e.statut === 'en-cours' && !e.ciblage && Boolean(e.finA))
   const pivot = useRef<THREE.Group>(null)
-  const place = useMemo(() => {
-    const a = ILES.find((i) => i.id === heros.id)!.angle
-    return { x: Math.cos(a) * DISTANCE + Math.sin(a) * DECALAGE, z: Math.sin(a) * DISTANCE - Math.cos(a) * DECALAGE, rot: Math.PI / 2 - a }
-  }, [heros.id])
+  const place = useMemo(() => placePouvoir(heros.id), [heros.id])
   const pouvoir = POUVOIRS[heros.id]
   const textures = useMemo(
     () => ({ recto: texturePouvoir({ heros: heros.nom, nom: pouvoir.nom, texte: pouvoir.texte, couleur: heros.couleur }), verso: texturePouvoirVerso(heros.couleur) }),
