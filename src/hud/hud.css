@@ -644,8 +644,24 @@
 }
 
 .guide-code .guide-principal {
-  margin-left: auto;
+  display: block;
+  margin: 12px 0 0 auto;
 }
+
+.guide-mot {
+  gap: 5px;
+}
+
+.guide-mot label {
+  text-align: center;
+  font-size: 0.72rem;
+}
+
+.guide-mot input {
+  width: 34px;
+  font-size: 1.3rem;
+}
+
 
 .equipe {
   display: grid;
@@ -1354,7 +1370,8 @@ body:has(.demo-bas) .lv.tel {
   cursor: pointer;
 }
 
-.tirage-faces button:hover {
+.tirage-faces button:hover,
+.tirage-faces button.vise {
   background: #2b2118;
   color: #f4ecd8;
 }

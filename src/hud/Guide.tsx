@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { ETAPES } from '../data'
+import { useEffect, useRef, useState } from 'react'
+import { ETAPES, MOT_SECRET } from '../data'
 import { ETAPE_FINALE, lettresConnues, useJeu } from '../store'
 import { useDemo } from './Demo'
 
@@ -74,31 +74,56 @@ function MotSecret() {
   const saisirMot = useJeu((e) => e.saisirMot)
   const lettres = useJeu((e) => e.lettres)
   const connues = lettresConnues(lettres)
-  const [mot, setMot] = useState(['', '', ''])
+  const [mot, setMot] = useState<string[]>(() => MOT_SECRET.split('').map(() => ''))
+  const cases = useRef<(HTMLInputElement | null)[]>([])
+  const complet = mot.every(Boolean)
   const valider = () => saisirMot(mot.join(''))
+
+  useEffect(() => {
+    const surMot = (ev: Event) => setMot(MOT_SECRET.split('').map((_, i) => (ev as CustomEvent<string>).detail[i] ?? ''))
+    window.addEventListener('archipel-mot', surMot)
+    return () => window.removeEventListener('archipel-mot', surMot)
+  }, [])
+
+  const ecrire = (i: number, valeur: string) => {
+    const lettre = valeur.normalize('NFD').replace(/[^a-z]/gi, '').toUpperCase().slice(-1)
+    setMot(mot.map((v, j) => (j === i ? lettre : v)))
+    if (lettre) cases.current[i + 1]?.focus()
+  }
+
+  const touche = (i: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && complet) valider()
+    if (e.key === 'Backspace' && !mot[i]) cases.current[i - 1]?.focus()
+    if (e.key === 'ArrowLeft') cases.current[i - 1]?.focus()
+    if (e.key === 'ArrowRight') cases.current[i + 1]?.focus()
+  }
+
   return (
     <div className="guide-code">
       <p>
-        <strong>Le mot secret.</strong> Mettez vos lettres en commun ({connues.filter(Boolean).length} sur 3 trouvées), formez le mot avec les cartes lettres au pied du phare, puis tapez-le.
+        <strong>Le mot secret.</strong> Posez toutes vos cartes lettres au pied du phare ({connues.length} sur {MOT_SECRET.length} gagnées). Ensemble, trouvez le mot qui les utilise toutes, puis tapez-le.
       </p>
-      <div className="guide-code-champs">
+      <div className="guide-code-champs guide-mot">
         {mot.map((l, i) => (
           <label key={i}>
-            <span>{ROMAINS[i]}</span>
+            <span>{i + 1}</span>
             <input
+              ref={(el) => {
+                cases.current[i] = el
+              }}
               value={l}
-              maxLength={1}
-              onChange={(e) => setMot(mot.map((v, j) => (j === i ? e.target.value.toUpperCase().slice(-1) : v)))}
-              onKeyDown={(e) => e.key === 'Enter' && mot.every(Boolean) && valider()}
+              onChange={(e) => ecrire(i, e.target.value)}
+              onKeyDown={(e) => touche(i, e)}
               aria-label={`Lettre ${i + 1} du mot secret`}
               autoComplete="off"
+              autoCapitalize="characters"
             />
           </label>
         ))}
-        <button className="guide-principal" disabled={!mot.every(Boolean)} onClick={valider}>
-          Allumer le phare
-        </button>
       </div>
+      <button className="guide-principal" disabled={!complet} onClick={valider}>
+        Allumer le phare
+      </button>
     </div>
   )
 }

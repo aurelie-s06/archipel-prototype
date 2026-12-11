@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { CARTES, CARTES_OMBRE, DUREE_PAR_DEFAUT, ETAPES, HEROS, INGREDIENTS, JETONS_BRUME, LETTRES_ETAPES, LIEUX, MOT_SECRET, destinataireCarte, type HerosId, type IdCarteOmbre, type Lieu, type TypeCarteOmbre } from './data'
+import { CARTES, CARTES_OMBRE, DUREE_PAR_DEFAUT, ETAPES, HEROS, INGREDIENTS, JETONS_BRUME, LIEUX, MOT_SECRET, destinataireCarte, lettreDe, type HerosId, type IdCarteOmbre, type Lieu, type TypeCarteOmbre } from './data'
 import { CASES, EMPLACEMENTS, EMPLACEMENTS_RITUEL, PIOCHE, limiterATable, placeAuMarche, placeDansZone, placeGuerie } from './plateau'
 import { INDICES } from './longuevue/contenu'
 import { charger, sauver } from './storage'
@@ -100,7 +100,7 @@ interface EtatJeu extends Pieces, Partie {
   retourScan: { id: string; juste: boolean } | null
   toucherCarte: (id: string) => void
   fermerCarte: () => void
-  scannerCarte: (id: string) => void
+  scannerCarte: (id: string, impose?: IdCarteOmbre) => void
   ouvrirLongueVue: (heros: HerosId | null) => void
   resoudre: (heros: HerosId, etape: number, reussi?: boolean) => void
   choisirVue: (vue: Vue) => void
@@ -112,7 +112,7 @@ interface EtatJeu extends Pieces, Partie {
   pause: () => void
   changerDuree: (minutes: number) => void
   nouvellePartie: () => void
-  lancerDe: (valeur: number) => void
+  lancerDe: (valeur: number, impose?: IdCarteOmbre) => void
   terminerTirage: () => void
   saisirMot: (mot: string) => boolean
   verifierFin: () => void
@@ -269,7 +269,7 @@ export function herosEnAttente(resolues: Record<string, boolean>, etape: number)
 }
 
 export function lettresConnues(lettres: Record<string, boolean>) {
-  return LETTRES_ETAPES.map((l, i) => (HEROS.some((h) => lettres[`${h.id}-${i + 1}`]) ? l : null))
+  return HEROS.flatMap((h) => ETAPES.flatMap((_, i) => (lettres[`${h.id}-${i + 1}`] ? [lettreDe(h.id, i + 1)] : [])))
 }
 
 export function obstacle(e: Pick<EtatJeu, 'figurines' | 'jetons'>, heros: HerosId, cible: string) {
@@ -403,9 +403,9 @@ function cartePossible(e: VueTirage, id: IdCarteOmbre, lanceur: HerosId, etape: 
   }
 }
 
-function piocher(e: VueTirage, type: TypeCarteOmbre, lanceur: HerosId, etape: number) {
+function piocher(e: VueTirage, type: TypeCarteOmbre, lanceur: HerosId, etape: number, impose?: IdCarteOmbre) {
   const possibles = CARTES_OMBRE.filter((c) => c.type === type && cartePossible(e, c.id, lanceur, etape))
-  const carte = hasard(possibles) ?? CARTES_OMBRE.find((c) => c.type === type && (c.id === 'sablier' || c.id === 'temps'))!
+  const carte = possibles.find((c) => c.id === impose) ?? hasard(possibles) ?? CARTES_OMBRE.find((c) => c.type === type && (c.id === 'sablier' || c.id === 'temps'))!
   let cibles: string[] = []
   const protege = e.effets.boucliers.includes(lanceur)
   if (carte.id === 'envahissante' && !protege) cibles = melanger(lieuxPourBrume(e, etape, lanceur)).slice(0, Math.min(2, JETONS_BRUME - totalBrume(e.jetons)))
@@ -466,8 +466,6 @@ export const useJeu = create<EtatJeu>((set, get) => {
         jetons: p.jetons,
         tirage: p.tirage,
         effets: p.effets,
-        longueVue: null,
-        carteLue: null,
         marques: { ids: p.marques, id: e.marques.id + 1 },
         journal: entree(e, `Avant l'étape ${etape}, chaque joueur lance le dé pour sa longue-vue.`),
       }
@@ -494,13 +492,13 @@ export const useJeu = create<EtatJeu>((set, get) => {
         return { cartes, carteLue: id, retourScan: null }
       }),
     fermerCarte: () => set({ carteLue: null, retourScan: null }),
-    scannerCarte: (id) => {
+    scannerCarte: (id, impose) => {
       const e = get()
       const carte = CARTES.find((c) => c.id === id)
       if (!carte || e.statut !== 'en-cours' || e.etape !== 2 || e.resolues[`${carte.heros}-2`] || e.tirage) return
       if (!carte.vraie) {
         set((s) => {
-          const tirage: Tirage = { etape: 2, heros: carte.heros, source: 'erreur', valeur: null, derive: [], releve: [], file: [], ...piocher(s, 'malus', carte.heros, 2) }
+          const tirage: Tirage = { etape: 2, heros: carte.heros, source: 'erreur', valeur: null, derive: [], releve: [], file: [], ...piocher(s, 'malus', carte.heros, 2, impose) }
           return {
             cartes: { ...s.cartes, [id]: { ...s.cartes[id], recto: false } },
             retourScan: { id, juste: false },
@@ -527,11 +525,11 @@ export const useJeu = create<EtatJeu>((set, get) => {
       if (e.resolues[cle] || e.statut !== 'en-cours' || etape !== e.etape) return
       const resolues = { ...e.resolues, [cle]: true }
       const lettres = { ...e.lettres, [cle]: reussi }
-      const texte = reussi ? `${nomHeros(heros)} réussit son énigme de l'étape ${etape} et reçoit une lettre.` : `${nomHeros(heros)} échoue à l'étape ${etape} : pas de lettre pour lui.`
+      const texte = reussi ? `${nomHeros(heros)} réussit son énigme de l'étape ${etape} et reçoit la lettre ${lettreDe(heros, etape)}.` : `${nomHeros(heros)} échoue à l'étape ${etape} : sa lettre reste cachée.`
       let journal = entree(e, texte, reussi ? 'bonus' : 'malus')
       if (!etapeTerminee(resolues, etape)) return set({ resolues, lettres, journal })
       if (etape >= ETAPES.length) {
-        journal = entree({ ...e, journal }, 'Toutes les énigmes sont faites : formez le mot secret avec les cartes lettres.', 'bonus')
+        journal = entree({ ...e, journal }, 'Toutes les énigmes sont faites : formez le mot secret avec les 12 cartes lettres.', 'bonus')
         return set({ resolues, lettres, journal, etape: ETAPE_FINALE })
       }
       journal = entree({ ...e, journal }, `Toute l'équipe a terminé l'étape ${etape}. Place à l'étape ${etape + 1} : ${ETAPES[etape].titre}.`, 'bonus')
@@ -623,12 +621,12 @@ export const useJeu = create<EtatJeu>((set, get) => {
         marques: { ids: [], id: e.marques.id + 1 },
       })),
 
-    lancerDe: (valeur) =>
+    lancerDe: (valeur, impose) =>
       set((e) => {
         const t = e.tirage
         if (!t || t.carte || !Number.isInteger(valeur) || valeur < 1 || valeur > 6) return e
         const type: TypeCarteOmbre = valeur % 2 === 0 ? 'bonus' : 'malus'
-        const tirage = { ...t, valeur, ...piocher(e, type, t.heros, t.etape) }
+        const tirage = { ...t, valeur, ...piocher(e, type, t.heros, t.etape, impose) }
         const carte = carteOmbre(tirage.carte)
         return {
           tirage,

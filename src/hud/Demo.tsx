@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { create } from 'zustand'
-import { CARTES, HEROS, MOT_SECRET, OBJETS_MANQUANTS, RITUELS, destinataireCarte, type HerosId } from '../data'
-import { ordreDes, useJeu } from '../store'
+import { CARTES, HEROS, MOT_SECRET, OBJETS_MANQUANTS, RITUELS, destinataireCarte, lettreDe, type HerosId, type IdCarteOmbre } from '../data'
+import { carteOmbre, ordreDes, useJeu } from '../store'
 
 interface Pas {
   chapitre: string
-  texte: string
+  texte: string | (() => string)
   action?: () => void
   duree?: number
 }
@@ -19,6 +19,7 @@ interface EtatDemo {
 export const useDemo = create<EtatDemo>((set) => ({
   active: false,
   lancer: () => {
+    annuler()
     const jeu = useJeu.getState()
     jeu.nouvellePartie()
     jeu.changerDuree(40)
@@ -26,8 +27,7 @@ export const useDemo = create<EtatDemo>((set) => ({
     set({ active: true })
   },
   quitter: () => {
-    if (enAttente !== null) window.clearTimeout(enAttente)
-    enAttente = null
+    annuler()
     useJeu.getState().ouvrirLongueVue(null)
     useJeu.getState().fermerCarte()
     set({ active: false })
@@ -39,9 +39,14 @@ const nom = (id: HerosId) => HEROS.find((h) => h.id === id)!.nom
 const carte = (id: string) => CARTES.find((c) => c.id === id)!
 const lecteur = (id: string) => nom(destinataireCarte(carte(id)))
 
-function viser(index: number) {
-  window.setTimeout(() => window.dispatchEvent(new CustomEvent('archipel-viser', { detail: index })), 80)
+function viser(index: number, delai = 80) {
+  window.setTimeout(() => window.dispatchEvent(new CustomEvent('archipel-viser', { detail: index })), delai)
 }
+
+const FEMININ: Partial<Record<HerosId, true>> = { vespera: true, aria: true }
+const pronom = (id: HerosId) => (FEMININ[id] ? 'elle' : 'lui')
+const sujet = (id: HerosId) => (FEMININ[id] ? 'elle' : 'il')
+const recoit = (heros: HerosId, etape: number) => `la lettre ${lettreDe(heros, etape)} s'affiche en grand. ${nom(heros)} prend la carte ${lettreDe(heros, etape)} dans la pile et la garde devant ${pronom(heros)}.`
 
 function voir(heros: HerosId) {
   jeu().ouvrirLongueVue(heros)
@@ -52,29 +57,31 @@ function fermer() {
   jeu().fermerCarte()
 }
 
-function lancerDe(valeur: number) {
-  fermer()
-  jeu().lancerDe(valeur)
-}
-
 function appliquer() {
-  if (jeu().tirage) jeu().terminerTirage()
+  if (jeu().tirage?.carte) jeu().terminerTirage()
 }
 
-let enAttente: number | null = null
+const enAttente: { id: number; action: () => void }[] = []
 
-function appliquerApres(ms: number) {
-  enAttente = window.setTimeout(() => {
-    enAttente = null
-    appliquer()
+function plusTard(action: () => void, ms: number) {
+  const tache = { id: 0, action }
+  tache.id = window.setTimeout(() => {
+    enAttente.splice(enAttente.indexOf(tache), 1)
+    action()
   }, ms)
+  enAttente.push(tache)
 }
 
 function rattraper() {
-  if (enAttente === null) return
-  window.clearTimeout(enAttente)
-  enAttente = null
+  for (const tache of enAttente.splice(0)) {
+    window.clearTimeout(tache.id)
+    tache.action()
+  }
   appliquer()
+}
+
+function annuler() {
+  for (const tache of enAttente.splice(0)) window.clearTimeout(tache.id)
 }
 
 function poserRituel(heros: HerosId) {
@@ -83,12 +90,20 @@ function poserRituel(heros: HerosId) {
 
 function rituel(heros: HerosId, texte: string, reussi = true): Pas[] {
   return [
-    { chapitre: E1, texte, action: () => poserRituel(heros), duree: 4500 },
+    {
+      chapitre: E1,
+      texte,
+      action: () => {
+        fermer()
+        poserRituel(heros)
+      },
+      duree: 5000,
+    },
     {
       chapitre: E1,
       texte: reussi
-        ? `${nom(heros)} redessine le symbole sur sa longue-vue et valide : c'est juste, la lettre F s'affiche en grand.`
-        : `${nom(heros)} se trompe en redessinant son symbole. Une seule chance : pas de lettre pour lui à cette étape, mais il passe quand même à la suite.`,
+        ? `${nom(heros)} redessine le symbole sur sa longue-vue et valide : c'est juste, ${recoit(heros, 1)}`
+        : `${nom(heros)} se trompe en redessinant son symbole. Une seule chance : pas de lettre pour ${pronom(heros)} à cette étape, mais ${sujet(heros)} passe quand même à la suite.`,
       action: () => {
         voir(heros)
         jeu().resoudre(heros, 1, reussi)
@@ -111,29 +126,38 @@ function scan(heros: HerosId, lettre: string, texte: string): Pas[] {
     },
     {
       chapitre: E2,
-      texte: `${nom(heros)} scanne le QR code de la carte ${lettre}.`,
+      texte: `${nom(heros)} scanne le QR code de la carte ${lettre} : c'est le bon poème, ${recoit(heros, 2)}`,
       action: () => jeu().scannerCarte(id),
       duree: 4500,
     },
   ]
 }
 
-function des(etape: number, valeurs: number[]): Pas[] {
-  return ordreDes(etape).map((heros, i) => ({
-    chapitre: 'Tirage de dé',
-    texte: `${nom(heros)} fait ${valeurs[i]} : ${valeurs[i] % 2 === 0 ? 'pair, un bonus' : 'impair, un malus'} pour sa longue-vue.`,
-    action: () => {
-      lancerDe(valeurs[i])
-      appliquerApres(3200)
-    },
-    duree: 4800,
-  }))
+function des(etape: number, lancers: [number, IdCarteOmbre][]): Pas[] {
+  return ordreDes(etape).map((heros, i) => {
+    const [valeur, impose] = lancers[i]
+    return {
+      chapitre: 'Tirage de dé',
+      texte: () => {
+        const t = jeu().tirage
+        if (!t?.carte || t.heros !== heros) return `${nom(heros)} lance le vrai dé : ${sujet(heros)} fait ${valeur}, et l'entre sur l'écran de la table.`
+        const carte = carteOmbre(t.carte)
+        return `${nom(heros)} fait ${valeur} : ${carte.type === 'bonus' ? 'pair, un bonus' : 'impair, un malus'}. L'application lui annonce « ${carte.nom} ». ${carte.texte}`
+      },
+      action: () => {
+        fermer()
+        window.dispatchEvent(new CustomEvent('archipel-de', { detail: valeur }))
+        plusTard(() => jeu().lancerDe(valeur, impose), 1300)
+      },
+      duree: 7000,
+    }
+  })
 }
 
 function etape3(heros: HerosId, texte: string): Pas[] {
   return [
     { chapitre: E3, texte, action: () => voir(heros), duree: 4500 },
-    { chapitre: E3, texte: `${nom(heros)} termine son jeu grâce aux indices de ses alliés et reçoit la lettre U.`, action: () => jeu().resoudre(heros, 3), duree: 3500 },
+    { chapitre: E3, texte: `${nom(heros)} termine son jeu grâce aux indices de ses alliés : ${recoit(heros, 3)}`, action: () => jeu().resoudre(heros, 3), duree: 6000 },
   ]
 }
 
@@ -164,7 +188,7 @@ const SCRIPT: Pas[] = [
     texte: "Avant chaque étape, chaque joueur lance le vrai dé et entre son résultat. L'application annonce alors un bonus si c'est pair, un malus si c'est impair, et lequel. Il ne touche que sa longue-vue et son île, sauf s'il joue sur le chronomètre : là, c'est pour toute l'équipe.",
     duree: 7500,
   },
-  ...des(1, [4, 3, 6, 2]),
+  ...des(1, [[4, 'boussole'], [3, 'illusion'], [6, 'cristal'], [2, 'sablier']]),
   {
     chapitre: E1,
     texte: "Voici la longue-vue d'Ignis. À gauche, ce qu'il voit depuis le lieu de sa figurine. À droite, son énigme : 3 cartes ingrédient à trouver au marché, parmi 15 qui se ressemblent toutes, et la carte que son dé lui a donnée.",
@@ -173,8 +197,17 @@ const SCRIPT: Pas[] = [
   },
   {
     chapitre: E1,
-    texte: "En faisant pivoter sa longue-vue, Ignis repère un minerai gravé du chiffre I. Ce n'est pas pour lui : Vespera doit poser son Minerai rouge sur son emplacement I. Il le lui dit à voix haute.",
+    texte: "En faisant pivoter sa longue-vue, Ignis repère un minerai gravé du chiffre I. Ce n'est pas pour lui : Vespera doit poser le Minerai sur son emplacement I. Il le lui dit à voix haute.",
     action: () => viser(0),
+    duree: 7500,
+  },
+  {
+    chapitre: E1,
+    texte: "Pour se déplacer, Ignis touche « L'Atelier » du bout du doigt dans sa longue-vue, puis avance sa figurine sur le plateau. Là, une enclume marquée I : c'est pour Aria.",
+    action: () => {
+      jeu().deplacerFigurine('ignis', 'ignis-2')
+      viser(0, 700)
+    },
     duree: 7500,
   },
   {
@@ -196,24 +229,27 @@ const SCRIPT: Pas[] = [
     action: () => fermer(),
     duree: 4500,
   },
-  ...des(2, [3, 5, 4, 1]),
+  ...des(2, [[3, 'envahissante'], [5, 'temps'], [4, 'bouclier'], [1, 'tempete']]),
   {
     chapitre: E2,
     texte: `Dans la longue-vue d'Ignis, une silhouette clignote : il manque ${OBJETS_MANQUANTS.ignis.nom}.`,
     action: () => voir('ignis'),
     duree: 6500,
   },
-  ...scan('ignis', 'B', `${lecteur('ignis-B')} retourne la carte jaune posée devant lui et lit son poème : il parle d'un marteau.`),
+  ...scan('ignis', 'B', `${lecteur('ignis-B')} retourne la carte jaune posée devant ${pronom(destinataireCarte(carte('ignis-B')))} et lit son poème : il parle d'un marteau.`),
   {
     chapitre: E2,
-    texte: 'Vespera cherche un chaudron, mais scanne la carte B, celle du grimoire. Mauvaise carte : un malus tombe aussitôt.',
+    texte: () => {
+      const t = jeu().tirage
+      const malus = t?.source === 'erreur' && t.carte ? ` L'écran de la table annonce aussitôt un malus pour elle : « ${carteOmbre(t.carte).nom} ».` : ''
+      return `Vespera cherche un chaudron, mais scanne la carte B, celle du grimoire. Mauvaise carte !${malus} Elle retentera sa chance.`
+    },
     action: () => {
       fermer()
-      jeu().scannerCarte('vespera-B')
+      jeu().scannerCarte('vespera-B', 'presage')
     },
-    duree: 6000,
+    duree: 7500,
   },
-  { chapitre: E2, texte: "L'écran de la table annonce le malus de Vespera : on l'applique, puis elle retente sa chance.", action: () => appliquerApres(3000), duree: 4500 },
   ...scan('vespera', 'A', `${lecteur('vespera-A')} lit la carte A : un chaudron qui frémit et fume. C'est la bonne.`),
   ...scan('aria', 'C', `${lecteur('aria-C')} lit le poème du bouclier.`),
   ...scan('sombrelune', 'B', `${lecteur('sombrelune-B')} lit le poème du masque d'argent.`),
@@ -223,20 +259,21 @@ const SCRIPT: Pas[] = [
     action: () => fermer(),
     duree: 4000,
   },
-  ...des(3, [6, 2, 5, 4]),
+  ...des(3, [[6, 'pont'], [2, 'boussole'], [5, 'effondre'], [4, 'sablier']]),
   ...etape3('ignis', "À l'étape III, chacun a un petit jeu sur son téléphone : Ignis place ses engrenages."),
   ...etape3('vespera', 'Vespera touche les cristaux dans le bon ordre.'),
   ...etape3('aria', 'Aria traverse les dalles sans tomber.'),
   ...etape3('sombrelune', "Sombrelune relie les étoiles dans l'ordre de l'histoire."),
   {
     chapitre: FIN,
-    texte: "Chacun dit ses lettres : F à l'étape I, E à l'étape II, U à l'étape III. Sombrelune a raté sa première lettre, mais les autres l'ont.",
+    texte: `Chacun pose ses cartes lettres au pied du phare. Sombrelune a raté sa première lettre : l'équipe n'en a que onze, ${HEROS.flatMap((h) => [1, 2, 3].filter((e) => h.id !== 'sombrelune' || e !== 1).map((e) => lettreDe(h.id, e))).join(' ')}, et doit trouver un mot de douze lettres.`,
     action: () => fermer(),
     duree: 6500,
   },
   {
     chapitre: FIN,
-    texte: `L'équipe prend les cartes ${MOT_SECRET.split('').join(', ')} dans la pile de lettres, forme le mot au pied du phare et le tape sur l'écran de la table.`,
+    texte: `Les joueurs déplacent les cartes, essaient des débuts de mots… et trouvent ${MOT_SECRET}, en devinant le ${lettreDe('sombrelune', 1)} qui manquait. Ils le tapent sur l'écran de la table.`,
+    action: () => window.dispatchEvent(new CustomEvent('archipel-mot', { detail: MOT_SECRET })),
     duree: 6000,
   },
   {
@@ -269,7 +306,9 @@ function Deroule() {
     return () => window.clearTimeout(t)
   }, [enPause, index])
 
+  useJeu((e) => e.tirage?.carte)
   const pas = SCRIPT[index]
+  const texte = typeof pas.texte === 'function' ? pas.texte() : pas.texte
   const fin = index >= SCRIPT.length - 1
   return (
     <aside className={`demo${lunette ? ' demo-bas' : ''}`} aria-live="polite">
@@ -280,7 +319,7 @@ function Deroule() {
         </span>
       </div>
       <p className="demo-chapitre">{pas.chapitre}</p>
-      <p className="demo-texte">{pas.texte}</p>
+      <p className="demo-texte">{texte}</p>
       <div className="demo-barre">
         <span style={{ width: `${((index + 1) / SCRIPT.length) * 100}%` }} />
       </div>

@@ -24,8 +24,18 @@ export const ETAPES = [
   { numero: 3, titre: 'Le pont asymétrique' },
 ]
 
-export const MOT_SECRET = 'FEU'
-export const LETTRES_ETAPES = ['F', 'E', 'U']
+export const MOT_SECRET = 'TRANSMISSION'
+
+export const LETTRES: Record<HerosId, [string, string, string]> = {
+  ignis: ['S', 'N', 'A'],
+  vespera: ['M', 'I', 'T'],
+  aria: ['O', 'S', 'R'],
+  sombrelune: ['I', 'N', 'S'],
+}
+
+export function lettreDe(heros: HerosId, etape: number) {
+  return LETTRES[heros][etape - 1]
+}
 
 export type Lettre = 'A' | 'B' | 'C'
 

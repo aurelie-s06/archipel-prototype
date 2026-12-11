@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { CARTES, COULEURS_CARTES, HEROS, LETTRES_ETAPES, OBJETS_MANQUANTS, destinataireCarte } from '../data'
+import { CARTES, COULEURS_CARTES, HEROS, OBJETS_MANQUANTS, destinataireCarte, lettreDe } from '../data'
 import { useJeu } from '../store'
 
 export default function LectureCarte() {
@@ -41,7 +41,7 @@ export default function LectureCarte() {
         {retour?.id === id &&
           (retour.juste ? (
             <p className="lecture-retour juste">
-              C'est bien le poème du {OBJETS_MANQUANTS[carte.heros].nom.slice(3)} : {proprietaire.nom} reçoit la lettre <strong>{LETTRES_ETAPES[1]}</strong>. La carte reste face visible devant son île.
+              C'est bien le poème du {OBJETS_MANQUANTS[carte.heros].nom.slice(3)} : {proprietaire.nom} reçoit la lettre <strong>{lettreDe(carte.heros, 2)}</strong>  : {proprietaire.nom} prend la carte {lettreDe(carte.heros, 2)} dans la pile et la garde devant son île. La carte vérité reste face visible devant son île.
             </p>
           ) : (
             <p className="lecture-retour faux">Fausse carte : l'Ombre tire un malus. La carte est retournée face cachée.</p>

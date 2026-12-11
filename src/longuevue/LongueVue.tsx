@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ETAPES, HEROS, LETTRES_ETAPES, LIEUX, type HerosId, type Lieu } from '../data'
+import { ETAPES, HEROS, LIEUX, lettreDe, type HerosId, type Lieu } from '../data'
 import { ETAPE_FINALE, carteOmbre, herosEnAttente, lieuDe, obstacle, useJeu } from '../store'
 import { ENIGMES, INDICES } from './contenu'
 import { Lentille, reperesDe, type Repere } from './Objectif'
@@ -133,14 +133,16 @@ function Resultat({ heros, etape }: { heros: HerosId; etape: number }) {
   return lettre ? (
     <div className="e-lettre" role="status">
       <span>Ta lettre</span>
-      <strong>{LETTRES_ETAPES[etape - 1]}</strong>
-      <small>Retiens-la : elle fait partie du mot secret.</small>
+      <strong>{lettreDe(heros, etape)}</strong>
+      <small>
+        Prends la carte {lettreDe(heros, etape)} dans la pile de lettres et garde-la devant toi. À la fin, vos 12 lettres formeront un mot.
+      </small>
     </div>
   ) : (
     <div className="e-lettre rate" role="status">
       <span>Raté</span>
       <strong>—</strong>
-      <small>Pas de lettre pour cette étape. Tes alliés auront peut-être la leur.</small>
+      <small>Pas de lettre pour cette étape : il en manquera une à l'équipe pour trouver le mot.</small>
     </div>
   )
 }
@@ -152,14 +154,14 @@ function Final({ heros }: { heros: HerosId }) {
       <div className="e-tete">
         <p className="e-sur">Dernière étape</p>
         <h3>Le mot secret</h3>
-        <p>Mettez vos lettres en commun, prenez les cartes correspondantes dans la pile de lettres et formez le mot de 3 lettres au pied du phare. Tapez-le ensuite sur l'écran de la table.</p>
+        <p>Posez vos cartes lettres au pied du phare, avec celles de vos alliés. Ensemble, trouvez le mot de 12 lettres qui les utilise toutes, puis tapez-le sur l'écran de la table.</p>
       </div>
       <div className="e-droite">
         <ol className="e-recap">
           {ETAPES.map((et, i) => (
             <li key={et.numero}>
               <span>Étape {et.numero}</span>
-              <strong>{lettres[`${heros}-${i + 1}`] ? LETTRES_ETAPES[i] : '—'}</strong>
+              <strong>{lettres[`${heros}-${i + 1}`] ? lettreDe(heros, i + 1) : '—'}</strong>
             </li>
           ))}
         </ol>

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { HEROS, type IdCarteOmbre } from '../data'
 import { CASES } from '../plateau'
 import { carteOmbre, nomHeros, ordreDes, useJeu, type Tirage as EtatTirage } from '../store'
@@ -33,10 +34,19 @@ function Consigne({ tirage, carte }: { tirage: EtatTirage; carte: IdCarteOmbre }
 }
 
 export default function Tirage() {
-  const tirage = useJeu((e) => (e.statut === 'en-cours' ? e.tirage : null))
+  const tirage = useJeu((e) => (e.statut === 'en-cours' && !e.longueVue && !e.carteLue ? e.tirage : null))
   const jetons = useJeu((e) => e.jetons)
   const lancerDe = useJeu((e) => e.lancerDe)
   const terminer = useJeu((e) => e.terminerTirage)
+  const [vise, setVise] = useState<number | null>(null)
+
+  useEffect(() => {
+    const surDe = (ev: Event) => setVise((ev as CustomEvent<number>).detail)
+    window.addEventListener('archipel-de', surDe)
+    return () => window.removeEventListener('archipel-de', surDe)
+  }, [])
+
+  useEffect(() => setVise(null), [tirage?.heros, tirage?.etape, tirage?.source])
 
   if (!tirage) return null
   const lanceur = HEROS.find((h) => h.id === tirage.heros)!
@@ -85,7 +95,7 @@ export default function Tirage() {
             <p className="ecran-petit">Pair : un bonus. Impair : un malus. L'application vous dit lequel. Il ne touche que {lanceur.nom}, sauf s'il joue sur le chronomètre.</p>
             <div className="tirage-faces" role="group" aria-label={`Résultat du dé de ${lanceur.nom}`}>
               {[1, 2, 3, 4, 5, 6].map((n) => (
-                <button key={n} onClick={() => lancerDe(n)} aria-label={`Le dé affiche ${n}`}>
+                <button key={n} className={vise === n ? 'vise' : ''} onClick={() => lancerDe(n)} aria-label={`Le dé affiche ${n}`}>
                   {n}
                 </button>
               ))}
