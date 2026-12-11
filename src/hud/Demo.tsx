@@ -161,7 +161,7 @@ const SCRIPT: Pas[] = [
   },
   {
     chapitre: 'Tirage de dé',
-    texte: "Avant chaque étape, chaque joueur lance le vrai dé et entre son résultat. Pair : un bonus. Impair : un malus. La carte ne touche que sa longue-vue et son île, sauf celles du chronomètre, qui valent pour toute l'équipe.",
+    texte: "Avant chaque étape, chaque joueur lance le vrai dé et entre son résultat. L'application annonce alors un bonus si c'est pair, un malus si c'est impair, et lequel. Il ne touche que sa longue-vue et son île, sauf s'il joue sur le chronomètre : là, c'est pour toute l'équipe.",
     duree: 7500,
   },
   ...des(1, [4, 3, 6, 2]),
@@ -213,7 +213,7 @@ const SCRIPT: Pas[] = [
     },
     duree: 6000,
   },
-  { chapitre: E2, texte: "L'écran de la table montre la carte malus : on l'applique, puis Vespera retente sa chance.", action: () => appliquerApres(3000), duree: 4500 },
+  { chapitre: E2, texte: "L'écran de la table annonce le malus de Vespera : on l'applique, puis elle retente sa chance.", action: () => appliquerApres(3000), duree: 4500 },
   ...scan('vespera', 'A', `${lecteur('vespera-A')} lit la carte A : un chaudron qui frémit et fume. C'est la bonne.`),
   ...scan('aria', 'C', `${lecteur('aria-C')} lit le poème du bouclier.`),
   ...scan('sombrelune', 'B', `${lecteur('sombrelune-B')} lit le poème du masque d'argent.`),

@@ -82,7 +82,7 @@ export default function Tirage() {
               <span className="tirage-pastille" aria-hidden="true" />
               {lanceur.nom} lance le dé pour sa longue-vue, puis entre le résultat.
             </p>
-            <p className="ecran-petit">Pair : un bonus. Impair : un malus. La carte ne touche que {lanceur.nom}, sauf celles du chronomètre.</p>
+            <p className="ecran-petit">Pair : un bonus. Impair : un malus. L'application vous dit lequel. Il ne touche que {lanceur.nom}, sauf s'il joue sur le chronomètre.</p>
             <div className="tirage-faces" role="group" aria-label={`Résultat du dé de ${lanceur.nom}`}>
               {[1, 2, 3, 4, 5, 6].map((n) => (
                 <button key={n} onClick={() => lancerDe(n)} aria-label={`Le dé affiche ${n}`}>
