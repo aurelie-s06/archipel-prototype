@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>L'Archipel — Livret de règles</title>
+<style>
+@font-face { font-family: 'Cormorant'; font-weight: 500; src: url('file:///Volumes/Lexar/Projets_perso/Archipel_prototype/node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2'); }
+@font-face { font-family: 'Cormorant'; font-weight: 600; src: url('file:///Volumes/Lexar/Projets_perso/Archipel_prototype/node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2'); }
+@font-face { font-family: 'Cormorant'; font-weight: 700; src: url('file:///Volumes/Lexar/Projets_perso/Archipel_prototype/node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-700-normal.woff2'); }
+@font-face { font-family: 'Cormorant'; font-weight: 600; font-style: italic; src: url('file:///Volumes/Lexar/Projets_perso/Archipel_prototype/node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-italic.woff2'); }
+@font-face { font-family: 'Garamond'; font-weight: 400; src: url('file:///Volumes/Lexar/Projets_perso/Archipel_prototype/node_modules/@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.woff2'); }
+@font-face { font-family: 'Garamond'; font-weight: 400; font-style: italic; src: url('file:///Volumes/Lexar/Projets_perso/Archipel_prototype/node_modules/@fontsource/eb-garamond/files/eb-garamond-latin-400-italic.woff2'); }
+@font-face { font-family: 'Garamond'; font-weight: 600; src: url('file:///Volumes/Lexar/Projets_perso/Archipel_prototype/node_modules/@fontsource/eb-garamond/files/eb-garamond-latin-600-normal.woff2'); }
+@page { size: 148mm 210mm; margin: 0; }
+* { box-sizing: border-box; }
+:root { --encre: #2b2118; --douce: #6b5a45; --laiton: #a8823a; --papier: #f5eedc; --nuit: #0f1626;
+  --ignis: #c99a12; --vespera: #c23b33; --aria: #2f8f5a; --sombrelune: #2f6fc0; }
+html, body { margin: 0; }
+body { font-family: 'Garamond', Georgia, serif; font-size: 10.2pt; line-height: 1.42; color: var(--encre); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 148mm; height: 210mm; padding: 15mm 14mm 16mm; background: var(--papier); position: relative; overflow: hidden; page-break-after: always; }
+.page::after { content: ''; position: absolute; inset: 6mm; border: 0.4pt solid rgba(168,130,58,0.55); pointer-events: none; }
+.folio { position: absolute; bottom: 8.5mm; left: 0; right: 0; text-align: center; font-family: 'Cormorant'; font-style: italic; font-weight: 600; font-size: 9pt; color: var(--douce); }
+h1, h2, h3 { font-family: 'Cormorant'; font-weight: 700; margin: 0; line-height: 1.05; }
+h2 { font-size: 21pt; margin-bottom: 1mm; }
+h2 + .chapeau { margin-top: 0; }
+.sur { font-family: 'Cormorant'; font-style: italic; font-weight: 600; color: var(--laiton); font-size: 11pt; margin: 0 0 1mm; letter-spacing: 0.02em; }
+.chapeau { font-style: italic; color: var(--douce); margin: 0 0 4mm; }
+h3 { font-size: 13pt; margin: 4mm 0 1.2mm; }
+p { margin: 0 0 2.2mm; }
+ul, ol { margin: 0 0 2.5mm; padding-left: 5mm; }
+li { margin-bottom: 1.1mm; }
+li::marker { color: var(--laiton); }
+strong { font-weight: 600; }
+.filet { height: 0; border-top: 0.5pt solid var(--laiton); width: 22mm; margin: 3mm 0 4mm; }
+.encart { border-left: 1.6pt solid var(--laiton); background: rgba(168,130,58,0.09); padding: 2.4mm 3.4mm; margin: 3mm 0; font-size: 9.6pt; }
+.encart p:last-child { margin: 0; }
+.encart .titre { font-family: 'Cormorant'; font-weight: 700; font-size: 11pt; margin-bottom: 0.8mm; display: block; }
+.alerte { border-left-color: #8e2f26; background: rgba(142,47,38,0.07); }
+
+.couverture { background: radial-gradient(ellipse at 50% 38%, #24345a 0%, var(--nuit) 70%); color: #efe3c2; padding: 0; display: grid; place-items: center; text-align: center; }
+.couverture::after { border-color: rgba(232,200,114,0.45); }
+.couverture .contenu { padding: 0 16mm; }
+.couverture .phare { width: 34mm; margin: 0 auto 7mm; display: block; }
+.couverture h1 { font-size: 46pt; color: #f2e3b8; letter-spacing: 0.01em; }
+.couverture .sous { font-family: 'Cormorant'; font-style: italic; font-weight: 600; font-size: 16pt; color: #d9c28a; margin: 2mm 0 9mm; }
+.couverture .infos { display: flex; justify-content: center; gap: 7mm; font-size: 9pt; letter-spacing: 0.12em; text-transform: uppercase; color: #cdbf9a; }
+.couverture .infos span + span::before { content: '·'; margin-right: 7mm; color: #e8c872; }
+.couverture .bas { position: absolute; bottom: 14mm; left: 0; right: 0; font-family: 'Cormorant'; font-style: italic; font-size: 11pt; color: #a99a78; }
+.ronds { display: flex; justify-content: center; gap: 3mm; margin-top: 9mm; }
+.ronds i { width: 3.2mm; height: 3.2mm; border-radius: 50%; display: block; }
+
+.histoire p:first-of-type::first-letter { font-family: 'Cormorant'; font-weight: 700; float: left; font-size: 34pt; line-height: 0.85; padding: 1mm 1.6mm 0 0; color: var(--laiton); }
+.citation { font-family: 'Cormorant'; font-style: italic; font-weight: 600; font-size: 13pt; text-align: center; color: var(--douce); margin: 6mm 4mm 0; }
+
+.materiel { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 5mm; margin: 0 0 3mm; }
+.materiel div { border-bottom: 0.4pt dotted rgba(107,90,69,0.5); padding: 1mm 0 1.4mm; font-size: 9.6pt; }
+.materiel b { font-family: 'Cormorant'; font-weight: 700; font-size: 12pt; color: var(--laiton); margin-right: 1.2mm; }
+
+.heros { display: grid; gap: 3mm; }
+.carte-heros { display: grid; grid-template-columns: 10mm 1fr; gap: 3mm; padding: 2.6mm 3mm; border: 0.5pt solid rgba(107,90,69,0.35); border-radius: 2mm; background: rgba(255,255,255,0.35); }
+.pastille { width: 10mm; height: 10mm; border-radius: 50%; background: var(--c); display: grid; place-items: center; color: #fff; font-family: 'Cormorant'; font-weight: 700; font-size: 15pt; }
+.carte-heros h3 { margin: 0; font-size: 13pt; }
+.carte-heros .titre-h { font-style: italic; color: var(--douce); font-size: 9pt; }
+.carte-heros p { margin: 0.8mm 0 0; font-size: 9.3pt; }
+.carte-heros .pouvoir { color: var(--c); font-family: 'Cormorant'; font-weight: 700; font-size: 11pt; }
+
+.etape-num { font-family: 'Cormorant'; font-weight: 700; font-size: 40pt; color: rgba(168,130,58,0.35); position: absolute; top: 10mm; right: 14mm; line-height: 1; }
+.pas { counter-reset: pas; list-style: none; padding: 0; }
+.pas li { counter-increment: pas; position: relative; padding-left: 7.5mm; margin-bottom: 1.8mm; }
+.pas li::before { content: counter(pas); position: absolute; left: 0; top: 0.2mm; width: 4.8mm; height: 4.8mm; border-radius: 50%; border: 0.6pt solid var(--laiton); color: var(--laiton); font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-weight: 600; font-size: 7.5pt; display: grid; place-items: center; line-height: 1; }
+
+table { width: 100%; border-collapse: collapse; font-size: 9.2pt; margin: 1mm 0 3mm; }
+th { font-family: 'Cormorant'; font-weight: 700; font-size: 10.5pt; text-align: left; border-bottom: 0.6pt solid var(--laiton); padding: 1mm 1.5mm; }
+td { padding: 1.1mm 1.5mm; border-bottom: 0.4pt dotted rgba(107,90,69,0.45); vertical-align: top; }
+td .point { display: inline-block; width: 2.4mm; height: 2.4mm; border-radius: 50%; margin-right: 1.4mm; background: var(--c); vertical-align: 0.2mm; }
+
+.resume { display: grid; gap: 2.4mm; }
+.resume div { display: grid; grid-template-columns: 26mm 1fr; gap: 3mm; padding-bottom: 2.2mm; border-bottom: 0.4pt dotted rgba(107,90,69,0.45); font-size: 9.4pt; }
+.resume b { font-family: 'Cormorant'; font-weight: 700; font-size: 11pt; color: var(--laiton); }
+.dos { background: var(--nuit); color: #d9ccaa; display: grid; place-items: center; text-align: center; }
+.dos::after { border-color: rgba(232,200,114,0.35); }
+.dos h2 { color: #f2e3b8; font-size: 24pt; margin-bottom: 4mm; }
+.dos p { max-width: 95mm; margin: 0 auto 3mm; font-style: italic; }
+</style>
+</head>
+<body>
+
+<section class="page couverture">
+  <div class="contenu">
+    <svg class="phare" viewBox="0 0 60 110" aria-hidden="true">
+      <g fill="none" stroke="#e8c872" stroke-width="1.4" stroke-linejoin="round">
+        <path d="M30 4 L37 12 H23 Z" />
+        <rect x="22" y="12" width="16" height="11" />
+        <path d="M24 23 H36 L40 96 H20 Z" />
+        <path d="M22.6 44 H37.4 M21.6 66 H38.4 M20.7 84 H39.3" />
+        <path d="M10 96 H50 M4 104 Q30 98 56 104" />
+      </g>
+      <circle cx="30" cy="17.5" r="3" fill="#f2e3b8" />
+      <path d="M38 17.5 L58 12 M38 17.5 L58 23 M22 17.5 L2 12 M22 17.5 L2 23" stroke="#e8c872" stroke-width="0.6" opacity="0.6" />
+    </svg>
+    <h1>L'Archipel</h1>
+    <p class="sous">Les Gardiens du Phare</p>
+    <div class="infos"><span>2 à 4 joueurs</span><span>40 min</span><span>Coopératif</span></div>
+    <div class="ronds"><i style="background:#e8b923"></i><i style="background:#d6453d"></i><i style="background:#3fa66a"></i><i style="background:#3d7fd6"></i></div>
+  </div>
+  <p class="bas">Livret de règles</p>
+</section>
+
+<section class="page histoire">
+  <p class="sur">Prologue</p>
+  <h2>Le phare s'est éteint</h2>
+  <div class="filet"></div>
+  <p>Depuis toujours, le Grand Phare veille sur l'Archipel. Sa lumière tient l'Ombre à distance et relie les quatre îles : les Forges, les Failles, la Citadelle et l'Observatoire.</p>
+  <p>Une nuit, la lanterne s'est éteinte. La Brume est montée de la mer et a recouvert les chemins et les ponts. Chaque île s'est retrouvée seule, et le mot qui rallume le phare s'est perdu, éparpillé en lettres.</p>
+  <p>Quatre gardiens se sont levés. Chacun garde son île, mais aucun ne peut rallumer le phare seul : ce que l'un cherche, c'est l'autre qui le voit. Il faudra se parler, se faire confiance et agir vite, avant que le temps ne s'écoule.</p>
+  <div class="encart">
+    <span class="titre">Le principe en une phrase</span>
+    <p>Chacun résout l'énigme de son île, mais les indices dont il a besoin se trouvent sur les îles des autres : on ne montre jamais son écran, on se décrit ce qu'on voit.</p>
+  </div>
+  <h3>Comment on gagne</h3>
+  <p>Franchissez les <strong>trois étapes</strong>. Chacune vous donne une <strong>lettre</strong>. Réunissez-les, formez le <strong>mot secret</strong> avec les cartes lettres et tapez-le avant la fin du chronomètre.</p>
+  <h3>Comment on perd</h3>
+  <p>Le chronomètre arrive à zéro : l'Ombre l'emporte et l'Archipel reste dans le noir.</p>
+  <p class="citation">« Ce que l'un cherche, c'est l'autre qui le voit. »</p>
+  <p class="folio">2</p>
+</section>
+
+<section class="page">
+  <p class="sur">Avant de jouer</p>
+  <h2>Contenu de la boîte</h2>
+  <div class="filet"></div>
+  <div class="materiel">
+    <div><b>1</b>plateau : la mer, 4 îles et le phare au centre</div>
+    <div><b>4</b>figurines de héros</div>
+    <div><b>16</b>jetons Brume</div>
+    <div><b>1</b>dé à six faces</div>
+    <div><b>15</b>cartes ingrédient, toutes du même style</div>
+    <div><b>12</b>cartes vérité : un poème et un QR code</div>
+    <div><b>1</b>étal du marché</div>
+    <div><b>1</b>pile de cartes lettres</div>
+  </div>
+  <p>Il vous faut aussi <strong>un téléphone par joueur</strong>. Il devient votre <em>longue-vue</em> : il vous montre ce que votre héros voit depuis l'endroit où il se trouve, et votre énigme. Un écran commun, posé sur la table, affiche le chronomètre, le dé et le mot secret.</p>
+
+  <h3>Le plateau</h3>
+  <ul>
+    <li>Chaque île compte <strong>quatre lieux</strong> : trois lieux numérotés 1, 2, 3, et le <strong>pont</strong>.</li>
+    <li>Sur le côté de la table, l'<strong>étal du marché</strong> porte les 15 cartes ingrédient, face visible.</li>
+    <li>À côté, la <strong>pile de lettres</strong> : 3 cartes par lettre, une seule pour W, X, Y et Z.</li>
+    <li>Devant chaque joueur, une <strong>zone</strong> avec trois emplacements gravés I, II, III.</li>
+  </ul>
+
+  <h3>Les gardiens</h3>
+  <table>
+    <tr><td><span class="point" style="--c: var(--ignis)"></span><strong>Ignis</strong>, le Sapeur Bricoleur</td><td>Les Forges · jaune</td></tr>
+    <tr><td><span class="point" style="--c: var(--vespera)"></span><strong>Vespera</strong>, la Diablesse Alchimiste</td><td>Les Failles · rouge</td></tr>
+    <tr><td><span class="point" style="--c: var(--aria)"></span><strong>Aria</strong>, la Sentinelle d'Opale</td><td>La Citadelle · vert</td></tr>
+    <tr><td><span class="point" style="--c: var(--sombrelune)"></span><strong>Sombrelune</strong>, le Mage Masqué</td><td>L'Observatoire · bleu</td></tr>
+  </table>
+  <p class="folio">3</p>
+</section>
+
+<section class="page">
+  <p class="sur">Avant de jouer</p>
+  <h2>Mise en place</h2>
+  <div class="filet"></div>
+  <ol class="pas">
+    <li>Placez le plateau au centre de la table. Chaque joueur s'installe face à une île et prend le héros de sa couleur.</li>
+    <li>Posez chaque figurine sur le <strong>lieu 1</strong> de son île.</li>
+    <li>Installez l'étal du marché et étalez dessus les 15 <strong>cartes ingrédient</strong>, face visible. Posez la <strong>pile de lettres</strong> à côté.</li>
+    <li>Distribuez les <strong>cartes vérité</strong> face cachée : les trois cartes d'une couleur vont chacune à un allié différent, jamais au héros de cette couleur. Chacun les pose derrière ses emplacements I, II, III.</li>
+    <li>Chaque joueur ouvre la longue-vue sur son téléphone. Sur l'écran commun, choisissez la durée (40 minutes conseillées) et lancez la partie.</li>
+    <li>L'application tire au hasard <strong>4 lieux brumés</strong>, un par île, et les montre sur un schéma du plateau. Recopiez-le : un jeton Brume sur chacun de ces lieux. Les 12 autres jetons forment la <strong>réserve</strong>.</li>
+    <li>Validez « La brume est posée » : le chronomètre démarre.</li>
+  </ol>
+  <div class="encart">
+    <span class="titre">Votre zone, vue de votre place</span>
+    <p>Devant : les emplacements I, II, III, de gauche à droite. Derrière : les cartes vérité que vos alliés vous ont confiées.</p>
+  </div>
+  <p class="folio">4</p>
+</section>
+
+<section class="page">
+  <p class="sur">Comment on joue</p>
+  <h2>La longue-vue</h2>
+  <div class="filet"></div>
+  <p>Il n'y a pas de tours : <strong>tout le monde joue en même temps</strong>. Pour ouvrir sa longue-vue, on touche sa figurine. L'écran se partage en deux.</p>
+  <h3>À gauche : ce que voit votre héros</h3>
+  <ul>
+    <li>Le paysage du lieu où se trouve votre figurine. Faites glisser le doigt pour regarder autour de vous.</li>
+    <li>On y repère des <strong>indices</strong> : une gravure, un parchemin, un cristal… Presque toujours, <strong>ils ne sont pas pour vous</strong> : l'écran indique à qui les dire.</li>
+    <li>En bas, vos quatre lieux. Un point doré signale qu'il reste quelque chose à voir. Un lieu rayé est dans la brume.</li>
+  </ul>
+  <h3>À droite : votre énigme</h3>
+  <p>La consigne de l'étape, et ce qu'il faut dessiner, manipuler ou scanner pour la résoudre.</p>
+
+  <h3>Se déplacer</h3>
+  <ul>
+    <li>Touchez un lieu de <strong>votre île</strong> dans la longue-vue pour y aller, et déplacez votre figurine sur le plateau. Aussi souvent que vous voulez.</li>
+    <li>On ne peut pas entrer dans un lieu recouvert de <strong>brume</strong>.</li>
+    <li>La brume ne cache jamais un indice utile : si un jeton se trouve sur un lieu dont vous aurez besoin, l'application vous demande de le <strong>déplacer</strong> au lancer de dé suivant.</li>
+  </ul>
+  <div class="encart">
+    <span class="titre">Astuce</span>
+    <p>Annoncez à voix haute où vous allez et ce que vous voyez, même si ça ne vous semble pas utile.</p>
+  </div>
+  <p class="folio">5</p>
+</section>
+
+<section class="page">
+  <p class="sur">Comment on joue</p>
+  <h2>Le dé de l'Ombre</h2>
+  <div class="filet"></div>
+  <p>Avant chaque étape, <strong>chaque joueur lance le dé</strong> pour sa propre longue-vue. L'ordre tourne : Ignis commence avant l'étape I, Vespera avant l'étape II, Aria avant l'étape III.</p>
+  <ol class="pas">
+    <li>Le joueur lance le vrai dé et entre le résultat sur l'écran commun.</li>
+    <li><strong>Pair</strong> : un <strong>bonus</strong>. <strong>Impair</strong> : un <strong>malus</strong>. C'est l'application qui annonce lequel : il n'y a aucune carte à piocher.</li>
+    <li>Lisez l'effet à voix haute et appliquez-le. Il ne touche que <strong>ce joueur</strong> : sa longue-vue, sa figurine, son île, son pont.</li>
+    <li>Passez la main au joueur suivant. Quand les quatre ont lancé, l'étape commence.</li>
+  </ol>
+  <div class="encart">
+    <span class="titre">Sauf le temps</span>
+    <p>Le <strong>Sablier béni</strong> et le <strong>Temps corrompu</strong> agissent sur le chronomètre commun : ils comptent pour toute l'équipe.</p>
+  </div>
+  <p>Votre bonus ou malus reste affiché dans votre longue-vue pendant toute l'étape.</p>
+  <div class="encart alerte">
+    <span class="titre">L'Ombre guette aussi à l'étape II</span>
+    <p>Scanner une <strong>mauvaise carte vérité</strong> vous donne aussitôt un malus, sans lancer le dé.</p>
+  </div>
+  <p class="folio">6</p>
+</section>
+
+<section class="page">
+  <p class="sur">Comment on joue</p>
+  <h2>Bonus et malus</h2>
+  <div class="filet"></div>
+  <p class="chapeau">Ils n'existent que dans l'application. Chacun s'adresse au joueur qui a lancé le dé.</p>
+  <h3>Bonus · dé pair</h3>
+  <table>
+    <tr><td><strong>Sablier béni</strong></td><td>Ajoute 2 minutes au chronomètre de toute l'équipe.</td></tr>
+    <tr><td><strong>Cristal de lumière</strong></td><td>Retire jusqu'à 2 jetons Brume de ton île.</td></tr>
+    <tr><td><strong>Boussole enchantée</strong></td><td>Ta longue-vue te révèle où se cache l'un de tes indices.</td></tr>
+    <tr><td><strong>Bouclier protecteur</strong></td><td>Ton île est protégée : la prochaine brume de l'Ombre ne peut pas y tomber.</td></tr>
+    <tr><td><strong>Savoir oublié</strong></td><td>Ta longue-vue écarte une fausse carte vérité.</td></tr>
+    <tr><td><strong>Le pont des anciens</strong></td><td>Ton pont est libéré de sa brume et reste accessible toute la partie.</td></tr>
+  </table>
+  <h3>Malus · dé impair ou mauvaise carte vérité</h3>
+  <table>
+    <tr><td><strong>Temps corrompu</strong></td><td>Retire 2 minutes au chronomètre de toute l'équipe.</td></tr>
+    <tr><td><strong>Brume envahissante</strong></td><td>Pose 2 jetons Brume sur ton île, sur les lieux indiqués.</td></tr>
+    <tr><td><strong>Pont effondré</strong></td><td>Ton pont est bloqué jusqu'au prochain lancer de dé.</td></tr>
+    <tr><td><strong>Faux présage</strong></td><td>Avant ton choix de carte vérité, ta longue-vue te souffle un indice trompeur.</td></tr>
+    <tr><td><strong>La tempête des âmes</strong></td><td>Tu recules d'un lieu sur ton île.</td></tr>
+    <tr><td><strong>L'illusion de l'Ombre</strong></td><td>Ta prochaine exploration ne révèle aucun indice.</td></tr>
+  </table>
+  <p>L'application ne vous donne jamais un effet inutile : pas de « Pont des anciens » si votre pont l'est déjà, par exemple.</p>
+  <p class="folio">7</p>
+</section>
+
+<section class="page">
+  <span class="etape-num">I</span>
+  <p class="sur">Étape I</p>
+  <h2>Réveiller son poste</h2>
+  <div class="filet"></div>
+  <p class="chapeau">Chaque île doit rallumer son mécanisme grâce à un rituel de trois cartes.</p>
+  <ol class="pas">
+    <li>Le marché compte 15 cartes ingrédient, <strong>toutes du même style</strong> : rien n'indique à qui elles sont. Trois d'entre elles forment votre rituel, et trois cartes ne servent à personne.</li>
+    <li>Vous ne savez pas lesquelles : ce sont vos alliés qui les voient, <strong>gravées dans leurs lieux</strong>, avec un chiffre romain. « Je vois un minerai marqué I, c'est pour Vespera. »</li>
+    <li>Prenez les cartes au marché et posez-les sur vos emplacements I, II, III.</li>
+    <li>Chaque carte porte un <strong>trait</strong>. Mis bout à bout, dans l'ordre, les trois traits dessinent un <strong>symbole</strong>.</li>
+    <li>Redessinez ce symbole sur votre longue-vue, en reliant les points de la grille, puis validez.</li>
+  </ol>
+  <div class="encart alerte">
+    <span class="titre">Une seule chance</span>
+    <p>Un symbole juste affiche votre <strong>lettre</strong> en grand : retenez-la. Un symbole faux ne donne rien, mais vous passez quand même à la suite.</p>
+  </div>
+  <p>Quand <strong>les quatre héros</strong> ont validé leur symbole, l'étape II s'ouvre pour tout le monde, après un nouveau tour de dé.</p>
+  <p class="folio">8</p>
+</section>
+
+<section class="page">
+  <span class="etape-num">II</span>
+  <p class="sur">Étape II</p>
+  <h2>L'objet manquant</h2>
+  <div class="filet"></div>
+  <p class="chapeau">L'Ombre a volé à chaque gardien l'objet qui fait de lui ce qu'il est.</p>
+  <ol class="pas">
+    <li>Dans votre longue-vue, une <strong>silhouette clignote</strong> : c'est la forme de l'objet qui vous manque.</li>
+    <li>Vos trois alliés ont chacun devant eux une <strong>carte vérité</strong> de votre couleur, face cachée. Ils la retournent et lisent son <strong>poème</strong> à voix haute. Chaque poème parle de vous.</li>
+    <li>Un seul poème parle de votre objet. Choisissez cette carte : l'allié vous la tend et vous <strong>scannez son QR code</strong>.</li>
+    <li>La bonne carte vous donne la <strong>lettre</strong> de l'étape.</li>
+  </ol>
+  <div class="encart alerte">
+    <span class="titre">Attention aux faux poèmes</span>
+    <p>Scanner une mauvaise carte déclenche aussitôt un <strong>malus</strong>, annoncé par l'application. La carte est retournée, et vous pouvez retenter votre chance.</p>
+  </div>
+  <p>Écoutez bien les trois poèmes avant de scanner : certains se ressemblent.</p>
+  <p class="folio">9</p>
+</section>
+
+<section class="page">
+  <span class="etape-num">III</span>
+  <p class="sur">Étape III</p>
+  <h2>Le pont asymétrique</h2>
+  <div class="filet"></div>
+  <p class="chapeau">Les mécanismes de l'Archipel se sont grippés. Chaque île doit réparer le sien.</p>
+  <p>Chacun a un petit jeu sur sa longue-vue. Les indices pour le réussir sont, encore une fois, dans les lieux de vos alliés :</p>
+  <table>
+    <tr><th>Héros</th><th>Jeu</th></tr>
+    <tr><td><span class="point" style="--c: var(--ignis)"></span>Ignis</td><td>Les engrenages : placer les bonnes roues sur les trois axes.</td></tr>
+    <tr><td><span class="point" style="--c: var(--vespera)"></span>Vespera</td><td>Les cristaux : les toucher dans le bon ordre de couleurs.</td></tr>
+    <tr><td><span class="point" style="--c: var(--aria)"></span>Aria</td><td>Les dalles fragiles : traverser la grille sans marcher sur une dalle qui cède.</td></tr>
+    <tr><td><span class="point" style="--c: var(--sombrelune)"></span>Sombrelune</td><td>La constellation : relier les étoiles dans l'ordre de l'histoire.</td></tr>
+  </table>
+  <p>Un jeu réussi donne la <strong>troisième lettre</strong>.</p>
+  <p class="folio">10</p>
+</section>
+
+<section class="page">
+  <span class="etape-num">✦</span>
+  <p class="sur">Fin de partie</p>
+  <h2>Le mot secret</h2>
+  <div class="filet"></div>
+  <p class="chapeau">Trois étapes, trois lettres. Il est temps de rallumer le phare.</p>
+  <ol class="pas">
+    <li>Chacun dit à voix haute les lettres qu'il a obtenues. Il suffit qu'<strong>un seul</strong> héros ait réussi une étape pour que l'équipe connaisse sa lettre.</li>
+    <li>Prenez les cartes correspondantes dans la <strong>pile de lettres</strong> et posez-les au pied du phare, dans l'ordre des étapes : I, II, III.</li>
+    <li>Tapez le mot sur l'écran commun et touchez « Allumer le phare ».</li>
+  </ol>
+  <div class="encart">
+    <span class="titre">Une lettre vous manque ?</span>
+    <p>Si personne n'a réussi une étape, sa lettre reste inconnue. Fouillez la pile, essayez, discutez : un mot faux fait vaciller le phare, mais vous pouvez retenter tant que le chronomètre tourne.</p>
+  </div>
+  <div class="encart">
+    <span class="titre">Victoire</span>
+    <p>Si le mot est juste, le Grand Phare s'allume : l'Archipel est sauvé !</p>
+  </div>
+  <p class="folio">11</p>
+</section>
+
+<section class="page">
+  <p class="sur">Aide-mémoire</p>
+  <h2>En un coup d'œil</h2>
+  <div class="filet"></div>
+  <div class="resume">
+    <div><b>Tout le temps</b><span>Tout le monde joue en même temps. On ne montre jamais son écran : on décrit.</span></div>
+    <div><b>Mise en place</b><span>Recopier les 4 lieux brumés du schéma. Figurines sur le lieu 1.</span></div>
+    <div><b>Se déplacer</b><span>Librement sur son île, dans l'appli et sur le plateau. Jamais dans la brume.</span></div>
+    <div><b>Dé de l'Ombre</b><span>Avant chaque étape, chacun lance pour sa longue-vue. Pair : bonus. Impair : malus. Seul le temps touche toute l'équipe.</span></div>
+    <div><b>Étape I</b><span>3 cartes du marché sur I, II, III. Leurs traits dessinent un symbole à redessiner. Une seule chance.</span></div>
+    <div><b>Étape II</b><span>Trouver le poème de l'objet manquant et scanner sa carte. Mauvaise carte : malus.</span></div>
+    <div><b>Étape III</b><span>Réussir son petit jeu grâce aux indices des alliés.</span></div>
+    <div><b>Mot secret</b><span>Une lettre par étape. Former le mot avec la pile de lettres et le taper.</span></div>
+    <div><b>Fin</b><span>Victoire quand le phare s'allume. Défaite quand le temps est écoulé.</span></div>
+  </div>
+  <p class="folio">12</p>
+</section>
+
+<section class="page dos">
+  <div>
+    <h2>Bonne traversée, gardiens</h2>
+    <p>Pour une première partie, regardez la démonstration commentée depuis l'écran d'accueil : elle déroule une partie entière, étape par étape.</p>
+    <div class="ronds"><i style="background:#e8b923"></i><i style="background:#d6453d"></i><i style="background:#3fa66a"></i><i style="background:#3d7fd6"></i></div>
+  </div>
+</section>
+
+</body>
+</html>

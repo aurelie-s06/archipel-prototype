@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>L'Archipel — Mise en ligne sur o2switch</title>
+<style>
+@font-face { font-family: 'Cormorant'; font-weight: 700; src: url('file:///Volumes/Lexar/Projets_perso/Archipel_prototype/node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-700-normal.woff2'); }
+@font-face { font-family: 'Cormorant'; font-weight: 600; font-style: italic; src: url('file:///Volumes/Lexar/Projets_perso/Archipel_prototype/node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-italic.woff2'); }
+@page { size: A4; margin: 18mm 18mm 20mm; @bottom-center { content: counter(page) " / " counter(pages); font: 8.5pt -apple-system, 'Helvetica Neue', Arial, sans-serif; color: #8a8174; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 10pt/1.5 -apple-system, 'Helvetica Neue', Arial, sans-serif; color: #2b2620; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+header { border-bottom: 1pt solid #a8823a; padding-bottom: 5mm; margin-bottom: 7mm; }
+.sur { font-family: 'Cormorant'; font-style: italic; font-weight: 600; color: #a8823a; font-size: 12pt; margin: 0; }
+h1 { font-family: 'Cormorant'; font-weight: 700; font-size: 28pt; margin: 0 0 2mm; line-height: 1.05; }
+.intro { margin: 0; color: #5c5449; max-width: 150mm; }
+h2 { font-family: 'Cormorant'; font-weight: 700; font-size: 16pt; margin: 8mm 0 2.5mm; display: flex; align-items: baseline; gap: 3mm; break-after: avoid; }
+h2 .n { display: inline-grid; place-items: center; width: 7mm; height: 7mm; border-radius: 50%; background: #1b2438; color: #f2e3b8; font: 600 9.5pt -apple-system, 'Helvetica Neue', Arial, sans-serif; flex: none; transform: translateY(-0.6mm); }
+h3 { font-size: 10.5pt; margin: 4mm 0 1.5mm; break-after: avoid; }
+p { margin: 0 0 2.4mm; }
+ul, ol { margin: 0 0 3mm; padding-left: 5.5mm; }
+li { margin-bottom: 1.2mm; }
+code { font: 8.8pt 'SF Mono', Menlo, Consolas, monospace; background: #f1ece2; padding: 0.3mm 1.2mm; border-radius: 1mm; }
+pre { font: 8.6pt/1.5 'SF Mono', Menlo, Consolas, monospace; background: #1b2438; color: #e9e3d6; padding: 3.2mm 4mm; border-radius: 1.5mm; margin: 1.5mm 0 3.5mm; white-space: pre-wrap; break-inside: avoid; }
+pre .c { color: #9aa6bd; }
+.bloc { border-left: 2pt solid #a8823a; background: #faf6ee; padding: 2.6mm 4mm; margin: 3mm 0; break-inside: avoid; }
+.bloc.alerte { border-left-color: #b0392e; background: #fbf1ef; }
+.bloc b.t { display: block; margin-bottom: 0.8mm; }
+.bloc p:last-child { margin: 0; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.3pt; break-inside: avoid; }
+th { text-align: left; border-bottom: 1pt solid #a8823a; padding: 1.4mm 2mm; font-weight: 600; }
+td { padding: 1.6mm 2mm; border-bottom: 0.5pt solid #e2dbcd; vertical-align: top; }
+td:first-child { width: 48mm; font-weight: 600; }
+.chemin { font-weight: 600; color: #1b2438; }
+.case { list-style: none; padding-left: 0; }
+.case li { padding-left: 6mm; position: relative; }
+.case li::before { content: ''; position: absolute; left: 0; top: 1.2mm; width: 3mm; height: 3mm; border: 0.8pt solid #6b5a45; border-radius: 0.6mm; }
+.section { break-inside: avoid-page; }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="sur">L'Archipel · prototype web</p>
+  <h1>Mettre le jeu en ligne sur o2switch</h1>
+  <p class="intro">Procédure pas à pas pour publier le prototype sur un sous-domaine o2switch, depuis un Mac, puis le mettre à jour. Le jeu est un site statique (React, Vite, Three.js) : pas de base de données, pas de PHP, pas d'identifiant à configurer. Les parties sont sauvegardées dans le navigateur de chaque joueur.</p>
+</header>
+
+<h2><span class="n">0</span>Ce qu'il faut avant de commencer</h2>
+<ul class="case">
+  <li>Un accès à l'espace client o2switch et au <strong>cPanel</strong> de l'hébergement.</li>
+  <li>Un nom de domaine géré par o2switch (par exemple <code>mondomaine.fr</code>).</li>
+  <li>Node.js installé sur le Mac et le projet à jour (<code>git pull</code> si besoin).</li>
+  <li>Un terminal ouvert dans le dossier du projet <code>Archipel_prototype</code>.</li>
+</ul>
+
+<h2><span class="n">1</span>Construire le site</h2>
+<p>Depuis le dossier du projet :</p>
+<pre><span class="c"># installer les dépendances (la première fois, ou après un changement de package.json)</span>
+npm install
+
+<span class="c"># supprimer les fichiers parasites ._* créés par macOS sur le disque externe</span>
+npm run nettoyer
+
+<span class="c"># vérifier le code et générer la version de production dans dist/</span>
+npm run build</pre>
+<p>Le dossier <code>dist/</code> contient tout le site : <code>index.html</code>, le dossier <code>assets/</code> et les favicons. C'est <strong>uniquement ce dossier</strong> qu'on envoie sur le serveur, jamais <code>src/</code> ni <code>node_modules/</code>.</p>
+<div class="bloc">
+  <b class="t">Pourquoi ça marche dans n'importe quel dossier</b>
+  <p>Le fichier <code>vite.config.ts</code> contient <code>base: './'</code> : tous les liens vers les fichiers sont relatifs. Le site fonctionne donc aussi bien à la racine d'un sous-domaine que dans un sous-dossier.</p>
+</div>
+<p>Pour vérifier le résultat avant l'envoi : <code>npm run preview</code>, puis ouvrir l'adresse affichée.</p>
+
+<h2><span class="n">2</span>Copier, corriger les permissions et zipper</h2>
+<p>Le disque externe est formaté en exFAT. Ce format <strong>n'enregistre pas les permissions Unix</strong> : macOS y affiche tout en 0700 (lisible par vous seul), et un <code>chmod</code> lancé sur ce disque <strong>n'a aucun effet</strong>. Ces 0700 sont conservés dans le zip et à l'envoi, et le serveur répond alors par une <strong>erreur 403</strong>.</p>
+<p>Il faut donc copier <code>dist/</code> sur le disque interne du Mac, corriger les permissions là-bas, puis zipper :</p>
+<pre><span class="c"># copie temporaire sur le disque interne</span>
+T=$(mktemp -d)
+cp -R dist "$T/archipel"
+cd "$T/archipel"
+
+<span class="c"># 755 pour les dossiers, 644 pour les fichiers</span>
+find . -name "._*" -delete
+find . -type d -exec chmod 755 {} \; && find . -type f -exec chmod 644 {} \;
+
+<span class="c"># zip du contenu, déposé sur le Bureau</span>
+zip -r ~/Desktop/archipel.zip . -x "._*" -x ".DS_Store"
+cd - && rm -rf "$T"</pre>
+<p>Pour vérifier l'archive : <code>unzip -Z ~/Desktop/archipel.zip | head</code>. Chaque ligne doit commencer par <code>-rw-r--r--</code> (fichier) ou <code>drwxr-xr-x</code> (dossier). Si vous voyez <code>-rwx------</code>, les permissions n'ont pas été corrigées.</p>
+
+<h2><span class="n">3</span>Où est l'archive</h2>
+<p>Le fichier <code>archipel.zip</code> est sur le Bureau, hors du projet : il ne risque pas d'être commité. On peut le supprimer une fois l'envoi terminé.</p>
+
+<div class="section">
+<h2><span class="n">4</span>Créer le sous-domaine</h2>
+<p>Dans le cPanel, utiliser l'outil <span class="chemin">Domaines › Sous-domaines</span>, et <strong>pas</strong> la page « Domaines supplémentaires ».</p>
+<ol>
+  <li>Sous-domaine : par exemple <code>archipel</code>. Domaine : <code>mondomaine.fr</code>.</li>
+  <li>Racine du document : cPanel propose <code>archipel.mondomaine.fr</code>. On peut garder cette valeur, c'est le dossier où iront les fichiers.</li>
+  <li>Cliquer sur <strong>Créer</strong>.</li>
+</ol>
+</div>
+
+<h2><span class="n">5</span>Activer le HTTPS</h2>
+<p>Dans le cPanel, ouvrir <span class="chemin">Sécurité › Let's Encrypt SSL</span> (ou <span class="chemin">SSL/TLS Status</span> selon l'interface), cocher le nouveau sous-domaine et lancer la génération du certificat.</p>
+<div class="bloc">
+  <b class="t">Patience</b>
+  <p>Après la création d'un sous-domaine, laissez le temps à la propagation DNS et à l'émission du certificat, de quelques minutes à quelques heures. Si le site ne répond pas ou affiche une alerte de sécurité juste après, attendez avant de chercher plus loin.</p>
+</div>
+<p>Sans HTTPS, les navigateurs affichent « Non sécurisé » à côté de l'adresse, ce qui inquiète les joueurs qui ouvrent le lien sur leur téléphone.</p>
+
+<h2><span class="n">6</span>Envoyer les fichiers</h2>
+<ol>
+  <li>Ouvrir <span class="chemin">Fichiers › Gestionnaire de fichiers</span> et aller dans le dossier du sous-domaine, par exemple <code>archipel.mondomaine.fr</code>.</li>
+  <li>Le dossier doit être vide. S'il contient un fichier par défaut, le supprimer.</li>
+  <li>Cliquer sur <strong>Charger</strong> et envoyer <code>archipel.zip</code> depuis le Bureau.</li>
+  <li>Revenir au dossier, faire un clic droit sur le zip puis <strong>Extract</strong>, en gardant le dossier courant comme destination.</li>
+  <li>Vérifier qu'<code>index.html</code> et <code>assets/</code> sont <strong>directement</strong> dans le dossier du sous-domaine, et pas dans un sous-dossier <code>dist/</code>.</li>
+  <li>Supprimer <code>archipel.zip</code> du serveur.</li>
+</ol>
+<p>Dans la colonne « Permissions » du gestionnaire, les dossiers doivent afficher <strong>0755</strong> et les fichiers <strong>0644</strong>.</p>
+
+<div class="section">
+<h2><span class="n">7</span>Forcer le HTTPS (conseillé)</h2>
+<p>Une fois le certificat actif, créer dans le dossier du sous-domaine un fichier <code>.htaccess</code> (bouton <strong>+ Fichier</strong>, puis <strong>Edit</strong>) avec ce contenu :</p>
+<pre>RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+&lt;IfModule mod_expires.c&gt;
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresDefault "access plus 1 month"
+&lt;/IfModule&gt;</pre>
+<p>La deuxième partie demande aux navigateurs de toujours recharger <code>index.html</code> : après une mise à jour, les joueurs récupèrent la nouvelle version tout de suite. Les fichiers d'<code>assets/</code> changent de nom à chaque build, ils peuvent donc rester en cache sans risque.</p>
+<p>Pour qu'il soit lu par le serveur, ce fichier doit aussi être en <strong>0644</strong>.</p>
+</div>
+
+<div class="section">
+<h2><span class="n">8</span>Vérifier</h2>
+<ul class="case">
+  <li>Ouvrir <code>https://archipel.mondomaine.fr</code> sur l'ordinateur : l'écran d'accueil et le plateau 3D s'affichent.</li>
+  <li>Lancer la démonstration commentée et aller jusqu'à l'étape II.</li>
+  <li>Ouvrir le site sur un téléphone, en Wi-Fi puis en 4G, et toucher une figurine pour ouvrir la longue-vue.</li>
+  <li>Vérifier le cadenas du navigateur, et que l'adresse en <code>http://</code> redirige bien vers <code>https://</code>.</li>
+</ul>
+</div>
+
+<div class="section">
+<h2><span class="n">9</span>Mettre à jour le site</h2>
+<p>À chaque nouvelle version, refaire les étapes 1, 2 et 6. En une seule commande, depuis le dossier du projet :</p>
+<pre>npm run nettoyer && npm run build && T=$(mktemp -d) && cp -R dist "$T/archipel" \
+  && cd "$T/archipel" && find . -name "._*" -delete \
+  && find . -type d -exec chmod 755 {} \; && find . -type f -exec chmod 644 {} \; \
+  && rm -f ~/Desktop/archipel.zip && zip -qr ~/Desktop/archipel.zip . -x "._*" -x ".DS_Store" \
+  && cd - && rm -rf "$T"</pre>
+<p>Sur le serveur, supprimer l'ancien <code>index.html</code> et l'ancien dossier <code>assets/</code>, <strong>sans toucher au <code>.htaccess</code></strong>, puis envoyer et extraire le nouveau zip. Supprimer ensuite le zip.</p>
+<div class="bloc">
+  <b class="t">Les parties en cours</b>
+  <p>Les parties sont enregistrées dans le navigateur de chaque joueur. Une mise à jour ne les efface pas, mais une partie commencée avec une ancienne version peut garder d'anciennes positions de cartes. En cas de doute, lancer une nouvelle partie depuis le menu.</p>
+</div>
+</div>
+
+<div class="section">
+<h2><span class="n">10</span>En cas de problème</h2>
+<table>
+  <tr><th>Symptôme</th><th>Cause probable et solution</th></tr>
+  <tr><td>Erreur 403 Forbidden, permissions 0700 dans le gestionnaire</td><td>Archive préparée directement sur le disque exFAT. Supprimer les fichiers envoyés, refaire l'étape 2 sur le disque interne, puis renvoyer. Corriger à la main dans cPanel est possible mais fastidieux, car il faut aussi traiter chaque fichier de <code>assets/</code>.</td></tr>
+  <tr><td>Page blanche</td><td><code>index.html</code> n'est pas à la racine du sous-domaine (souvent resté dans un dossier <code>dist/</code>), ou le dossier <code>assets/</code> manque. Ouvrir la console du navigateur pour voir le fichier introuvable.</td></tr>
+  <tr><td>Erreur 404 sur le sous-domaine</td><td>Mauvaise racine du document. Vérifier dans l'outil Sous-domaines le dossier associé.</td></tr>
+  <tr><td>Le site ne répond pas, ou alerte de certificat</td><td>Propagation DNS ou SSL encore en cours. Attendre, puis relancer la génération du certificat.</td></tr>
+  <tr><td>Ancienne version affichée</td><td>Cache du navigateur. Recharger avec Cmd + Maj + R, ou ajouter le bloc <code>mod_expires</code> de l'étape 7.</td></tr>
+  <tr><td>Fichiers <code>._quelquechose</code> sur le serveur</td><td>Fichiers système macOS. Lancer <code>npm run nettoyer</code> avant le build et garder les exclusions <code>-x</code> du zip. Ceux déjà envoyés peuvent être supprimés sans risque.</td></tr>
+</table>
+</div>
+
+<div class="bloc alerte">
+  <b class="t">Sécurité</b>
+  <p>Ce site n'a besoin d'aucun mot de passe ni d'aucune clé. Si un jour il en faut (API, base de données), ils iront dans un fichier <code>.env</code> ou <code>config.php</code>, déjà ignoré par git : ne jamais les commiter, et ne jamais les laisser dans <code>dist/</code>.</p>
+</div>
+
+</body>
+</html>
