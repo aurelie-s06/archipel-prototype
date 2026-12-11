@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { create } from 'zustand'
 import { CARTES, HEROS, MOT_SECRET, OBJETS_MANQUANTS, RITUELS, destinataireCarte, type HerosId } from '../data'
-import { CASES } from '../plateau'
-import { useJeu } from '../store'
+import { ordreDes, useJeu } from '../store'
 
 interface Pas {
   chapitre: string
@@ -53,27 +52,13 @@ function fermer() {
   jeu().fermerCarte()
 }
 
-function choixAuto() {
-  const e = jeu()
-  switch (e.tirage?.carte) {
-    case 'cristal':
-      return Object.keys(e.jetons).slice(0, 2)
-    case 'bouclier':
-      return ['aria']
-    case 'pont':
-      return [CASES.find((c) => c.id.endsWith('-pont') && !e.effets.ponts.includes(c.id))!.id]
-    default:
-      return []
-  }
-}
-
 function lancerDe(valeur: number) {
   fermer()
   jeu().lancerDe(valeur)
 }
 
 function appliquer() {
-  if (jeu().tirage) jeu().terminerTirage(choixAuto())
+  if (jeu().tirage) jeu().terminerTirage()
 }
 
 let enAttente: number | null = null
@@ -133,6 +118,18 @@ function scan(heros: HerosId, lettre: string, texte: string): Pas[] {
   ]
 }
 
+function des(etape: number, valeurs: number[]): Pas[] {
+  return ordreDes(etape).map((heros, i) => ({
+    chapitre: 'Tirage de dé',
+    texte: `${nom(heros)} fait ${valeurs[i]} : ${valeurs[i] % 2 === 0 ? 'pair, un bonus' : 'impair, un malus'} pour sa longue-vue.`,
+    action: () => {
+      lancerDe(valeurs[i])
+      appliquerApres(3200)
+    },
+    duree: 4800,
+  }))
+}
+
 function etape3(heros: HerosId, texte: string): Pas[] {
   return [
     { chapitre: E3, texte, action: () => voir(heros), duree: 4500 },
@@ -164,24 +161,13 @@ const SCRIPT: Pas[] = [
   },
   {
     chapitre: 'Tirage de dé',
-    texte: "Avant chaque étape, un joueur lance le vrai dé et entre son résultat. Pair : une carte bonus. Impair : une carte malus.",
-    duree: 6000,
+    texte: "Avant chaque étape, chaque joueur lance le vrai dé et entre son résultat. Pair : un bonus. Impair : un malus. La carte ne touche que sa longue-vue et son île, sauf celles du chronomètre, qui valent pour toute l'équipe.",
+    duree: 7500,
   },
-  {
-    chapitre: 'Tirage de dé',
-    texte: 'Ignis fait 4 : pair, un bonus.',
-    action: () => lancerDe(4),
-    duree: 4000,
-  },
-  {
-    chapitre: 'Tirage de dé',
-    texte: "La carte s'applique tout de suite. On lit la consigne à voix haute, puis on continue.",
-    action: () => appliquerApres(3500),
-    duree: 5000,
-  },
+  ...des(1, [4, 3, 6, 2]),
   {
     chapitre: E1,
-    texte: "Voici la longue-vue d'Ignis. À gauche, ce qu'il voit depuis le lieu de sa figurine. À droite, son énigme : 3 cartes ingrédient jaunes à trouver au marché.",
+    texte: "Voici la longue-vue d'Ignis. À gauche, ce qu'il voit depuis le lieu de sa figurine. À droite, son énigme : 3 cartes ingrédient jaunes à trouver au marché, et la carte que son dé lui a donnée.",
     action: () => voir('ignis'),
     duree: 7000,
   },
@@ -206,16 +192,11 @@ const SCRIPT: Pas[] = [
   ...rituel('sombrelune', "Sombrelune pose l'Étoile, la Plume et la Couronne… bleues, et pas la couronne verte d'Aria.", false),
   {
     chapitre: 'Tirage de dé',
-    texte: "Les quatre ont joué : l'étape II s'ouvre. Avant, Vespera lance le dé et fait 3 : impair, un malus.",
-    action: () => lancerDe(3),
-    duree: 5500,
+    texte: "Les quatre ont joué : l'étape II s'ouvre. Nouveau tour de dé, cette fois en commençant par Vespera.",
+    action: () => fermer(),
+    duree: 4500,
   },
-  {
-    chapitre: 'Tirage de dé',
-    texte: "L'Ombre frappe. On applique le malus et on continue.",
-    action: () => appliquerApres(3500),
-    duree: 5000,
-  },
+  ...des(2, [3, 5, 4, 1]),
   {
     chapitre: E2,
     texte: `Dans la longue-vue d'Ignis, une silhouette clignote : il manque ${OBJETS_MANQUANTS.ignis.nom}.`,
@@ -238,16 +219,11 @@ const SCRIPT: Pas[] = [
   ...scan('sombrelune', 'B', `${lecteur('sombrelune-B')} lit le poème du masque d'argent.`),
   {
     chapitre: 'Tirage de dé',
-    texte: "Dernier lancer avant l'étape III : Aria fait 6, un bonus.",
-    action: () => lancerDe(6),
-    duree: 5000,
+    texte: "Dernier tour de dé avant l'étape III, en commençant par Aria.",
+    action: () => fermer(),
+    duree: 4000,
   },
-  {
-    chapitre: 'Tirage de dé',
-    texte: 'Le bonus est appliqué.',
-    action: () => appliquerApres(3000),
-    duree: 4500,
-  },
+  ...des(3, [6, 2, 5, 4]),
   ...etape3('ignis', "À l'étape III, chacun a un petit jeu sur son téléphone : Ignis place ses engrenages."),
   ...etape3('vespera', 'Vespera touche les cristaux dans le bon ordre.'),
   ...etape3('aria', 'Aria traverse les dalles sans tomber.'),

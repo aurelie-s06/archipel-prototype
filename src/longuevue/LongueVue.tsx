@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ETAPES, HEROS, LETTRES_ETAPES, LIEUX, type HerosId, type Lieu } from '../data'
-import { ETAPE_FINALE, herosEnAttente, lieuDe, obstacle, useJeu } from '../store'
+import { ETAPE_FINALE, carteOmbre, herosEnAttente, lieuDe, obstacle, useJeu } from '../store'
 import { ENIGMES, INDICES } from './contenu'
 import { Lentille, reperesDe, type Repere } from './Objectif'
 import type { ProprietesEnigme } from './commun'
@@ -23,7 +23,7 @@ function Viseur({ heros, etape }: { heros: HerosId; etape: number }) {
   const figurine = useJeu((e) => e.figurines[heros])
   const jetons = useJeu((e) => e.jetons)
   const notes = useJeu((e) => e.notes)
-  const illusion = useJeu((e) => e.effets.illusion?.heros === heros && e.effets.illusion.lieu === e.figurines[heros])
+  const illusion = useJeu((e) => e.effets.illusion[heros] === e.figurines[heros])
   const deplacer = useJeu((e) => e.deplacerFigurine)
   const noter = useJeu((e) => e.noter)
   const ici: Lieu = lieuDe(heros, figurine) ?? '1'
@@ -171,7 +171,9 @@ function Final({ heros }: { heros: HerosId }) {
 function Enigme({ heros, etape }: { heros: HerosId; etape: number }) {
   const resolues = useJeu((e) => e.resolues)
   const resoudre = useJeu((e) => e.resoudre)
-  const boussole = useJeu((e) => (e.effets.boussole?.heros === heros && e.effets.boussole.etape === e.etape ? e.effets.boussole.texte : null))
+  const boussole = useJeu((e) => (e.effets.boussole[heros]?.etape === e.etape ? e.effets.boussole[heros]!.texte : null))
+  const tiree = useJeu((e) => e.effets.cartes[heros])
+  const carteDe = tiree ? carteOmbre(tiree) : null
   if (etape >= ETAPE_FINALE) return <Final heros={heros} />
   const enigme = ENIGMES[etape][heros]
   const resolu = Boolean(resolues[`${heros}-${etape}`])
@@ -185,6 +187,11 @@ function Enigme({ heros, etape }: { heros: HerosId; etape: number }) {
         <p className="e-sur">Ton énigme</p>
         <h3>{enigme.titre}</h3>
         {!resolu && <p>{enigme.consigne}</p>}
+        {carteDe && (
+          <p className={`lv-effet ${carteDe.type}`}>
+            <strong>{carteDe.type === 'bonus' ? 'Ton bonus' : 'Ton malus'} · {carteDe.nom}.</strong> {carteDe.texte}
+          </p>
+        )}
         {boussole && !resolu && <p className="lv-effet bonus">Boussole enchantée : {boussole}</p>}
         {resolu && attente.length > 0 && <p className="e-astuce">On attend encore {attente.map((h) => h.nom).join(', ')}.</p>}
       </div>

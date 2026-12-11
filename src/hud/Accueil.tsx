@@ -60,7 +60,7 @@ export default function Accueil() {
         <h2>Déroulement</h2>
         <ol className="feuillet-etapes">
           <li>L'application montre où poser 4 jetons Brume : un lieu bloqué par île. Recopiez-la sur le plateau.</li>
-          <li>Avant chaque étape, un joueur lance le dé et entre le résultat : pair, un bonus ; impair, un malus.</li>
+          <li>Avant chaque étape, chaque joueur lance le dé pour sa longue-vue : pair, un bonus ; impair, un malus. Seules les cartes du chronomètre touchent toute l'équipe.</li>
           <li>Tout le monde joue en même temps. Touchez votre figurine pour ouvrir votre longue-vue ; chaque étape réussie vous donne une lettre.</li>
           <li>Après les trois étapes, réunissez vos lettres et formez le mot secret pour rallumer le phare.</li>
         </ol>

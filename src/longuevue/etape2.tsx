@@ -23,8 +23,8 @@ export function Silhouette({ heros }: { heros: HerosId }) {
 }
 
 export function Cicatrice({ heros, resolu }: ProprietesEnigme & { heros: HerosId }) {
-  const savoir = useJeu((e) => e.effets.savoir === heros)
-  const presage = useJeu((e) => e.effets.presage === heros)
+  const savoir = useJeu((e) => e.effets.savoir.includes(heros))
+  const presage = useJeu((e) => e.effets.presage.includes(heros))
   if (resolu) return null
   const allies = HEROS.filter((h) => h.id !== heros)
   const fausses = CARTES.filter((c) => c.heros === heros && !c.vraie)

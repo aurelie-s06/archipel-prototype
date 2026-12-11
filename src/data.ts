@@ -183,16 +183,16 @@ export interface CarteOmbre {
 }
 
 export const CARTES_OMBRE: CarteOmbre[] = [
-  { id: 'sablier', type: 'bonus', nom: 'Sablier béni', texte: 'Ajoute 2 minutes au chronomètre.' },
-  { id: 'cristal', type: 'bonus', nom: 'Cristal de lumière', texte: 'Retire immédiatement 2 jetons Brume des lieux de votre choix.' },
-  { id: 'boussole', type: 'bonus', nom: 'Boussole enchantée', texte: "Révèle au lanceur où se cache l'un de ses indices." },
-  { id: 'bouclier', type: 'bonus', nom: 'Bouclier protecteur', texte: 'Protège une île entière : la prochaine brume de l’Ombre ne peut pas y tomber.' },
-  { id: 'savoir', type: 'bonus', nom: 'Savoir oublié', texte: 'Écarte une fausse carte vérité pour le lanceur.' },
-  { id: 'pont', type: 'bonus', nom: 'Le pont des anciens', texte: 'Un pont est libéré de sa brume et reste accessible pendant toute la partie.' },
-  { id: 'temps', type: 'malus', nom: 'Temps corrompu', texte: 'Retire 2 minutes au chronomètre.' },
-  { id: 'envahissante', type: 'malus', nom: 'Brume envahissante', texte: 'Ajoute immédiatement 2 jetons Brume sur le plateau.' },
-  { id: 'effondre', type: 'malus', nom: 'Pont effondré', texte: "Un pont est bloqué jusqu'au prochain lancer de dé." },
-  { id: 'presage', type: 'malus', nom: 'Faux présage', texte: 'Avant de choisir sa carte vérité, le lanceur reçoit un indice trompeur.' },
-  { id: 'tempete', type: 'malus', nom: 'La tempête des âmes', texte: "Chaque joueur recule d'un lieu sur son île." },
-  { id: 'illusion', type: 'malus', nom: "L'illusion de l'Ombre", texte: 'La prochaine exploration du lanceur ne révèle aucun indice.' },
+  { id: 'sablier', type: 'bonus', nom: 'Sablier béni', texte: "Ajoute 2 minutes au chronomètre de toute l'équipe." },
+  { id: 'cristal', type: 'bonus', nom: 'Cristal de lumière', texte: 'Retire jusqu’à 2 jetons Brume de ton île.' },
+  { id: 'boussole', type: 'bonus', nom: 'Boussole enchantée', texte: "Ta longue-vue te révèle où se cache l'un de tes indices." },
+  { id: 'bouclier', type: 'bonus', nom: 'Bouclier protecteur', texte: 'Ton île est protégée : la prochaine brume de l’Ombre ne peut pas y tomber.' },
+  { id: 'savoir', type: 'bonus', nom: 'Savoir oublié', texte: 'Ta longue-vue écarte une fausse carte vérité.' },
+  { id: 'pont', type: 'bonus', nom: 'Le pont des anciens', texte: 'Ton pont est libéré de sa brume et reste accessible toute la partie.' },
+  { id: 'temps', type: 'malus', nom: 'Temps corrompu', texte: "Retire 2 minutes au chronomètre de toute l'équipe." },
+  { id: 'envahissante', type: 'malus', nom: 'Brume envahissante', texte: 'Pose 2 jetons Brume sur ton île.' },
+  { id: 'effondre', type: 'malus', nom: 'Pont effondré', texte: "Ton pont est bloqué jusqu'au prochain lancer de dé." },
+  { id: 'presage', type: 'malus', nom: 'Faux présage', texte: 'Avant ton choix de carte vérité, ta longue-vue te souffle un indice trompeur.' },
+  { id: 'tempete', type: 'malus', nom: 'La tempête des âmes', texte: "Tu recules d'un lieu sur ton île." },
+  { id: 'illusion', type: 'malus', nom: "L'illusion de l'Ombre", texte: 'Ta prochaine exploration ne révèle aucun indice.' },
 ]

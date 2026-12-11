@@ -1400,30 +1400,41 @@ body:has(.demo-bas) .lv.tel {
   color: #8a2f22;
 }
 
-.tirage-choix {
+.tirage-ordre {
   display: flex;
   flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  font: 500 0.88rem -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #8b7a62;
+}
+
+.tirage-ordre li {
+  display: flex;
+  align-items: center;
   gap: 6px;
-  margin-bottom: 10px;
 }
 
-.tirage-choix p {
-  flex-basis: 100%;
+.tirage-ordre span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--couleur);
 }
 
-.tirage-choix button {
-  padding: 6px 12px;
-  border: 1px solid #6b5a45;
-  border-radius: 999px;
-  background: transparent;
+.tirage-ordre .fait span {
+  background: var(--couleur);
+}
+
+.tirage-ordre .actuel {
   color: #2b2118;
-  font: 500 0.92rem -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  cursor: pointer;
+  font-weight: 700;
 }
 
-.tirage-choix button[aria-pressed='true'] {
-  background: #2b2118;
-  color: #f4ecd8;
+.tirage-ordre .actuel span {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--couleur) 30%, transparent);
 }
 
 @media (max-width: 720px) {
