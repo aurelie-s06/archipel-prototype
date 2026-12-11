@@ -265,7 +265,7 @@
   top: 0;
   left: 0;
   right: 0;
-  z-index: 4;
+  z-index: 41;
   display: flex;
   align-items: center;
   height: 68px;
@@ -1154,11 +1154,11 @@ body:has(.demo-bas) .lv.tel {
 
 .ecran-table {
   position: absolute;
-  inset: 0;
+  inset: 68px 0 0;
   z-index: 40;
   display: grid;
   place-items: center;
-  padding: 90px 24px 24px;
+  padding: 24px;
   background: rgba(5, 8, 16, 0.6);
   overflow-y: auto;
 }
