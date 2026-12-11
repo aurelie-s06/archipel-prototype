@@ -167,7 +167,7 @@ const SCRIPT: Pas[] = [
   ...des(1, [4, 3, 6, 2]),
   {
     chapitre: E1,
-    texte: "Voici la longue-vue d'Ignis. À gauche, ce qu'il voit depuis le lieu de sa figurine. À droite, son énigme : 3 cartes ingrédient jaunes à trouver au marché, et la carte que son dé lui a donnée.",
+    texte: "Voici la longue-vue d'Ignis. À gauche, ce qu'il voit depuis le lieu de sa figurine. À droite, son énigme : 3 cartes ingrédient à trouver au marché, parmi 15 qui se ressemblent toutes, et la carte que son dé lui a donnée.",
     action: () => voir('ignis'),
     duree: 7000,
   },
@@ -189,7 +189,7 @@ const SCRIPT: Pas[] = [
   ...rituel('ignis', "Ignis pose devant lui la Flamme en I, l'Engrenage en II et la Clé en III. Mis bout à bout, les traits des cartes dessinent un symbole."),
   ...rituel('vespera', "Vespera pose le Minerai, la Fleur et la Poussière d'étoile."),
   ...rituel('aria', "Aria pose l'Enclume, la Fiole et la Lune."),
-  ...rituel('sombrelune', "Sombrelune pose l'Étoile, la Plume et la Couronne… bleues, et pas la couronne verte d'Aria.", false),
+  ...rituel('sombrelune', "Sombrelune pose l'Étoile, la Plume et la Couronne, mais recopie les traits de travers.", false),
   {
     chapitre: 'Tirage de dé',
     texte: "Les quatre ont joué : l'étape II s'ouvre. Nouveau tour de dé, cette fois en commençant par Vespera.",

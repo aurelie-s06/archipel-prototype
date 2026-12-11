@@ -136,7 +136,7 @@ export const MARCHE = { x: -9.1, z: 0, largeur: 4.4, profondeur: 7.4 }
 export const PILE_LETTRES = { x: -10.1, z: 5.3 }
 
 export function placeAuMarche(rang: number) {
-  const colonne = rang % 4
-  const ligne = Math.floor(rang / 4)
-  return { x: MARCHE.x - 1.5 + colonne, z: MARCHE.z - 2.8 + ligne * 1.4, rot: 0 }
+  const colonne = rang % 3
+  const ligne = Math.floor(rang / 3)
+  return { x: MARCHE.x - 1.2 + colonne * 1.2, z: MARCHE.z - 2.8 + ligne * 1.4, rot: 0 }
 }

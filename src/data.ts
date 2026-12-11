@@ -105,7 +105,6 @@ export type IconeIngredient = 'minerai' | 'enclume' | 'fiole' | 'fleur' | 'pouss
 
 export interface Ingredient {
   id: string
-  heros: HerosId
   icone: IconeIngredient
   nom: string
   trait: [number, number]
@@ -129,46 +128,31 @@ const NOMS_INGREDIENTS: Record<IconeIngredient, string> = {
   coquillage: 'Coquillage',
 }
 
-const PAQUETS: Record<HerosId, [IconeIngredient, [number, number]][]> = {
-  ignis: [
-    ['flamme', [6, 4]],
-    ['engrenage', [4, 2]],
-    ['cle', [2, 5]],
-    ['epee', [0, 3]],
-    ['minerai', [7, 8]],
-  ],
-  vespera: [
-    ['minerai', [0, 4]],
-    ['fleur', [4, 8]],
-    ['poussiere', [8, 7]],
-    ['champignon', [2, 5]],
-    ['fiole', [3, 4]],
-  ],
-  aria: [
-    ['enclume', [2, 1]],
-    ['fiole', [1, 4]],
-    ['lune', [4, 7]],
-    ['coquillage', [6, 7]],
-    ['couronne', [0, 4]],
-  ],
-  sombrelune: [
-    ['etoile', [3, 1]],
-    ['plume', [1, 5]],
-    ['couronne', [5, 7]],
-    ['lune', [4, 8]],
-    ['cle', [1, 2]],
-  ],
+const TRAITS: Record<IconeIngredient, [number, number]> = {
+  flamme: [6, 4],
+  engrenage: [4, 2],
+  cle: [2, 5],
+  minerai: [0, 4],
+  fleur: [4, 8],
+  poussiere: [8, 7],
+  enclume: [2, 1],
+  fiole: [1, 4],
+  lune: [4, 7],
+  etoile: [3, 1],
+  plume: [1, 5],
+  couronne: [5, 7],
+  epee: [0, 3],
+  champignon: [2, 5],
+  coquillage: [6, 7],
 }
 
-export const INGREDIENTS: Ingredient[] = HEROS.flatMap((h) =>
-  PAQUETS[h.id].map(([icone, trait]) => ({ id: `ing-${h.id}-${icone}`, heros: h.id, icone, nom: NOMS_INGREDIENTS[icone], trait }))
-)
+export const INGREDIENTS: Ingredient[] = (Object.keys(TRAITS) as IconeIngredient[]).map((icone) => ({ id: `ing-${icone}`, icone, nom: NOMS_INGREDIENTS[icone], trait: TRAITS[icone] }))
 
 export const RITUELS: Record<HerosId, { cartes: [string, string, string]; trace: number[] }> = {
-  ignis: { cartes: ['ing-ignis-flamme', 'ing-ignis-engrenage', 'ing-ignis-cle'], trace: [6, 4, 2, 5] },
-  vespera: { cartes: ['ing-vespera-minerai', 'ing-vespera-fleur', 'ing-vespera-poussiere'], trace: [0, 4, 8, 7] },
-  aria: { cartes: ['ing-aria-enclume', 'ing-aria-fiole', 'ing-aria-lune'], trace: [2, 1, 4, 7] },
-  sombrelune: { cartes: ['ing-sombrelune-etoile', 'ing-sombrelune-plume', 'ing-sombrelune-couronne'], trace: [3, 1, 5, 7] },
+  ignis: { cartes: ['ing-flamme', 'ing-engrenage', 'ing-cle'], trace: [6, 4, 2, 5] },
+  vespera: { cartes: ['ing-minerai', 'ing-fleur', 'ing-poussiere'], trace: [0, 4, 8, 7] },
+  aria: { cartes: ['ing-enclume', 'ing-fiole', 'ing-lune'], trace: [2, 1, 4, 7] },
+  sombrelune: { cartes: ['ing-etoile', 'ing-plume', 'ing-couronne'], trace: [3, 1, 5, 7] },
 }
 
 export type TypeCarteOmbre = 'bonus' | 'malus'

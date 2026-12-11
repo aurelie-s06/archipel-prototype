@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { HEROS, INGREDIENTS, type Ingredient } from '../data'
+import { INGREDIENTS, type Ingredient } from '../data'
 import { useGlisse } from '../glisse'
 import { IconeDessin } from '../longuevue/Objectif'
 import { EMPLACEMENTS_RITUEL, EPAISSEUR_CARTE, HAUTEUR_CARTE, LARGEUR_CARTE, MARCHE, PILE_LETTRES, type EmplacementRituel } from '../plateau'
@@ -27,7 +27,7 @@ function CarteIngredient({ ingredient, etat }: { ingredient: Ingredient; etat: E
   const groupe = useRef<THREE.Group>(null)
   const vecteur = useMemo(() => new THREE.Vector3(), [])
   const texture = useMemo(
-    () => textureIngredient({ icone: renderToStaticMarkup(<IconeDessin icone={ingredient.icone} />), nom: ingredient.nom, couleur: HEROS.find((h) => h.id === ingredient.heros)!.couleur, trait: ingredient.trait }),
+    () => textureIngredient({ icone: renderToStaticMarkup(<IconeDessin icone={ingredient.icone} />), nom: ingredient.nom, trait: ingredient.trait }),
     [ingredient]
   )
   useEffect(() => () => texture.dispose(), [texture])

@@ -297,17 +297,13 @@ export function textureVerso(options: { couleur: string; nomCouleur: string }) {
   return finaliser(canvas, true)
 }
 
-export function textureIngredient(options: { icone: string; nom: string; couleur: string; trait: [number, number] }) {
+export function textureIngredient(options: { icone: string; nom: string; trait: [number, number] }) {
   const { canvas, ctx } = canvasCarte()
   const { width: l, height: h } = canvas
   const texture = finaliser(canvas)
   ctx.fillStyle = '#f2e9d2'
   ctx.fillRect(0, 0, l, h)
-  ctx.fillStyle = options.couleur
-  ctx.globalAlpha = 0.16
-  ctx.fillRect(0, 0, l, h)
-  ctx.globalAlpha = 1
-  ctx.strokeStyle = options.couleur
+  ctx.strokeStyle = '#8a6a3a'
   ctx.lineWidth = 14
   ctx.strokeRect(14, 14, l - 28, h - 28)
   ctx.lineWidth = 2
@@ -332,14 +328,14 @@ export function textureIngredient(options: { icone: string; nom: string; couleur
     ctx.fill()
   }
   const [a, b] = options.trait.map(point)
-  ctx.strokeStyle = options.couleur
+  ctx.strokeStyle = '#2b2118'
   ctx.lineCap = 'round'
   ctx.lineWidth = 16
   ctx.beginPath()
   ctx.moveTo(a[0], a[1])
   ctx.lineTo(b[0], b[1])
   ctx.stroke()
-  ctx.fillStyle = options.couleur
+  ctx.fillStyle = '#2b2118'
   for (const [x, y] of [a, b]) {
     ctx.beginPath()
     ctx.arc(x, y, 14, 0, Math.PI * 2)

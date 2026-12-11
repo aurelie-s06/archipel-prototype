@@ -6,7 +6,7 @@ import { useDemo } from './Demo'
 const ROMAINS = ['I', 'II', 'III']
 
 const OBJECTIFS = [
-  "Prenez au marché vos 3 cartes ingrédient de votre couleur : ce sont vos alliés qui les voient gravées sur leurs îles. Posées dans l'ordre I, II, III, leurs traits dessinent un symbole à redessiner sur la longue-vue. Une seule chance.",
+  "Prenez au marché vos 3 cartes ingrédient : elles se ressemblent toutes, seuls vos alliés savent lesquelles, car ils les voient gravées sur leurs îles. Posées dans l'ordre I, II, III, leurs traits dessinent un symbole à redessiner sur la longue-vue. Une seule chance.",
   "Un objet manque dans chaque longue-vue. Vos alliés retournent vos cartes vérité et lisent leurs poèmes : scannez celle qui parle de votre objet. Une mauvaise carte déclenche un malus.",
   'Dernière épreuve : chacun répare son pont avec son jeu, grâce aux indices des autres. Parlez-vous !',
 ]
