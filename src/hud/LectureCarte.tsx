@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { CARTES, CICATRICES, COULEURS_CARTES, HEROS, destinataireCarte } from '../data'
+import { CARTES, COULEURS_CARTES, HEROS, LETTRES_ETAPES, OBJETS_MANQUANTS, destinataireCarte } from '../data'
 import { useJeu } from '../store'
 
 export default function LectureCarte() {
@@ -9,6 +9,7 @@ export default function LectureCarte() {
   const etape = useJeu((e) => e.etape)
   const statut = useJeu((e) => e.statut)
   const resolues = useJeu((e) => e.resolues)
+  const tirage = useJeu((e) => Boolean(e.tirage))
   const fermer = useJeu((e) => e.fermerCarte)
   const scanner = useJeu((e) => e.scannerCarte)
   const retourner = useJeu((e) => e.retournerCarte)
@@ -25,7 +26,7 @@ export default function LectureCarte() {
   if (!carte) return null
   const proprietaire = HEROS.find((h) => h.id === carte.heros)!
   const lecteur = HEROS.find((h) => h.id === destinataireCarte(carte))!
-  const scannable = statut === 'en-cours' && etape === 2 && !resolues[`${carte.heros}-2`] && recto
+  const scannable = statut === 'en-cours' && etape === 2 && !resolues[`${carte.heros}-2`] && recto && !tirage
 
   return (
     <div className="lecture-fond" onPointerDown={(e) => e.target === e.currentTarget && fermer()}>
@@ -34,16 +35,16 @@ export default function LectureCarte() {
         <p className="lecture-type">
           Carte vérité · {COULEURS_CARTES[carte.heros].toLowerCase()}, pour {proprietaire.nom}
         </p>
-        {recto || retour ? <p className="lecture-texte">« {carte.texte} »</p> : <p className="lecture-texte lecture-cachee">Carte face cachée.</p>}
+        {recto || retour ? <p className="lecture-texte lecture-poeme">{carte.texte}</p> : <p className="lecture-texte lecture-cachee">Carte face cachée.</p>}
         <p className="lecture-qui">Devant {lecteur.nom}, qui la lit à voix haute.</p>
 
         {retour?.id === id &&
           (retour.juste ? (
             <p className="lecture-retour juste">
-              Vraie carte : la cicatrice de {proprietaire.nom} se referme. Mot de lumière : <strong>{CICATRICES[carte.heros].mot}</strong>. La carte reste face visible devant son île.
+              C'est bien le poème du {OBJETS_MANQUANTS[carte.heros].nom.slice(3)} : {proprietaire.nom} reçoit la lettre <strong>{LETTRES_ETAPES[1]}</strong>. La carte reste face visible devant son île.
             </p>
           ) : (
-            <p className="lecture-retour faux">Fausse carte : la brume gagne 1 jeton sur le Quai. La carte est retournée face cachée.</p>
+            <p className="lecture-retour faux">Fausse carte : l'Ombre tire un malus. La carte est retournée face cachée.</p>
           ))}
 
         <div className="lecture-boutons">

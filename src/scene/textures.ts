@@ -180,6 +180,33 @@ function finaliser(canvas: HTMLCanvasElement, retourne = false) {
   return texture
 }
 
+function qr(ctx: CanvasRenderingContext2D, x: number, y: number, taille: number, graine: string) {
+  const n = 13
+  const c = taille / n
+  let h = 0
+  for (const ch of graine) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(x - 8, y - 8, taille + 16, taille + 16)
+  ctx.fillStyle = '#1b1712'
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++) {
+      h = (h * 1103515245 + 12345) >>> 0
+      if ((h >> 16) & 1) ctx.fillRect(x + i * c, y + j * c, c, c)
+    }
+  for (const [cx, cy] of [
+    [0, 0],
+    [n - 4, 0],
+    [0, n - 4],
+  ]) {
+    ctx.fillStyle = '#1b1712'
+    ctx.fillRect(x + cx * c, y + cy * c, 4 * c, 4 * c)
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(x + (cx + 0.7) * c, y + (cy + 0.7) * c, 2.6 * c, 2.6 * c)
+    ctx.fillStyle = '#1b1712'
+    ctx.fillRect(x + (cx + 1.3) * c, y + (cy + 1.3) * c, 1.4 * c, 1.4 * c)
+  }
+}
+
 export function textureRecto(options: { lettre: string; couleur: string; nomCouleur: string; texte: string }) {
   const { canvas, ctx } = canvasCarte()
   const { width: l, height: h } = canvas
@@ -208,13 +235,14 @@ export function textureRecto(options: { lettre: string; couleur: string; nomCoul
   ctx.font = "600 22px system-ui, -apple-system, 'Segoe UI', sans-serif"
   ctx.fillText(`CARTE VÉRITÉ · ${options.nomCouleur.toUpperCase()}`, l / 2, 208)
 
-  ctx.font = "italic 40px Georgia, 'Times New Roman', serif"
+  ctx.font = "italic 31px Georgia, 'Times New Roman', serif"
   ctx.fillStyle = '#2b2118'
-  const texte = lignes(ctx, `« ${options.texte} »`, l - 110)
-  const interligne = 52
-  const debut = 455 - ((texte.length - 1) * interligne) / 2
+  const texte = options.texte.split('\n').flatMap((vers) => lignes(ctx, vers, l - 90))
+  const interligne = 42
+  const debut = 380 - ((texte.length - 1) * interligne) / 2
   texte.forEach((ligne, i) => ctx.fillText(ligne, l / 2, debut + i * interligne))
 
+  qr(ctx, l / 2 - 52, 560, 104, options.lettre + options.nomCouleur)
   return finaliser(canvas)
 }
 
@@ -269,187 +297,59 @@ export function textureVerso(options: { couleur: string; nomCouleur: string }) {
   return finaliser(canvas, true)
 }
 
-export function textureFragment(symbole: string, couleur: string) {
-  const t = 256
-  const canvas = document.createElement('canvas')
-  canvas.width = t
-  canvas.height = t
-  const ctx = canvas.getContext('2d')!
-  const fond = ctx.createLinearGradient(0, 0, t, t)
-  fond.addColorStop(0, '#d9ecff')
-  fond.addColorStop(1, '#8fb4d9')
-  ctx.fillStyle = fond
-  ctx.fillRect(0, 0, t, t)
-  ctx.strokeStyle = couleur
-  ctx.lineWidth = 16
-  ctx.strokeRect(8, 8, t - 16, t - 16)
-  ctx.fillStyle = '#1f2a44'
-  ctx.strokeStyle = '#1f2a44'
-  const c = t / 2
-
-  if (symbole === 'engrenage') {
-    for (let i = 0; i < 8; i++) {
-      ctx.save()
-      ctx.translate(c, c)
-      ctx.rotate((i / 8) * Math.PI * 2)
-      ctx.fillRect(-14, -82, 28, 30)
-      ctx.restore()
-    }
-    ctx.beginPath()
-    ctx.arc(c, c, 60, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.globalCompositeOperation = 'destination-out'
-    ctx.beginPath()
-    ctx.arc(c, c, 22, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.globalCompositeOperation = 'destination-over'
-    ctx.fillStyle = fond
-    ctx.fillRect(0, 0, t, t)
-    ctx.globalCompositeOperation = 'source-over'
-  } else if (symbole === 'goutte') {
-    ctx.beginPath()
-    ctx.moveTo(c, 44)
-    ctx.bezierCurveTo(c + 20, 90, c + 72, 130, c + 72, 160)
-    ctx.arc(c, 160, 72, 0, Math.PI)
-    ctx.bezierCurveTo(c - 72, 130, c - 20, 90, c, 44)
-    ctx.fill()
-  } else if (symbole === 'opale') {
-    ctx.beginPath()
-    ctx.moveTo(c, 40)
-    ctx.lineTo(c + 70, 100)
-    ctx.lineTo(c + 44, 210)
-    ctx.lineTo(c - 44, 210)
-    ctx.lineTo(c - 70, 100)
-    ctx.closePath()
-    ctx.fill()
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)'
-    ctx.lineWidth = 4
-    ctx.beginPath()
-    ctx.moveTo(c - 70, 100)
-    ctx.lineTo(c + 70, 100)
-    ctx.moveTo(c, 40)
-    ctx.lineTo(c, 210)
-    ctx.stroke()
-  } else {
-    ctx.beginPath()
-    ctx.arc(c, c, 80, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.globalCompositeOperation = 'destination-out'
-    ctx.beginPath()
-    ctx.arc(c + 38, c - 22, 70, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.globalCompositeOperation = 'destination-over'
-    ctx.fillStyle = fond
-    ctx.fillRect(0, 0, t, t)
-    ctx.globalCompositeOperation = 'source-over'
-  }
-
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.colorSpace = THREE.SRGBColorSpace
-  texture.anisotropy = 8
-  return texture
-}
-
-export function texturePouvoir(options: { heros: string; nom: string; texte: string; couleur: string }) {
-  const { canvas, ctx } = canvasCarte()
-  const { width: l, height: h } = canvas
-  ctx.fillStyle = '#1b1712'
-  ctx.fillRect(0, 0, l, h)
-  ctx.fillStyle = options.couleur
-  ctx.fillRect(22, 22, l - 44, h - 44)
-  const voile = ctx.createLinearGradient(0, 0, 0, h)
-  voile.addColorStop(0, 'rgba(255, 255, 255, 0.22)')
-  voile.addColorStop(1, 'rgba(0, 0, 0, 0.3)')
-  ctx.fillStyle = voile
-  ctx.fillRect(22, 22, l - 44, h - 44)
-  ctx.strokeStyle = 'rgba(255, 250, 235, 0.85)'
-  ctx.lineWidth = 3
-  ctx.strokeRect(44, 44, l - 88, h - 88)
-
-  ctx.fillStyle = '#fffaf0'
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.font = "600 24px system-ui, -apple-system, 'Segoe UI', sans-serif"
-  ctx.fillText(`POUVOIR · ${options.heros.toUpperCase()}`, l / 2, 104)
-
-  ctx.beginPath()
-  ctx.arc(l / 2, 250, 86, 0, Math.PI * 2)
-  ctx.fillStyle = 'rgba(255, 250, 235, 0.92)'
-  ctx.fill()
-  ctx.fillStyle = options.couleur
-  ctx.font = "700 110px Georgia, 'Times New Roman', serif"
-  ctx.fillText(options.heros[0], l / 2, 258)
-
-  ctx.fillStyle = '#fffaf0'
-  ctx.font = "700 50px Georgia, 'Times New Roman', serif"
-  const titre = lignes(ctx, options.nom, l - 120)
-  titre.forEach((ligne, i) => ctx.fillText(ligne, l / 2, 410 + i * 56))
-
-  ctx.font = "italic 32px Georgia, 'Times New Roman', serif"
-  const texte = lignes(ctx, options.texte, l - 130)
-  const debut = 420 + titre.length * 56 + 30
-  texte.forEach((ligne, i) => ctx.fillText(ligne, l / 2, debut + i * 42))
-
-  return finaliser(canvas)
-}
-
-export function texturePouvoirVerso(couleur: string) {
-  const { canvas, ctx } = canvasCarte()
-  const { width: l, height: h } = canvas
-  ctx.fillStyle = '#26282f'
-  ctx.fillRect(0, 0, l, h)
-  ctx.strokeStyle = couleur
-  ctx.lineWidth = 10
-  ctx.strokeRect(30, 30, l - 60, h - 60)
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)'
-  ctx.lineWidth = 14
-  for (let x = -h; x < l; x += 46) {
-    ctx.beginPath()
-    ctx.moveTo(x, h)
-    ctx.lineTo(x + h, 0)
-    ctx.stroke()
-  }
-  ctx.fillStyle = '#d9dce4'
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.font = "700 46px Georgia, 'Times New Roman', serif"
-  ctx.fillText('Épuisé', l / 2, h / 2 - 30)
-  ctx.font = "italic 28px Georgia, 'Times New Roman', serif"
-  ctx.fillText('Résous une énigme', l / 2, h / 2 + 30)
-  ctx.fillText('pour la redresser', l / 2, h / 2 + 66)
-  return finaliser(canvas, true)
-}
-
-export function textureIngredient(options: { icone: string; nom: string; lettre: string }) {
+export function textureIngredient(options: { icone: string; nom: string; couleur: string; trait: [number, number] }) {
   const { canvas, ctx } = canvasCarte()
   const { width: l, height: h } = canvas
   const texture = finaliser(canvas)
-  ctx.fillStyle = '#efe4c8'
+  ctx.fillStyle = '#f2e9d2'
   ctx.fillRect(0, 0, l, h)
-  ctx.strokeStyle = '#7a5a32'
-  ctx.lineWidth = 10
-  ctx.strokeRect(16, 16, l - 32, h - 32)
+  ctx.fillStyle = options.couleur
+  ctx.globalAlpha = 0.16
+  ctx.fillRect(0, 0, l, h)
+  ctx.globalAlpha = 1
+  ctx.strokeStyle = options.couleur
+  ctx.lineWidth = 14
+  ctx.strokeRect(14, 14, l - 28, h - 28)
   ctx.lineWidth = 2
-  ctx.strokeRect(34, 34, l - 68, h - 68)
+  ctx.strokeStyle = 'rgba(60, 40, 20, 0.45)'
+  ctx.strokeRect(36, 36, l - 72, h - 72)
 
-  ctx.fillStyle = '#7a5a32'
-  ctx.beginPath()
-  ctx.arc(110, 112, 62, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.fillStyle = '#f6ecd2'
-  ctx.font = "700 92px Georgia, 'Times New Roman', serif"
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText(options.lettre, 110, 118)
-
   ctx.fillStyle = '#2b2118'
-  ctx.font = "600 54px Georgia, 'Times New Roman', serif"
-  ctx.fillText(options.nom, l / 2, 610)
+  ctx.font = "600 46px Georgia, 'Times New Roman', serif"
+  ctx.fillText(options.nom, l / 2, 365)
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 40 40" width="340" height="340" color="#3b2a12">${options.icone}</svg>`
+  const pas = 62
+  const x0 = l / 2 - pas
+  const y0 = 470
+  const point = (i: number) => [x0 + (i % 3) * pas, y0 + Math.floor(i / 3) * pas]
+  ctx.fillStyle = 'rgba(43, 33, 24, 0.35)'
+  for (let i = 0; i < 9; i++) {
+    const [x, y] = point(i)
+    ctx.beginPath()
+    ctx.arc(x, y, 8, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  const [a, b] = options.trait.map(point)
+  ctx.strokeStyle = options.couleur
+  ctx.lineCap = 'round'
+  ctx.lineWidth = 16
+  ctx.beginPath()
+  ctx.moveTo(a[0], a[1])
+  ctx.lineTo(b[0], b[1])
+  ctx.stroke()
+  ctx.fillStyle = options.couleur
+  for (const [x, y] of [a, b]) {
+    ctx.beginPath()
+    ctx.arc(x, y, 14, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 40 40" width="260" height="260" color="#3b2a12">${options.icone}</svg>`
   const image = new Image()
   image.onload = () => {
-    ctx.drawImage(image, l / 2 - 170, 200, 340, 340)
+    ctx.drawImage(image, l / 2 - 130, 70, 260, 260)
     texture.needsUpdate = true
   }
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`

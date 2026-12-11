@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useGlisse } from '../glisse'
-import { EMPLACEMENTS, EMPLACEMENTS_RITUEL, ENCOCHES, EPAISSEUR_JETON, HAUT_QUAI, HAUTEUR_CARTE, LARGEUR_CARTE } from '../plateau'
+import { EMPLACEMENTS, EMPLACEMENTS_RITUEL, EPAISSEUR_JETON, HAUTEUR_CARTE, LARGEUR_CARTE } from '../plateau'
 import { useJeu } from '../store'
 import { PLAN_GLISSE, depart } from './saisie'
 
@@ -64,10 +64,10 @@ function Surbrillance() {
         <meshBasicMaterial color="#ffe27a" transparent opacity={0.35} depthTest={false} toneMapped={false} />
       </mesh>
     )
-  const encoche = ENCOCHES.find((e) => e.id === cible)
-  const place = encoche ? { ...encoche, y: HAUT_QUAI } : EMPLACEMENTS[cible]
-  const rayon = encoche ? 0.28 : 0.36
-  const y = place.y + (encoche ? 0 : (jetons[cible] ?? 0) * EPAISSEUR_JETON) + 0.02
+  const place = EMPLACEMENTS[cible]
+  if (!place) return null
+  const rayon = 0.36
+  const y = place.y + (jetons[cible] ?? 0) * EPAISSEUR_JETON + 0.02
 
   return (
     <mesh ref={anneau} position={[place.x, y, place.z]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={3}>

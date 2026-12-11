@@ -19,11 +19,8 @@ export default function useSons() {
         if (compter(e.resolues) > compter(p.resolues)) jouer('reussite')
         else if (totalBrume(e.jetons) > totalBrume(p.jetons)) jouer('malus')
         else if (totalBrume(e.jetons) < totalBrume(p.jetons)) jouer('bonus')
-        else if (e.visions !== p.visions) jouer('bonus')
-        else if (e.fragments !== p.fragments) {
-          const encastre = Object.entries(e.fragments).some(([id, f]) => f.encoche && f.encoche !== p.fragments[id as keyof typeof p.fragments].encoche)
-          jouer(encastre ? 'encastre' : 'figurine')
-        } else if (e.figurines !== p.figurines) jouer('figurine')
+        else if (e.figurines !== p.figurines) jouer('figurine')
+        else if (e.ingredients !== p.ingredients) jouer('encastre')
         else if (e.cartes !== p.cartes) jouer('carte')
       }),
     []

@@ -4,7 +4,8 @@ import Demo from './hud/Demo'
 import EcranFin from './hud/EcranFin'
 import Guide from './hud/Guide'
 import LectureCarte from './hud/LectureCarte'
-import Maree from './hud/Maree'
+import MiseEnPlace from './hud/MiseEnPlace'
+import Tirage from './hud/Tirage'
 import useSons from './hud/useSons'
 import LongueVue from './longuevue/LongueVue'
 import Scene from './scene/Scene'
@@ -21,7 +22,8 @@ export default function App() {
       <BarreHaut />
       <Guide />
       <LongueVue />
-      <Maree />
+      <MiseEnPlace />
+      <Tirage />
       <LectureCarte />
       <EcranFin />
       <Accueil />

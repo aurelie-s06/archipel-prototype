@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
-import { BRUME_QUAI, DISTANCE_ILE, ENCOCHES, HAUT_ILE, HAUT_MER, HAUT_QUAI, ILES, PLACES_QUAI, RAYON_ILE, RAYON_MER, RAYON_QUAI, type IlePlateau } from '../plateau'
+import { DISTANCE_ILE, HAUT_ILE, HAUT_MER, HAUT_QUAI, ILES, RAYON_ILE, RAYON_MER, RAYON_QUAI, type IlePlateau } from '../plateau'
 import Etiquette from './Etiquette'
 
 
@@ -124,24 +124,6 @@ function Quai() {
       <mesh position={[0, HAUT_QUAI + 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <ringGeometry args={[RAYON_QUAI - 0.14, RAYON_QUAI - 0.08, 64]} />
         <meshStandardMaterial color="#6f7480" roughness={0.9} />
-      </mesh>
-      {ENCOCHES.map((e) => (
-        <group key={e.id} position={[e.x, HAUT_QUAI, e.z]}>
-          <mesh position={[0, 0.006, 0]} receiveShadow>
-            <boxGeometry args={[0.34, 0.012, 0.34]} />
-            <meshStandardMaterial color="#2b2f38" roughness={1} />
-          </mesh>
-        </group>
-      ))}
-      {PLACES_QUAI.map((p) => (
-        <mesh key={p.id} position={[p.x, HAUT_QUAI + 0.006, p.z]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.17, 0.21, 40]} />
-          <meshStandardMaterial color="#c9ccd3" roughness={0.8} />
-        </mesh>
-      ))}
-      <mesh position={[BRUME_QUAI.x, HAUT_QUAI + 0.006, BRUME_QUAI.z]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.21, 40]} />
-        <meshStandardMaterial color="#6b707b" roughness={0.9} />
       </mesh>
     </group>
   )

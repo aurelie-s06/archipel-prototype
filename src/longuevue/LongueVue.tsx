@@ -1,18 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { CICATRICES, HEROS, LIEUX, type HerosId, type Lieu } from '../data'
-import { herosEnAttente, lieuDe, obstacle, useJeu } from '../store'
+import { ETAPES, HEROS, LETTRES_ETAPES, LIEUX, type HerosId, type Lieu } from '../data'
+import { ETAPE_FINALE, herosEnAttente, lieuDe, obstacle, useJeu } from '../store'
 import { ENIGMES, INDICES } from './contenu'
 import { Lentille, reperesDe, type Repere } from './Objectif'
 import type { ProprietesEnigme } from './commun'
-import { Rituel } from './etape1'
-import { Cicatrice } from './etape2'
+import { Trace } from './etape1'
+import { Cicatrice, Silhouette } from './etape2'
 import { Constellation, Cristaux, Dalles, Engrenages } from './etape3'
-import { Anneaux, Inclinaison, Miroirs, Verrou } from './etape4'
 import './longuevue.css'
 
 const COMPOSANTS: Record<number, Partial<Record<HerosId, (p: ProprietesEnigme) => React.ReactNode>>> = {
   3: { ignis: Engrenages, vespera: Cristaux, aria: Dalles, sombrelune: Constellation },
-  4: { ignis: Anneaux, vespera: Inclinaison, aria: Miroirs, sombrelune: Verrou },
 }
 
 const LIEUX_ORDRE: Lieu[] = ['1', '2', '3', 'pont']
@@ -25,18 +23,18 @@ function Viseur({ heros, etape }: { heros: HerosId; etape: number }) {
   const figurine = useJeu((e) => e.figurines[heros])
   const jetons = useJeu((e) => e.jetons)
   const notes = useJeu((e) => e.notes)
-  const vision = useJeu((e) => Boolean(e.visions[`${heros}-${e.etape}`]))
+  const illusion = useJeu((e) => e.effets.illusion?.heros === heros && e.effets.illusion.lieu === e.figurines[heros])
   const deplacer = useJeu((e) => e.deplacerFigurine)
   const noter = useJeu((e) => e.noter)
-  const ici: Lieu | 'quai' = lieuDe(heros, figurine) ?? 'quai'
-  const [regard, setRegard] = useState<Lieu | 'quai'>(ici)
+  const ici: Lieu = lieuDe(heros, figurine) ?? '1'
+  const [regard, setRegard] = useState<Lieu>(ici)
   const [info, setInfo] = useState('')
   const [vu, setVu] = useState<Repere | null>(null)
   const [explore, setExplore] = useState(false)
-  const liste = INDICES[etape][heros]
-  const reperes = useMemo(() => (regard === 'quai' ? [] : reperesDe(liste, regard)), [liste, regard])
-  const brumeRegard = regard !== 'quai' && Boolean(jetons[`${heros}-${regard}`])
-  const voile = Boolean(jetons[figurine]) && !vision
+  const liste = useMemo(() => INDICES[etape]?.[heros] ?? [], [etape, heros])
+  const reperes = useMemo(() => (illusion && regard === ici ? [] : reperesDe(liste, regard)), [liste, regard, illusion, ici])
+  const brumeRegard = Boolean(jetons[`${heros}-${regard}`])
+  const voile = Boolean(jetons[figurine])
   const trouves = liste.filter((_, i) => notes[`${heros}-${etape}-${i}`]).length
 
   useEffect(() => {
@@ -58,35 +56,35 @@ function Viseur({ heros, etape }: { heros: HerosId; etape: number }) {
     [heros, etape, noter],
   )
 
-  const choisir = (l: Lieu | 'quai') => {
+  const choisir = (l: Lieu) => {
     setInfo('')
     if (l === ici) return setRegard(ici)
-    const emplacement = l === 'quai' ? `quai-${heros}` : `${heros}-${l}`
-    if (l !== 'quai' && jetons[emplacement] && vision) return setRegard(l)
+    const emplacement = `${heros}-${l}`
     const raison = obstacle(useJeu.getState(), heros, emplacement)
     if (raison) return setInfo(raison)
     deplacer(heros, emplacement)
   }
 
   const reste = (l: Lieu) => !jetons[`${heros}-${l}`] && liste.some((indice, i) => indice.lieu === l && !notes[`${heros}-${etape}-${i}`])
-  const lieux: (Lieu | 'quai')[] = etape === 4 ? [...LIEUX_ORDRE, 'quai'] : LIEUX_ORDRE
-  const nom = (l: Lieu | 'quai') => (l === 'quai' ? 'Le Quai du Phare' : LIEUX[heros][l])
+  const lieux = LIEUX_ORDRE
+  const nom = (l: Lieu) => LIEUX[heros][l]
   const allie = vu ? herosDe(vu.indice.pour) : null
 
   let centre: string | null = null
-  if (voile) centre = 'Tu es pris dans la brume. Un allié doit la dissiper avec son pouvoir.'
-  else if (brumeRegard && !vision) centre = 'Ce lieu est dans la brume. Impossible de voir à travers.'
-  else if (regard === 'quai') centre = 'Prends ton fragment de lentille sur le plateau.'
+  if (voile) centre = 'La brume t’entoure : change de lieu pour y voir clair.'
+  else if (brumeRegard) centre = 'Ce lieu est dans la brume. Impossible de voir à travers.'
+  else if (illusion && regard === ici && liste.length > 0) centre = "L'illusion de l'Ombre : ce lieu ne te révèle rien pour l'instant. Va ailleurs."
 
   let aide = ''
   if (info) aide = info
-  else if (!centre && !vu && reperes.length === 0) aide = liste.length === 0 ? 'Rien à chercher dans le paysage à cette étape.' : 'Rien à voir ici. Va dans un autre lieu.'
+  else if (!centre && !vu && reperes.length === 0 && etape !== 2) aide = liste.length === 0 ? 'Rien à chercher dans le paysage à cette étape.' : 'Rien à voir ici. Va dans un autre lieu.'
   else if (!centre && !vu && !explore) aide = 'Glisse pour regarder autour de toi.'
 
   return (
     <div className="v-vue" onPointerDown={() => setExplore(true)}>
-      <Lentille heros={heros} lieu={regard} reperes={reperes} brume={voile || (brumeRegard && !vision)} traverse={!voile && brumeRegard && vision} surVue={surVue} />
+      <Lentille heros={heros} lieu={regard} reperes={reperes} brume={voile || brumeRegard} traverse={false} surVue={surVue} />
 
+      {etape === 2 && !centre && <Silhouette heros={heros} />}
       {centre && <p className="v-centre">{centre}</p>}
 
       <div className="v-lieux" role="group" aria-label="Se déplacer sur ton île">
@@ -99,7 +97,7 @@ function Viseur({ heros, etape }: { heros: HerosId; etape: number }) {
           )}
         </p>
         {lieux.map((l) => {
-          const brume = l !== 'quai' && Boolean(jetons[`${heros}-${l}`])
+          const brume = Boolean(jetons[`${heros}-${l}`])
           return (
             <button
               key={l}
@@ -110,7 +108,7 @@ function Viseur({ heros, etape }: { heros: HerosId; etape: number }) {
               disabled={voile}
             >
               {nom(l)}
-              {l === ici ? <small>tu es ici</small> : brume ? <small>brume</small> : l !== 'quai' && reste(l) ? <i aria-label="quelque chose à voir" /> : null}
+              {l === ici ? <small>tu es ici</small> : brume ? <small>brume</small> : reste(l) ? <i aria-label="quelque chose à voir" /> : null}
             </button>
           )
         })}
@@ -128,30 +126,72 @@ function Viseur({ heros, etape }: { heros: HerosId; etape: number }) {
   )
 }
 
+function Resultat({ heros, etape }: { heros: HerosId; etape: number }) {
+  const resolu = useJeu((e) => Boolean(e.resolues[`${heros}-${etape}`]))
+  const lettre = useJeu((e) => Boolean(e.lettres[`${heros}-${etape}`]))
+  if (!resolu) return null
+  return lettre ? (
+    <div className="e-lettre" role="status">
+      <span>Ta lettre</span>
+      <strong>{LETTRES_ETAPES[etape - 1]}</strong>
+      <small>Retiens-la : elle fait partie du mot secret.</small>
+    </div>
+  ) : (
+    <div className="e-lettre rate" role="status">
+      <span>Raté</span>
+      <strong>—</strong>
+      <small>Pas de lettre pour cette étape. Tes alliés auront peut-être la leur.</small>
+    </div>
+  )
+}
+
+function Final({ heros }: { heros: HerosId }) {
+  const lettres = useJeu((e) => e.lettres)
+  return (
+    <section className="e-page" aria-label="Le mot secret">
+      <div className="e-tete">
+        <p className="e-sur">Dernière étape</p>
+        <h3>Le mot secret</h3>
+        <p>Mettez vos lettres en commun, prenez les cartes correspondantes dans la pile de lettres et formez le mot de 3 lettres au pied du phare. Tapez-le ensuite sur l'écran de la table.</p>
+      </div>
+      <div className="e-droite">
+        <ol className="e-recap">
+          {ETAPES.map((et, i) => (
+            <li key={et.numero}>
+              <span>Étape {et.numero}</span>
+              <strong>{lettres[`${heros}-${i + 1}`] ? LETTRES_ETAPES[i] : '—'}</strong>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
 function Enigme({ heros, etape }: { heros: HerosId; etape: number }) {
   const resolues = useJeu((e) => e.resolues)
   const resoudre = useJeu((e) => e.resoudre)
+  const boussole = useJeu((e) => (e.effets.boussole?.heros === heros && e.effets.boussole.etape === e.etape ? e.effets.boussole.texte : null))
+  if (etape >= ETAPE_FINALE) return <Final heros={heros} />
   const enigme = ENIGMES[etape][heros]
   const resolu = Boolean(resolues[`${heros}-${etape}`])
-  const proprietes = { resolu, resoudre: () => resoudre(heros, etape) }
+  const proprietes = { resolu, resoudre: (reussi?: boolean) => resoudre(heros, etape, reussi) }
   const Composant = COMPOSANTS[etape]?.[heros]
   const attente = herosEnAttente(resolues, etape).filter((h) => h.id !== heros)
-  const mot = etape === 4 && heros !== 'sombrelune' && resolues[`${heros}-2`] ? CICATRICES[heros].mot : null
 
   return (
     <section className="e-page" aria-label="Ton énigme">
       <div className="e-tete">
         <p className="e-sur">Ton énigme</p>
         <h3>{enigme.titre}</h3>
-        <p>{enigme.consigne}</p>
-        {mot && (
-          <p className="e-mot">
-            Dicte ton mot à Sombrelune : <strong>{mot}</strong>
-          </p>
-        )}
-        {resolu && attente.length > 0 && <p className="e-astuce">Bravo. On attend encore {attente.map((h) => h.nom).join(', ')}.</p>}
+        {!resolu && <p>{enigme.consigne}</p>}
+        {boussole && !resolu && <p className="lv-effet bonus">Boussole enchantée : {boussole}</p>}
+        {resolu && attente.length > 0 && <p className="e-astuce">On attend encore {attente.map((h) => h.nom).join(', ')}.</p>}
       </div>
-      <div className="e-droite">{etape === 1 ? <Rituel key={`${heros}-1`} heros={heros} {...proprietes} /> : etape === 2 ? <Cicatrice key={`${heros}-2`} heros={heros} {...proprietes} /> : Composant && <Composant key={`${heros}-${etape}`} {...proprietes} />}</div>
+      <div className="e-droite">
+        <Resultat heros={heros} etape={etape} />
+        {etape === 1 ? <Trace key={`${heros}-1`} heros={heros} {...proprietes} /> : etape === 2 ? <Cicatrice key={`${heros}-2`} heros={heros} {...proprietes} /> : Composant && !resolu && <Composant key={`${heros}-${etape}`} {...proprietes} />}
+      </div>
     </section>
   )
 }
@@ -190,11 +230,11 @@ export default function LongueVue() {
           <div className="tel-qui">
             <span className="tel-pastille" aria-hidden="true" />
             <strong>{heros.nom}</strong>
-            <span>{lieu ? LIEUX[ouverte][lieu] : 'Quai du Phare'}</span>
+            <span>{lieu ? LIEUX[ouverte][lieu] : ''}</span>
           </div>
           <div className="tel-droite">
             <span>
-              Étape {etape} sur 4{resolu ? ' · énigme résolue' : ''}
+              {etape >= ETAPE_FINALE ? 'Mot secret' : `Étape ${etape} sur ${ETAPES.length}${resolu ? ' · terminée' : ''}`}
             </span>
             <button className="tel-fermer" onClick={() => ouvrir(null)} aria-label="Fermer la longue-vue">
               ×

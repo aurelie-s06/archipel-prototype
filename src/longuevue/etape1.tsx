@@ -1,61 +1,76 @@
 import { useRef, useState } from 'react'
 import { RITUELS, type HerosId } from '../data'
-import { Message, Reussite, sansAccents, useRetour, type ProprietesEnigme } from './commun'
+import { egal, type ProprietesEnigme } from './commun'
 
-const REUSSITES: Record<HerosId, string> = {
-  ignis: 'La chaudière des Forges ronfle à nouveau.',
-  vespera: 'Le chaudron des Failles bouillonne de lumière.',
-  aria: "La balance s'équilibre : la Citadelle s'éveille.",
-  sombrelune: "Le télescope s'allume au-dessus de l'Observatoire.",
+const POINTS = Array.from({ length: 9 }, (_, i) => ({ i, x: 30 + (i % 3) * 70, y: 30 + Math.floor(i / 3) * 70 }))
+const RAYON_PRISE = 26
+
+export function traceJuste(heros: HerosId, chemin: number[]) {
+  const attendu = RITUELS[heros].trace
+  return egal(chemin, attendu) || egal(chemin, [...attendu].reverse())
 }
 
-const CHIFFRES = ['I', 'II', 'III']
+export function Trace({ heros, resolu, resoudre }: ProprietesEnigme & { heros: HerosId }) {
+  const [chemin, setChemin] = useState<number[]>([])
+  const [trace, setTrace] = useState(false)
+  const [confirmer, setConfirmer] = useState(false)
+  const svg = useRef<SVGSVGElement>(null)
+  if (resolu) return null
 
-export function Rituel({ heros, resolu, resoudre }: ProprietesEnigme & { heros: HerosId }) {
-  const [lettres, setLettres] = useState(['', '', ''])
-  const [retour, setRetour] = useRetour()
-  const cases = useRef<(HTMLInputElement | null)[]>([])
-  if (resolu) return <Reussite texte={REUSSITES[heros]} />
-
-  const ecrire = (i: number, valeur: string) => {
-    const lettre = sansAccents(valeur).replace(/[^A-Z]/g, '').slice(-1)
-    setLettres((l) => l.map((v, j) => (j === i ? lettre : v)))
-    if (lettre && i < 2) cases.current[i + 1]?.focus()
+  const pointSous = (ev: React.PointerEvent) => {
+    const r = svg.current!.getBoundingClientRect()
+    const x = ((ev.clientX - r.left) / r.width) * 220
+    const y = ((ev.clientY - r.top) / r.height) * 220
+    return POINTS.find((p) => Math.hypot(p.x - x, p.y - y) < RAYON_PRISE)?.i ?? null
+  }
+  const ajouter = (i: number | null) => {
+    if (i === null) return
+    setChemin((c) => (c.includes(i) ? c : [...c, i]))
+    setConfirmer(false)
   }
 
-  const valider = () => {
-    if (lettres.join('') === RITUELS[heros].mot) resoudre()
-    else setRetour({ type: 'erreur', texte: "Le rituel ne prend pas. Vérifie les cartes et leur ordre." })
-  }
+  const ligne = chemin.map((i) => `${POINTS[i].x},${POINTS[i].y}`).join(' ')
 
   return (
     <div className="lv-enigme">
-      <div className="lv-rituel">
-        {lettres.map((l, i) => (
-          <label key={i} className="lv-rituel-case">
-            <span>{CHIFFRES[i]}</span>
-            <input
-              ref={(el) => {
-                cases.current[i] = el
-              }}
-              value={l}
-              onChange={(e) => ecrire(i, e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Backspace' && !l && i > 0) cases.current[i - 1]?.focus()
-                if (e.key === 'Enter' && lettres.every(Boolean)) valider()
-              }}
-              aria-label={`Lettre de la carte ${CHIFFRES[i]}`}
-              autoComplete="off"
-              spellCheck={false}
-              inputMode="text"
-            />
-          </label>
+      <svg
+        ref={svg}
+        className="lv-trace"
+        viewBox="0 0 220 220"
+        onPointerDown={(ev) => {
+          ev.currentTarget.setPointerCapture(ev.pointerId)
+          setTrace(true)
+          ajouter(pointSous(ev))
+        }}
+        onPointerMove={(ev) => trace && ajouter(pointSous(ev))}
+        onPointerUp={() => setTrace(false)}
+        onPointerCancel={() => setTrace(false)}
+        role="img"
+        aria-label={`Grille de 9 points, ${chemin.length} reliés`}
+      >
+        {chemin.length > 1 && <polyline points={ligne} className="lv-trace-ligne" />}
+        {POINTS.map((p) => (
+          <circle key={p.i} cx={p.x} cy={p.y} r={chemin.includes(p.i) ? 11 : 8} className={`lv-trace-point${chemin.includes(p.i) ? ' pris' : ''}${chemin[0] === p.i ? ' debut' : ''}`} />
         ))}
+      </svg>
+      <div className="lv-trace-boutons">
+        {POINTS.map((p) => (
+          <button key={p.i} className="lv-trace-acces" onClick={() => ajouter(p.i)} aria-label={`Point ${p.i + 1}`} />
+        ))}
+        <button onClick={() => (setChemin([]), setConfirmer(false))} disabled={chemin.length === 0}>
+          Effacer
+        </button>
+        {confirmer ? (
+          <button className="principal" onClick={() => resoudre(traceJuste(heros, chemin))}>
+            Sûr ? Valider pour de bon
+          </button>
+        ) : (
+          <button className="principal" onClick={() => setConfirmer(true)} disabled={chemin.length < 2}>
+            Valider mon symbole
+          </button>
+        )}
       </div>
-      <button className="principal lv-plein" onClick={valider} disabled={!lettres.every(Boolean)}>
-        Lancer le rituel
-      </button>
-      <Message retour={retour} />
+      <p className="lv-petit">Glisse ton doigt d'un point à l'autre, ou touche les points un par un.</p>
     </div>
   )
 }

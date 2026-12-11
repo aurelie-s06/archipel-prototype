@@ -1,18 +1,17 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { ETAPES, HEROS } from '../data'
 import { abonnerSon, basculerSon, sonActif } from '../sons'
-import { totalBrume, useJeu } from '../store'
+import { ETAPE_FINALE, totalBrume, useJeu } from '../store'
 import { MINUTE, formater, restantDe } from '../temps'
 import { useDemo } from './Demo'
 
-const ROMAINS = ['I', 'II', 'III', 'IV']
+const ROMAINS = ['I', 'II', 'III']
 
 function Chrono() {
   const finA = useJeu((e) => e.finA)
   const restantMs = useJeu((e) => e.restantMs)
   const statut = useJeu((e) => e.statut)
   const verifierFin = useJeu((e) => e.verifierFin)
-  const verifierMaree = useJeu((e) => e.verifierMaree)
   const [maintenant, setMaintenant] = useState(Date.now)
 
   useEffect(() => {
@@ -21,10 +20,9 @@ function Chrono() {
     const id = setInterval(() => {
       setMaintenant(Date.now())
       verifierFin()
-      verifierMaree()
     }, 250)
     return () => clearInterval(id)
-  }, [finA, verifierFin, verifierMaree])
+  }, [finA, verifierFin])
 
   const restant = restantDe({ finA, restantMs }, maintenant)
   const alerte = statut === 'en-cours' && restant <= 5 * MINUTE
@@ -40,13 +38,12 @@ function Etape() {
   const etape = useJeu((e) => e.etape)
   const resolues = useJeu((e) => e.resolues)
   const ouvrir = useJeu((e) => e.ouvrirLongueVue)
+  const final = etape >= ETAPE_FINALE
   const faits = HEROS.filter((h) => resolues[`${h.id}-${etape}`])
   return (
     <div className="barre-bloc barre-etape">
-      <span className="barre-etiquette">
-        Étape {ROMAINS[etape - 1]} sur IV
-      </span>
-      <span className="barre-titre">{ETAPES[etape - 1].titre}</span>
+      <span className="barre-etiquette">{final ? 'Fin de partie' : `Étape ${ROMAINS[etape - 1]} sur III`}</span>
+      <span className="barre-titre">{final ? 'Le mot secret' : ETAPES[etape - 1].titre}</span>
       <span className="barre-heros" title={`${faits.length} héros sur 4 ont résolu leur énigme`}>
         {HEROS.map((h) => (
           <button
@@ -58,7 +55,7 @@ function Etape() {
             title={`${h.nom} : ouvrir sa longue-vue`}
           />
         ))}
-        <em>{faits.length}/4 énigmes</em>
+        {!final && <em>{faits.length}/4 énigmes</em>}
       </span>
     </div>
   )
@@ -66,12 +63,11 @@ function Etape() {
 
 function Brume() {
   const brume = useJeu((e) => totalBrume(e.jetons))
-  const quai = useJeu((e) => e.jetons.quai ?? 0)
   return (
-    <div className="barre-bloc barre-brume" title="Chaque jeton bloque une case. Le Quai doit être entièrement dégagé pour allumer le phare.">
+    <div className="barre-bloc barre-brume" title="Chaque jeton Brume rend un lieu inaccessible.">
       <span className="barre-etiquette">Brume sur le plateau</span>
       <span className="barre-valeur">{brume}</span>
-      <span className={`barre-quai${quai ? ' alerte' : ''}`}>{quai ? `dont ${quai} sur le Quai` : 'Quai dégagé'}</span>
+      <span className="barre-quai">{brume > 1 ? 'lieux bloqués' : 'lieu bloqué'}</span>
     </div>
   )
 }

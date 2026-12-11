@@ -9,14 +9,14 @@ export const HAUT_QUAI = 0.3
 export const HAUT_CASE = HAUT_ILE + 0.04
 export const EPAISSEUR_JETON = 0.05
 
-export type TypeEmplacement = 'case' | 'quai' | 'brume-quai'
+export type TypeEmplacement = 'case'
 
 export interface Emplacement {
   id: string
   nom: string
   court: string
   type: TypeEmplacement
-  ile: HerosId | null
+  ile: HerosId
   x: number
   y: number
   z: number
@@ -63,44 +63,11 @@ export const ILES: IlePlateau[] = HEROS.map((h) => {
 
 export const CASES: Emplacement[] = ILES.flatMap((ile) => ile.cases)
 
-export const PLACES_QUAI: Emplacement[] = ILES.map((ile) => ({
-  id: `quai-${ile.id}`,
-  nom: `Quai, côté ${ile.nom}`,
-  court: 'Quai',
-  type: 'quai',
-  ile: ile.id,
-  x: Math.cos(ile.angle) * 1.0,
-  y: HAUT_QUAI,
-  z: Math.sin(ile.angle) * 1.0,
-}))
+export const EMPLACEMENTS_FIGURINE = CASES
 
-export const BRUME_QUAI: Emplacement = {
-  id: 'quai',
-  nom: 'Quai du Phare',
-  court: 'Quai',
-  type: 'brume-quai',
-  ile: null,
-  x: 0,
-  y: HAUT_QUAI,
-  z: 1.15,
-}
-
-export const EMPLACEMENTS_FIGURINE = [...CASES, ...PLACES_QUAI]
-export const EMPLACEMENTS_BRUME = [...CASES, BRUME_QUAI]
-
-export const EMPLACEMENTS: Record<string, Emplacement> = Object.fromEntries(
-  [...CASES, ...PLACES_QUAI, BRUME_QUAI].map((e) => [e.id, e])
-)
+export const EMPLACEMENTS: Record<string, Emplacement> = Object.fromEntries(CASES.map((e) => [e.id, e]))
 
 export const RESERVE = { x: 7.9, z: -0.8 }
-
-export const ENCOCHES = [
-  { id: 'nord', nom: 'Nord', x: 0, z: -0.85 },
-  { id: 'est', nom: 'Est', x: 0.85, z: 0 },
-  { id: 'sud', nom: 'Sud', x: 0, z: 0.85 },
-  { id: 'ouest', nom: 'Ouest', x: -0.85, z: 0 },
-]
-
 
 export const LARGEUR_TABLE = 22
 export const PROFONDEUR_TABLE = 17
@@ -133,10 +100,6 @@ export function placeDansZone(heros: HerosId, rang: number) {
 }
 
 export function placeGuerie(heros: HerosId) {
-  return placeJoueur(heros, RANG_AVANT, COTE[heros] * 2.35)
-}
-
-export function placePouvoir(heros: HerosId) {
   return placeJoueur(heros, 8.95, COTE[heros] * 2.5)
 }
 
@@ -168,10 +131,12 @@ export const EMPLACEMENTS_RITUEL: EmplacementRituel[] = ILES.flatMap((ile) =>
   [0, 1, 2].map((rang) => ({ id: `rituel-${ile.id}-${rang + 1}`, heros: ile.id, numero: rang + 1, ...placeJoueur(ile.id, RANG_AVANT, colonne(ile.id, rang)) }))
 )
 
-export const MARCHE = { x: -9.5, z: 0, largeur: 3.2, profondeur: 7.3 }
+export const MARCHE = { x: -9.1, z: 0, largeur: 4.4, profondeur: 7.4 }
+
+export const PILE_LETTRES = { x: -10.1, z: 5.3 }
 
 export function placeAuMarche(rang: number) {
-  const colonne = rang % 3
-  const ligne = Math.floor(rang / 3)
-  return { x: MARCHE.x - 1 + colonne, z: MARCHE.z - 2.8 + ligne * 1.4, rot: 0 }
+  const colonne = rang % 4
+  const ligne = Math.floor(rang / 4)
+  return { x: MARCHE.x - 1.5 + colonne, z: MARCHE.z - 2.8 + ligne * 1.4, rot: 0 }
 }

@@ -15,7 +15,8 @@ export function useSaisie() {
   const controles = useThree((e) => e.controls) as unknown as Controles
 
   return (e: ThreeEvent<PointerEvent>, glisse: SansPosition<Glisse>, centre?: { x: number; z: number }) => {
-    if (useJeu.getState().ciblage) return
+    const jeu = useJeu.getState()
+    if (jeu.tirage || jeu.miseEnPlace) return
     e.stopPropagation()
     if (!e.ray.intersectPlane(PLAN_GLISSE, point)) point.copy(e.point)
     if (controles) controles.enabled = false

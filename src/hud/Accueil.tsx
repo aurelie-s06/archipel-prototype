@@ -1,4 +1,4 @@
-import { HEROS, POUVOIRS } from '../data'
+import { HEROS } from '../data'
 import { useJeu } from '../store'
 import { useDemo } from './Demo'
 
@@ -51,7 +51,7 @@ export default function Accueil() {
                   {h.nom}
                 </td>
                 <td>{h.ile}</td>
-                <td>{POUVOIRS[h.id].nom}</td>
+                <td>{h.titre}</td>
               </tr>
             ))}
           </tbody>
@@ -59,10 +59,10 @@ export default function Accueil() {
 
         <h2>Déroulement</h2>
         <ol className="feuillet-etapes">
-          <li>Tout le monde joue en même temps. Touchez votre figurine pour ouvrir votre longue-vue et résolvez l'énigme de votre île.</li>
-          <li>La Brume bloque les chemins. Jouez votre carte pouvoir pour la dissiper : elle se retourne, et se redresse à votre prochaine énigme réussie.</li>
-          <li>Toutes les 3 minutes, la marée de l'Ombre : un joueur tire une carte et pose lui-même un jeton Brume. Un héros recouvert est pris dans la brume.</li>
-          <li>Après les quatre étapes, retrouvez-vous sur le Quai, encastrez les fragments et donnez le code du phare.</li>
+          <li>L'application montre où poser 4 jetons Brume : un lieu bloqué par île. Recopiez-la sur le plateau.</li>
+          <li>Avant chaque étape, un joueur lance le dé et entre le résultat : pair, un bonus ; impair, un malus.</li>
+          <li>Tout le monde joue en même temps. Touchez votre figurine pour ouvrir votre longue-vue ; chaque étape réussie vous donne une lettre.</li>
+          <li>Après les trois étapes, réunissez vos lettres et formez le mot secret pour rallumer le phare.</li>
         </ol>
 
         <footer className="feuillet-pied">

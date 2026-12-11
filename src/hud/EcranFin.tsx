@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ETAPES } from '../data'
+import { ETAPES, HEROS } from '../data'
 import { totalBrume, useJeu } from '../store'
 import { formater } from '../temps'
 
@@ -8,7 +8,7 @@ export default function EcranFin() {
   const motif = useJeu((e) => e.motif)
   const restantMs = useJeu((e) => e.restantMs)
   const brume = useJeu((e) => totalBrume(e.jetons))
-  const resolues = useJeu((e) => Object.values(e.resolues).filter(Boolean).length)
+  const trouvees = useJeu((e) => Object.values(e.lettres).filter(Boolean).length)
   const etape = useJeu((e) => e.etape)
   const nouvellePartie = useJeu((e) => e.nouvellePartie)
   const [masque, setMasque] = useState(false)
@@ -34,7 +34,7 @@ export default function EcranFin() {
         <h2 id="fin-titre">{victoire ? 'Le Grand Phare brille à nouveau' : "La brume a englouti l'Archipel"}</h2>
         <p className="fin-texte">
           {victoire
-            ? "En unissant vos pouvoirs et vos mots de lumière, vous avez chassé l'Ombre. Les quatre îles retrouvent leur lumière."
+            ? "En réunissant vos lettres, vous avez retrouvé le mot secret et chassé l'Ombre. Les quatre îles retrouvent leur lumière."
             : `${motif ?? ''} Les quatre îles sombrent dans l'oubli… mais la lumière peut encore renaître.`}
         </p>
         <dl className="fin-bilan">
@@ -47,12 +47,14 @@ export default function EcranFin() {
             <dd>{brume} jetons</dd>
           </div>
           <div>
-            <dt>Énigmes résolues</dt>
-            <dd>{resolues} / 16</dd>
+            <dt>Lettres trouvées</dt>
+            <dd>
+              {trouvees} / {HEROS.length * ETAPES.length}
+            </dd>
           </div>
           <div>
             <dt>Étape atteinte</dt>
-            <dd title={ETAPES[etape - 1]?.titre}>{etape} / 4</dd>
+            <dd title={ETAPES[etape - 1]?.titre}>{Math.min(etape, ETAPES.length)} / {ETAPES.length}</dd>
           </div>
         </dl>
         <div className="fin-actions">

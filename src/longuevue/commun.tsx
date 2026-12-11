@@ -3,7 +3,7 @@ import { jouer } from '../sons'
 
 export interface ProprietesEnigme {
   resolu: boolean
-  resoudre: () => void
+  resoudre: (reussi?: boolean) => void
 }
 
 export type Retour = { type: 'ok' | 'erreur' | 'info'; texte: string } | null

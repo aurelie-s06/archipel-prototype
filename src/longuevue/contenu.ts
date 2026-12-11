@@ -29,28 +29,22 @@ export interface Indice {
 
 export const ENIGMES: Record<number, Record<HerosId, Enigme>> = {
   1: {
-    ignis: { titre: 'La chaudière des Forges', consigne: "Prends 3 cartes au marché et pose-les sur tes emplacements I, II, III. Lis leurs lettres dans l'ordre : c'est ton mot." },
-    vespera: { titre: 'Le chaudron', consigne: "Prends 3 cartes au marché et pose-les sur tes emplacements I, II, III. Lis leurs lettres dans l'ordre : c'est ton mot." },
-    aria: { titre: "La balance d'opale", consigne: "Prends 3 cartes au marché et pose-les sur tes emplacements I, II, III. Lis leurs lettres dans l'ordre : c'est ton mot." },
-    sombrelune: { titre: 'Le télescope endormi', consigne: "Prends 3 cartes au marché et pose-les sur tes emplacements I, II, III. Lis leurs lettres dans l'ordre : c'est ton mot." },
+    ignis: { titre: "La chaudière des Forges", consigne: "Prends tes 3 cartes ingrédient au marché et pose-les sur tes emplacements I, II, III. Mises dans l'ordre, leurs traits dessinent un symbole : redessine-le ici. Une seule chance." },
+    vespera: { titre: "Le chaudron", consigne: "Prends tes 3 cartes ingrédient au marché et pose-les sur tes emplacements I, II, III. Mises dans l'ordre, leurs traits dessinent un symbole : redessine-le ici. Une seule chance." },
+    aria: { titre: "La balance d'opale", consigne: "Prends tes 3 cartes ingrédient au marché et pose-les sur tes emplacements I, II, III. Mises dans l'ordre, leurs traits dessinent un symbole : redessine-le ici. Une seule chance." },
+    sombrelune: { titre: "Le télescope endormi", consigne: "Prends tes 3 cartes ingrédient au marché et pose-les sur tes emplacements I, II, III. Mises dans l'ordre, leurs traits dessinent un symbole : redessine-le ici. Une seule chance." },
   },
   2: {
-    ignis: { titre: 'La cicatrice du passé', consigne: 'Une phrase corrompue est apparue. Trouve la carte vérité qui la guérit.' },
-    vespera: { titre: 'La cicatrice du passé', consigne: 'Une phrase corrompue est apparue. Trouve la carte vérité qui la guérit.' },
-    aria: { titre: 'La cicatrice du passé', consigne: 'Une phrase corrompue est apparue. Trouve la carte vérité qui la guérit.' },
-    sombrelune: { titre: 'La cicatrice du passé', consigne: 'Une phrase corrompue est apparue. Trouve la carte vérité qui la guérit.' },
+    ignis: { titre: "L'objet manquant", consigne: "Un objet manque dans ta longue-vue : repère sa silhouette. Tes alliés lisent les poèmes de tes cartes vérité ; scanne celle qui parle de cet objet." },
+    vespera: { titre: "L'objet manquant", consigne: "Un objet manque dans ta longue-vue : repère sa silhouette. Tes alliés lisent les poèmes de tes cartes vérité ; scanne celle qui parle de cet objet." },
+    aria: { titre: "L'objet manquant", consigne: "Un objet manque dans ta longue-vue : repère sa silhouette. Tes alliés lisent les poèmes de tes cartes vérité ; scanne celle qui parle de cet objet." },
+    sombrelune: { titre: "L'objet manquant", consigne: "Un objet manque dans ta longue-vue : repère sa silhouette. Tes alliés lisent les poèmes de tes cartes vérité ; scanne celle qui parle de cet objet." },
   },
   3: {
     ignis: { titre: 'Le mécanisme du pont', consigne: 'Place un engrenage sur chacun des 3 axes, puis actionne le levier.' },
     vespera: { titre: 'Les cristaux', consigne: 'Touche les 4 cristaux dans le bon ordre de couleurs.' },
     aria: { titre: 'Les dalles fragiles', consigne: 'Traverse la grille sans marcher sur une dalle fragile. Commence par la rangée du bas.' },
     sombrelune: { titre: 'La constellation des âges', consigne: "Relie les 6 étoiles dans l'ordre chronologique." },
-  },
-  4: {
-    ignis: { titre: 'Les anneaux de la lanterne', consigne: 'Tourne les 3 anneaux pour aligner les bons symboles, puis verrouille.' },
-    vespera: { titre: "L'infusion de lumière", consigne: 'Incline ton téléphone dans la bonne zone et tiens la position 10 secondes.' },
-    aria: { titre: 'Les miroirs', consigne: 'Oriente les 3 miroirs pour guider la lumière jusqu’à la lanterne.' },
-    sombrelune: { titre: 'Le masque de Sombrelune', consigne: 'Saisis les 3 mots de lumière dictés par tes alliés pour retirer ton masque.' },
   },
 }
 
@@ -98,25 +92,6 @@ export const INDICES: Record<number, Record<HerosId, Indice[]>> = {
       { pour: 'ignis', lieu: '1', texte: 'Schéma gravé : en bas, un engrenage rond en laiton.', objet: { type: 'schema', forme: 'rond', couleur: '#c9a14e', position: 'bas' } },
       { pour: 'vespera', lieu: '3', texte: 'Le cristal jaune se touche en dernier.', objet: { type: 'cristaux', couleurs: ['#e8b923'], debut: 4 } },
       { pour: 'aria', lieu: '2', texte: '« À la fin, à gauche jusqu’au bout. »', objet: { type: 'parchemin' } },
-    ],
-  },
-  4: {
-    ignis: [
-      { pour: 'vespera', lieu: '1', texte: 'La fiole doit pencher de plus de 30°.', objet: { type: 'fiole', angle: 30 } },
-      { pour: 'aria', lieu: 'pont', texte: 'Miroir 1 : vers le Nord-Est.', objet: { type: 'miroir', numero: 1, direction: 'NE' } },
-    ],
-    vespera: [
-      { pour: 'ignis', lieu: '2', texte: 'Anneau extérieur : la flamme.', objet: { type: 'anneau', icone: 'flamme', position: 'extérieur' } },
-      { pour: 'aria', lieu: '1', texte: 'Miroir 2 : vers le Sud.', objet: { type: 'miroir', numero: 2, direction: 'S' } },
-    ],
-    aria: [
-      { pour: 'ignis', lieu: '1', texte: "Anneau du milieu : l'opale.", objet: { type: 'anneau', icone: 'opale', position: 'milieu' } },
-      { pour: 'vespera', lieu: '3', texte: 'Jamais au-delà de 45°.', objet: { type: 'fiole', angle: 45 } },
-    ],
-    sombrelune: [
-      { pour: 'ignis', lieu: '2', texte: 'Anneau intérieur : la lune.', objet: { type: 'anneau', icone: 'lune', position: 'intérieur' } },
-      { pour: 'vespera', lieu: '1', texte: 'Tiens la position 10 secondes sans trembler.', objet: { type: 'sablier' } },
-      { pour: 'aria', lieu: 'pont', texte: "Miroir 3 : vers l'Ouest.", objet: { type: 'miroir', numero: 3, direction: 'O' } },
     ],
   },
 }
