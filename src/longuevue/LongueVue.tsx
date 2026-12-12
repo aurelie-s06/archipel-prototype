@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ETAPES, HEROS, LIEUX, lettreDe, type HerosId, type Lieu } from '../data'
+import { ETAPES, HEROS, LIEU_ETAPE, LIEUX, lettreDe, type HerosId, type Lieu } from '../data'
 import { ETAPE_FINALE, carteOmbre, herosEnAttente, lieuDe, obstacle, useJeu } from '../store'
 import { ENIGMES, INDICES } from './contenu'
 import { Lentille, reperesDe, type Repere } from './Objectif'
@@ -36,6 +36,8 @@ function Viseur({ heros, etape }: { heros: HerosId; etape: number }) {
   const brumeRegard = Boolean(jetons[`${heros}-${regard}`])
   const voile = Boolean(jetons[figurine])
   const trouves = liste.filter((_, i) => notes[`${heros}-${etape}-${i}`]).length
+  const resolu = useJeu((e) => Boolean(e.resolues[`${heros}-${etape}`]))
+  const cible = LIEU_ETAPE[etape]
 
   useEffect(() => {
     setRegard(ici)
@@ -65,7 +67,8 @@ function Viseur({ heros, etape }: { heros: HerosId; etape: number }) {
     deplacer(heros, emplacement)
   }
 
-  const reste = (l: Lieu) => !jetons[`${heros}-${l}`] && liste.some((indice, i) => indice.lieu === l && !notes[`${heros}-${etape}-${i}`])
+  const reste = (l: Lieu) =>
+    !jetons[`${heros}-${l}`] && (etape === 2 ? l === cible && !resolu : liste.some((indice, i) => indice.lieu === l && !notes[`${heros}-${etape}-${i}`]))
   const lieux = LIEUX_ORDRE
   const nom = (l: Lieu) => LIEUX[heros][l]
   const allie = vu ? herosDe(vu.indice.pour) : null
@@ -73,18 +76,19 @@ function Viseur({ heros, etape }: { heros: HerosId; etape: number }) {
   let centre: string | null = null
   if (voile) centre = 'La brume t’entoure : change de lieu pour y voir clair.'
   else if (brumeRegard) centre = 'Ce lieu est dans la brume. Impossible de voir à travers.'
-  else if (illusion && regard === ici && liste.length > 0) centre = "L'illusion de l'Ombre : ce lieu ne te révèle rien pour l'instant. Va ailleurs."
+  else if (illusion && regard === ici && liste.length > 0) centre = "L'illusion de l'Ombre : les indices d'ici restent cachés. Va dans un autre lieu, puis reviens."
 
   let aide = ''
   if (info) aide = info
-  else if (!centre && !vu && reperes.length === 0 && etape !== 2) aide = liste.length === 0 ? 'Rien à chercher dans le paysage à cette étape.' : 'Rien à voir ici. Va dans un autre lieu.'
+  else if (!centre && !vu && reperes.length === 0 && cible && regard !== cible) aide = `Rien à voir ici. Cette étape se joue à ${nom(cible)}.`
+  else if (!centre && !vu && reperes.length === 0 && etape !== 2) aide = 'Rien à chercher dans le paysage à cette étape.'
   else if (!centre && !vu && !explore) aide = 'Glisse pour regarder autour de toi.'
 
   return (
     <div className="v-vue" onPointerDown={() => setExplore(true)}>
       <Lentille heros={heros} lieu={regard} reperes={reperes} brume={voile || brumeRegard} traverse={false} surVue={surVue} />
 
-      {etape === 2 && !centre && <Silhouette heros={heros} />}
+      {etape === 2 && !centre && regard === cible && <Silhouette heros={heros} />}
       {centre && <p className="v-centre">{centre}</p>}
 
       <div className="v-lieux" role="group" aria-label="Se déplacer sur ton île">
@@ -175,6 +179,7 @@ function Enigme({ heros, etape }: { heros: HerosId; etape: number }) {
   const resoudre = useJeu((e) => e.resoudre)
   const boussole = useJeu((e) => (e.effets.boussole[heros]?.etape === e.etape ? e.effets.boussole[heros]!.texte : null))
   const tiree = useJeu((e) => e.effets.cartes[heros])
+  const figurine = useJeu((e) => e.figurines[heros])
   const carteDe = tiree ? carteOmbre(tiree) : null
   if (etape >= ETAPE_FINALE) return <Final heros={heros} />
   const enigme = ENIGMES[etape][heros]
@@ -182,12 +187,19 @@ function Enigme({ heros, etape }: { heros: HerosId; etape: number }) {
   const proprietes = { resolu, resoudre: (reussi?: boolean) => resoudre(heros, etape, reussi) }
   const Composant = COMPOSANTS[etape]?.[heros]
   const attente = herosEnAttente(resolues, etape).filter((h) => h.id !== heros)
+  const cible = LIEU_ETAPE[etape]
+  const ailleurs = cible && lieuDe(heros, figurine) !== cible
 
   return (
     <section className="e-page" aria-label="Ton énigme">
       <div className="e-tete">
         <p className="e-sur">Ton énigme</p>
         <h3>{enigme.titre}</h3>
+        {!resolu && ailleurs && (
+          <p className="e-astuce">
+            Avance ton pion jusqu'à {LIEUX[heros][cible]} : c'est là que se joue l'étape {etape}.
+          </p>
+        )}
         {!resolu && <p>{enigme.consigne}</p>}
         {carteDe && (
           <p className={`lv-effet ${carteDe.type}`}>

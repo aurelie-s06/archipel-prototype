@@ -178,10 +178,10 @@ const SCRIPT: Pas[] = [
     chapitre: 'Tirage de dé',
     texte: "Avant chaque étape, chaque joueur lance le vrai dé et entre son résultat. L'application annonce alors un bonus si c'est pair, un malus si c'est impair, et lequel. Il ne touche que sa longue-vue et son île, sauf s'il joue sur le chronomètre : là, c'est pour toute l'équipe.",
   },
-  ...des(1, [[4, 'boussole'], [3, 'illusion'], [6, 'cristal'], [2, 'sablier']]),
+  ...des(1, [[4, 'boussole'], [3, 'effondre'], [6, 'cristal'], [2, 'sablier']]),
   {
     chapitre: E1,
-    texte: "Voici la longue-vue d'Ignis. À gauche, ce qu'il voit depuis le lieu de sa figurine. À droite, son énigme : 3 cartes ingrédient à trouver au marché, parmi 15 qui se ressemblent toutes, et la carte que son dé lui a donnée.",
+    texte: "Voici la longue-vue d'Ignis. À gauche, ce qu'il voit depuis son premier lieu, la Fonderie : à l'étape I, tout se passe là. À droite, son énigme : 3 cartes ingrédient à trouver au marché, parmi 15 qui se ressemblent toutes, et la carte que son dé lui a donnée.",
     action: () => voir('ignis'),
   },
   {
@@ -191,11 +191,8 @@ const SCRIPT: Pas[] = [
   },
   {
     chapitre: E1,
-    texte: "Pour se déplacer, Ignis touche « L'Atelier » du bout du doigt dans sa longue-vue, puis avance sa figurine sur le plateau. Là, une enclume marquée I : c'est pour Aria.",
-    action: () => {
-      jeu().deplacerFigurine('ignis', 'ignis-2')
-      viser(0, 700)
-    },
+    texte: "En continuant de pivoter, toujours depuis la Fonderie, il trouve une enclume marquée I : c'est pour Aria. Puis une étoile pour Sombrelune. Les trois indices de son île sont tous dans ce premier lieu, un pour chaque allié.",
+    action: () => viser(1),
   },
   {
     chapitre: E1,
@@ -214,10 +211,18 @@ const SCRIPT: Pas[] = [
     texte: "Les quatre ont joué : l'étape II s'ouvre. Nouveau tour de dé, cette fois en commençant par Vespera.",
     action: () => fermer(),
   },
-  ...des(2, [[3, 'envahissante'], [5, 'temps'], [4, 'bouclier'], [1, 'tempete']]),
+  ...des(2, [[3, 'envahissante'], [5, 'temps'], [4, 'bouclier'], [1, 'temps']]),
   {
     chapitre: E2,
-    texte: `Dans la longue-vue d'Ignis, une silhouette clignote : il manque ${OBJETS_MANQUANTS.ignis.nom}.`,
+    texte: "L'étape II se joue dans un nouveau lieu. Chacun avance son pion d'un cran : Ignis touche « L'Atelier » dans sa longue-vue et déplace sa figurine sur le plateau. Les autres en font autant.",
+    action: () => {
+      for (const h of HEROS) jeu().deplacerFigurine(h.id, `${h.id}-2`)
+      voir('ignis')
+    },
+  },
+  {
+    chapitre: E2,
+    texte: `Nouvelle scène, et quelque chose cloche : une silhouette clignote dans l'Atelier. Il manque ${OBJETS_MANQUANTS.ignis.nom}.`,
     action: () => voir('ignis'),
   },
   ...scan('ignis', 'B', `${lecteur('ignis-B')} retourne la carte jaune posée devant ${pronom(destinataireCarte(carte('ignis-B')))} et lit son poème : il parle d'un marteau.`),
@@ -242,7 +247,16 @@ const SCRIPT: Pas[] = [
     action: () => fermer(),
   },
   ...des(3, [[6, 'pont'], [2, 'boussole'], [5, 'effondre'], [4, 'sablier']]),
-  ...etape3('ignis', "À l'étape III, chacun a un petit jeu sur son téléphone : Ignis place ses engrenages."),
+  {
+    chapitre: E3,
+    texte: "Pour l'étape III, chacun avance encore d'un lieu. Ignis arrive à la Cheminée : les indices de ses alliés y sont cachés, comme les siens chez eux.",
+    action: () => {
+      for (const h of HEROS) jeu().deplacerFigurine(h.id, `${h.id}-3`)
+      voir('ignis')
+      viser(0, 700)
+    },
+  },
+  ...etape3('ignis', "Chacun a aussi un petit jeu sur son téléphone : Ignis place ses engrenages, grâce aux schémas que ses alliés lui décrivent."),
   ...etape3('vespera', 'Vespera touche les cristaux dans le bon ordre.'),
   ...etape3('aria', 'Aria traverse les dalles sans tomber.'),
   ...etape3('sombrelune', "Sombrelune relie les étoiles dans l'ordre de l'histoire."),

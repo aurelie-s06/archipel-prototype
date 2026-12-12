@@ -52,46 +52,46 @@ export const INDICES: Record<number, Record<HerosId, Indice[]>> = {
   1: {
     ignis: [
       { pour: 'vespera', lieu: '1', texte: "Sur l'établi, un minerai marqué I.", objet: { type: 'gravure', icone: 'minerai', marque: 'I' } },
-      { pour: 'aria', lieu: '2', texte: 'Une enclume gravée dans le métal, avec le chiffre I.', objet: { type: 'gravure', icone: 'enclume', marque: 'I' } },
-      { pour: 'sombrelune', lieu: '3', texte: 'Une étoile gravée sur la cheminée, avec le chiffre I.', objet: { type: 'gravure', icone: 'etoile', marque: 'I' } },
+      { pour: 'aria', lieu: '1', texte: 'Une enclume gravée dans le métal, avec le chiffre I.', objet: { type: 'gravure', icone: 'enclume', marque: 'I' } },
+      { pour: 'sombrelune', lieu: '1', texte: 'Une étoile gravée sur le fourneau, avec le chiffre I.', objet: { type: 'gravure', icone: 'etoile', marque: 'I' } },
     ],
     vespera: [
       { pour: 'ignis', lieu: '1', texte: 'Une flamme gravée dans la roche, avec le chiffre I.', objet: { type: 'gravure', icone: 'flamme', marque: 'I' } },
-      { pour: 'aria', lieu: '2', texte: 'Une fiole gravée dans la roche, avec le chiffre II.', objet: { type: 'gravure', icone: 'fiole', marque: 'II' } },
-      { pour: 'sombrelune', lieu: '2', texte: 'Une plume posée dans la fissure, marquée II.', objet: { type: 'gravure', icone: 'plume', marque: 'II' } },
+      { pour: 'aria', lieu: '1', texte: 'Une fiole gravée dans la roche, avec le chiffre II.', objet: { type: 'gravure', icone: 'fiole', marque: 'II' } },
+      { pour: 'sombrelune', lieu: '1', texte: 'Une plume posée dans la fissure, marquée II.', objet: { type: 'gravure', icone: 'plume', marque: 'II' } },
     ],
     aria: [
-      { pour: 'ignis', lieu: '2', texte: "Un engrenage scellé dans le mur de la Tour, marqué II.", objet: { type: 'gravure', icone: 'engrenage', marque: 'II' } },
+      { pour: 'ignis', lieu: '1', texte: "Un engrenage scellé dans le muret du jardin, marqué II.", objet: { type: 'gravure', icone: 'engrenage', marque: 'II' } },
       { pour: 'vespera', lieu: '1', texte: 'Au milieu des massifs, une fleur marquée II.', objet: { type: 'gravure', icone: 'fleur', marque: 'II' } },
-      { pour: 'sombrelune', lieu: '3', texte: 'Une couronne sculptée sur les remparts, marquée III.', objet: { type: 'gravure', icone: 'couronne', marque: 'III' } },
+      { pour: 'sombrelune', lieu: '1', texte: 'Une couronne sculptée sur la fontaine, marquée III.', objet: { type: 'gravure', icone: 'couronne', marque: 'III' } },
     ],
     sombrelune: [
       { pour: 'ignis', lieu: '1', texte: 'Au fond du bassin, une clé marquée III.', objet: { type: 'gravure', icone: 'cle', marque: 'III' } },
-      { pour: 'vespera', lieu: '2', texte: "Sous la Coupole, de la poussière d'étoile marquée III.", objet: { type: 'gravure', icone: 'poussiere', marque: 'III' } },
-      { pour: 'aria', lieu: '3', texte: 'Un croissant de lune gravé sur le télescope, avec le chiffre III.', objet: { type: 'gravure', icone: 'lune', marque: 'III' } },
+      { pour: 'vespera', lieu: '1', texte: "Au bord de l'eau, de la poussière d'étoile marquée III.", objet: { type: 'gravure', icone: 'poussiere', marque: 'III' } },
+      { pour: 'aria', lieu: '1', texte: 'Un croissant de lune gravé sur la margelle, avec le chiffre III.', objet: { type: 'gravure', icone: 'lune', marque: 'III' } },
     ],
   },
   2: { ignis: [], vespera: [], aria: [], sombrelune: [] },
   3: {
     ignis: [
       { pour: 'vespera', lieu: '3', texte: 'Le premier cristal à toucher est vert.', objet: { type: 'cristaux', couleurs: ['#3fa66a'], debut: 1 } },
-      { pour: 'aria', lieu: '1', texte: '« Au départ, deux dalles côté droit. »', objet: { type: 'parchemin' } },
-      { pour: 'sombrelune', lieu: 'pont', texte: "« Le Premier feu brilla avant l'Ère des Forges. »", objet: { type: 'parchemin' } },
+      { pour: 'aria', lieu: '3', texte: '« Au départ, deux dalles côté droit. »', objet: { type: 'parchemin' } },
+      { pour: 'sombrelune', lieu: '3', texte: "« Le Premier feu brilla avant l'Ère des Forges. »", objet: { type: 'parchemin' } },
     ],
     vespera: [
       { pour: 'ignis', lieu: '3', texte: 'Schéma gravé : en haut, un engrenage carré en cuivre.', objet: { type: 'schema', forme: 'carre', couleur: '#b87333', position: 'haut' } },
-      { pour: 'aria', lieu: '1', texte: '« Au milieu, deux dalles au centre. »', objet: { type: 'parchemin' } },
-      { pour: 'sombrelune', lieu: 'pont', texte: '« Après les Forges vinrent les Failles, puis la Citadelle. »', objet: { type: 'parchemin' } },
+      { pour: 'aria', lieu: '3', texte: '« Au milieu, deux dalles au centre. »', objet: { type: 'parchemin' } },
+      { pour: 'sombrelune', lieu: '3', texte: '« Après les Forges vinrent les Failles, puis la Citadelle. »', objet: { type: 'parchemin' } },
     ],
     aria: [
       { pour: 'ignis', lieu: '3', texte: 'Schéma gravé : au milieu, un engrenage en étoile, en acier.', objet: { type: 'schema', forme: 'etoile', couleur: '#8d99a6', position: 'milieu' } },
-      { pour: 'vespera', lieu: '2', texte: 'Ensuite le cristal bleu, puis le rouge.', objet: { type: 'cristaux', couleurs: ['#3d7fd6', '#d6453d'], debut: 2 } },
-      { pour: 'sombrelune', lieu: 'pont', texte: "« L'Observatoire s'éleva juste avant l'Allumage du Phare. »", objet: { type: 'parchemin' } },
+      { pour: 'vespera', lieu: '3', texte: 'Ensuite le cristal bleu, puis le rouge.', objet: { type: 'cristaux', couleurs: ['#3d7fd6', '#d6453d'], debut: 2 } },
+      { pour: 'sombrelune', lieu: '3', texte: "« L'Observatoire s'éleva juste avant l'Allumage du Phare. »", objet: { type: 'parchemin' } },
     ],
     sombrelune: [
-      { pour: 'ignis', lieu: '1', texte: 'Schéma gravé : en bas, un engrenage rond en laiton.', objet: { type: 'schema', forme: 'rond', couleur: '#c9a14e', position: 'bas' } },
+      { pour: 'ignis', lieu: '3', texte: 'Schéma gravé : en bas, un engrenage rond en laiton.', objet: { type: 'schema', forme: 'rond', couleur: '#c9a14e', position: 'bas' } },
       { pour: 'vespera', lieu: '3', texte: 'Le cristal jaune se touche en dernier.', objet: { type: 'cristaux', couleurs: ['#e8b923'], debut: 4 } },
-      { pour: 'aria', lieu: '2', texte: '« À la fin, à gauche jusqu’au bout. »', objet: { type: 'parchemin' } },
+      { pour: 'aria', lieu: '3', texte: '« À la fin, à gauche jusqu’au bout. »', objet: { type: 'parchemin' } },
     ],
   },
 }

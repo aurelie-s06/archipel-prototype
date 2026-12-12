@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { CARTES, CARTES_OMBRE, DUREE_PAR_DEFAUT, ETAPES, HEROS, INGREDIENTS, JETONS_BRUME, LIEUX, MOT_SECRET, destinataireCarte, lettreDe, type HerosId, type IdCarteOmbre, type Lieu, type TypeCarteOmbre } from './data'
+import { CARTES, CARTES_OMBRE, DUREE_PAR_DEFAUT, ETAPES, HEROS, INGREDIENTS, JETONS_BRUME, LIEU_ETAPE, LIEUX, MOT_SECRET, destinataireCarte, lettreDe, type HerosId, type IdCarteOmbre, type Lieu, type TypeCarteOmbre } from './data'
 import { CASES, EMPLACEMENTS, EMPLACEMENTS_RITUEL, PIOCHE, limiterATable, placeAuMarche, placeDansZone, placeGuerie } from './plateau'
 import { INDICES } from './longuevue/contenu'
 import { charger, sauver } from './storage'
@@ -156,8 +156,10 @@ export function carteOmbre(id: IdCarteOmbre) {
 export function lieuxUtiles(etape: number) {
   const utiles = new Set<string>()
   const indices = INDICES[etape]
-  if (!indices) return utiles
-  for (const h of HEROS) for (const indice of indices[h.id]) utiles.add(`${h.id}-${indice.lieu}`)
+  for (const h of HEROS) {
+    if (LIEU_ETAPE[etape]) utiles.add(`${h.id}-${LIEU_ETAPE[etape]}`)
+    for (const indice of indices?.[h.id] ?? []) utiles.add(`${h.id}-${indice.lieu}`)
+  }
   return utiles
 }
 
@@ -549,10 +551,9 @@ export const useJeu = create<EtatJeu>((set, get) => {
       }
       set((s) => {
         let effets = s.effets
-        if (heros in s.effets.illusion) {
+        if (s.effets.illusion[heros] && s.effets.illusion[heros] === s.figurines[heros]) {
           const illusion = { ...s.effets.illusion }
-          if (illusion[heros]) delete illusion[heros]
-          else illusion[heros] = emplacement
+          delete illusion[heros]
           effets = { ...s.effets, illusion }
         }
         return {
@@ -716,7 +717,7 @@ export const useJeu = create<EtatJeu>((set, get) => {
           break
         }
         case 'illusion':
-          effets.illusion = { ...effets.illusion, [h]: null }
+          effets.illusion = { ...effets.illusion, [h]: `${h}-${LIEU_ETAPE[t.etape]}` }
           break
       }
       const suivant = t.source === 'de' && t.file.length > 0 ? tirageDe(t.etape, t.file) : null

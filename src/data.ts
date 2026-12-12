@@ -111,6 +111,8 @@ export const LIEUX: Record<HerosId, Record<Lieu, string>> = {
   sombrelune: { '1': 'Le Bassin', '2': 'La Coupole', '3': 'Le Télescope', pont: "L'Escalier" },
 }
 
+export const LIEU_ETAPE: Record<number, Lieu> = { 1: '1', 2: '2', 3: '3' }
+
 export type IconeIngredient = 'minerai' | 'enclume' | 'fiole' | 'fleur' | 'poussiere' | 'lune' | 'flamme' | 'engrenage' | 'cle' | 'etoile' | 'plume' | 'couronne' | 'epee' | 'champignon' | 'coquillage'
 
 export interface Ingredient {
@@ -188,5 +190,5 @@ export const CARTES_OMBRE: CarteOmbre[] = [
   { id: 'effondre', type: 'malus', nom: 'Pont effondré', texte: "Ton pont est bloqué jusqu'au prochain lancer de dé." },
   { id: 'presage', type: 'malus', nom: 'Faux présage', texte: 'Avant ton choix de carte vérité, ta longue-vue te souffle un indice trompeur.' },
   { id: 'tempete', type: 'malus', nom: 'La tempête des âmes', texte: "Tu recules d'un lieu sur ton île." },
-  { id: 'illusion', type: 'malus', nom: "L'illusion de l'Ombre", texte: 'Ta prochaine exploration ne révèle aucun indice.' },
+  { id: 'illusion', type: 'malus', nom: "L'illusion de l'Ombre", texte: 'Les indices de ton lieu restent cachés : pars, puis reviens pour les voir.' },
 ]
