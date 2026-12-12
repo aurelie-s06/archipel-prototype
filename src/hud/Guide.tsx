@@ -101,7 +101,7 @@ function MotSecret() {
   return (
     <div className="guide-code">
       <p>
-        <strong>Le mot secret.</strong> Posez toutes vos cartes lettres au pied du phare ({connues.length} sur {MOT_SECRET.length} gagnées). Ensemble, trouvez le mot qui les utilise toutes, puis tapez-le.
+        <strong>Le mot secret.</strong> Mettez toutes vos cartes lettres en commun ({connues.length} sur {MOT_SECRET.length} gagnées). Ensemble, trouvez le mot qui les utilise toutes, puis tapez-le.
       </p>
       <div className="guide-code-champs guide-mot">
         {mot.map((l, i) => (

@@ -154,7 +154,7 @@ function Final({ heros }: { heros: HerosId }) {
       <div className="e-tete">
         <p className="e-sur">Dernière étape</p>
         <h3>Le mot secret</h3>
-        <p>Posez vos cartes lettres au pied du phare, avec celles de vos alliés. Ensemble, trouvez le mot de 12 lettres qui les utilise toutes, puis tapez-le sur l'écran de la table.</p>
+        <p>Mettez vos cartes lettres en commun avec celles de vos alliés. Ensemble, trouvez le mot de 12 lettres qui les utilise toutes, puis tapez-le sur l'écran de la table.</p>
       </div>
       <div className="e-droite">
         <ol className="e-recap">

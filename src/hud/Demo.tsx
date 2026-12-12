@@ -7,7 +7,6 @@ interface Pas {
   chapitre: string
   texte: string | (() => string)
   action?: () => void
-  duree?: number
 }
 
 interface EtatDemo {
@@ -97,7 +96,6 @@ function rituel(heros: HerosId, texte: string, reussi = true): Pas[] {
         fermer()
         poserRituel(heros)
       },
-      duree: 5000,
     },
     {
       chapitre: E1,
@@ -108,7 +106,6 @@ function rituel(heros: HerosId, texte: string, reussi = true): Pas[] {
         voir(heros)
         jeu().resoudre(heros, 1, reussi)
       },
-      duree: 5000,
     },
   ]
 }
@@ -122,13 +119,11 @@ function scan(heros: HerosId, lettre: string, texte: string): Pas[] {
       action: () => {
         jeu().toucherCarte(id)
       },
-      duree: 5000,
     },
     {
       chapitre: E2,
       texte: `${nom(heros)} scanne le QR code de la carte ${lettre} : c'est le bon poème, ${recoit(heros, 2)}`,
       action: () => jeu().scannerCarte(id),
-      duree: 4500,
     },
   ]
 }
@@ -149,15 +144,14 @@ function des(etape: number, lancers: [number, IdCarteOmbre][]): Pas[] {
         window.dispatchEvent(new CustomEvent('archipel-de', { detail: valeur }))
         plusTard(() => jeu().lancerDe(valeur, impose), 1300)
       },
-      duree: 7000,
     }
   })
 }
 
 function etape3(heros: HerosId, texte: string): Pas[] {
   return [
-    { chapitre: E3, texte, action: () => voir(heros), duree: 4500 },
-    { chapitre: E3, texte: `${nom(heros)} termine son jeu grâce aux indices de ses alliés : ${recoit(heros, 3)}`, action: () => jeu().resoudre(heros, 3), duree: 6000 },
+    { chapitre: E3, texte, action: () => voir(heros) },
+    { chapitre: E3, texte: `${nom(heros)} termine son jeu grâce aux indices de ses alliés : ${recoit(heros, 3)}`, action: () => jeu().resoudre(heros, 3) },
   ]
 }
 
@@ -170,36 +164,30 @@ const SCRIPT: Pas[] = [
   {
     chapitre: 'Mise en place',
     texte: "Bienvenue dans une partie de démonstration. Quatre joueurs, un par île, autour d'un plateau physique et d'un phare. Chacun a son téléphone : sa « longue-vue ».",
-    duree: 6000,
   },
   {
     chapitre: 'Mise en place',
     texte: "L'application montre un schéma du plateau : quatre lieux à recouvrir d'un jeton Brume, un par île, tirés au hasard. Les joueurs les recopient sur le vrai plateau.",
-    duree: 7000,
   },
   {
     chapitre: 'Mise en place',
     texte: 'La brume est posée : le chronomètre commun démarre.',
     action: () => jeu().validerMiseEnPlace(),
-    duree: 4000,
   },
   {
     chapitre: 'Tirage de dé',
     texte: "Avant chaque étape, chaque joueur lance le vrai dé et entre son résultat. L'application annonce alors un bonus si c'est pair, un malus si c'est impair, et lequel. Il ne touche que sa longue-vue et son île, sauf s'il joue sur le chronomètre : là, c'est pour toute l'équipe.",
-    duree: 7500,
   },
   ...des(1, [[4, 'boussole'], [3, 'illusion'], [6, 'cristal'], [2, 'sablier']]),
   {
     chapitre: E1,
     texte: "Voici la longue-vue d'Ignis. À gauche, ce qu'il voit depuis le lieu de sa figurine. À droite, son énigme : 3 cartes ingrédient à trouver au marché, parmi 15 qui se ressemblent toutes, et la carte que son dé lui a donnée.",
     action: () => voir('ignis'),
-    duree: 7000,
   },
   {
     chapitre: E1,
     texte: "En faisant pivoter sa longue-vue, Ignis repère un minerai gravé du chiffre I. Ce n'est pas pour lui : Vespera doit poser le Minerai sur son emplacement I. Il le lui dit à voix haute.",
     action: () => viser(0),
-    duree: 7500,
   },
   {
     chapitre: E1,
@@ -208,7 +196,6 @@ const SCRIPT: Pas[] = [
       jeu().deplacerFigurine('ignis', 'ignis-2')
       viser(0, 700)
     },
-    duree: 7500,
   },
   {
     chapitre: E1,
@@ -217,7 +204,6 @@ const SCRIPT: Pas[] = [
       voir('vespera')
       viser(0)
     },
-    duree: 6500,
   },
   ...rituel('ignis', "Ignis pose devant lui la Flamme en I, l'Engrenage en II et la Clé en III. Mis bout à bout, les traits des cartes dessinent un symbole."),
   ...rituel('vespera', "Vespera pose le Minerai, la Fleur et la Poussière d'étoile."),
@@ -227,14 +213,12 @@ const SCRIPT: Pas[] = [
     chapitre: 'Tirage de dé',
     texte: "Les quatre ont joué : l'étape II s'ouvre. Nouveau tour de dé, cette fois en commençant par Vespera.",
     action: () => fermer(),
-    duree: 4500,
   },
   ...des(2, [[3, 'envahissante'], [5, 'temps'], [4, 'bouclier'], [1, 'tempete']]),
   {
     chapitre: E2,
     texte: `Dans la longue-vue d'Ignis, une silhouette clignote : il manque ${OBJETS_MANQUANTS.ignis.nom}.`,
     action: () => voir('ignis'),
-    duree: 6500,
   },
   ...scan('ignis', 'B', `${lecteur('ignis-B')} retourne la carte jaune posée devant ${pronom(destinataireCarte(carte('ignis-B')))} et lit son poème : il parle d'un marteau.`),
   {
@@ -248,7 +232,6 @@ const SCRIPT: Pas[] = [
       fermer()
       jeu().scannerCarte('vespera-B', 'presage')
     },
-    duree: 7500,
   },
   ...scan('vespera', 'A', `${lecteur('vespera-A')} lit la carte A : un chaudron qui frémit et fume. C'est la bonne.`),
   ...scan('aria', 'C', `${lecteur('aria-C')} lit le poème du bouclier.`),
@@ -257,7 +240,6 @@ const SCRIPT: Pas[] = [
     chapitre: 'Tirage de dé',
     texte: "Dernier tour de dé avant l'étape III, en commençant par Aria.",
     action: () => fermer(),
-    duree: 4000,
   },
   ...des(3, [[6, 'pont'], [2, 'boussole'], [5, 'effondre'], [4, 'sablier']]),
   ...etape3('ignis', "À l'étape III, chacun a un petit jeu sur son téléphone : Ignis place ses engrenages."),
@@ -266,15 +248,13 @@ const SCRIPT: Pas[] = [
   ...etape3('sombrelune', "Sombrelune relie les étoiles dans l'ordre de l'histoire."),
   {
     chapitre: FIN,
-    texte: `Chacun pose ses cartes lettres au pied du phare. Sombrelune a raté sa première lettre : l'équipe n'en a que onze, ${HEROS.flatMap((h) => [1, 2, 3].filter((e) => h.id !== 'sombrelune' || e !== 1).map((e) => lettreDe(h.id, e))).join(' ')}, et doit trouver un mot de douze lettres.`,
+    texte: `Chacun met ses cartes lettres en commun. Sombrelune a raté sa première lettre : l'équipe n'en a que onze, ${HEROS.flatMap((h) => [1, 2, 3].filter((e) => h.id !== 'sombrelune' || e !== 1).map((e) => lettreDe(h.id, e))).join(' ')}, et doit trouver un mot de douze lettres.`,
     action: () => fermer(),
-    duree: 6500,
   },
   {
     chapitre: FIN,
     texte: `Les joueurs déplacent les cartes, essaient des débuts de mots… et trouvent ${MOT_SECRET}, en devinant le ${lettreDe('sombrelune', 1)} qui manquait. Ils le tapent sur l'écran de la table.`,
     action: () => window.dispatchEvent(new CustomEvent('archipel-mot', { detail: MOT_SECRET })),
-    duree: 6000,
   },
   {
     chapitre: FIN,
@@ -282,36 +262,55 @@ const SCRIPT: Pas[] = [
     action: () => {
       jeu().saisirMot(MOT_SECRET)
     },
-    duree: 7000,
   },
 ]
 
+function rejouer(jusque: number) {
+  useDemo.getState().lancer()
+  for (let k = 0; k <= jusque; k++) {
+    rattraper()
+    SCRIPT[k].action?.()
+  }
+}
+
 function Deroule() {
   const quitter = useDemo((e) => e.quitter)
-  const lunette = useJeu((e) => Boolean(e.longueVue))
   const [index, setIndex] = useState(0)
-  const [enPause, setEnPause] = useState(false)
   const joue = useRef(-1)
+  const fin = index >= SCRIPT.length - 1
+  const aller = (pas: number) => setIndex((i) => Math.min(Math.max(i + pas, 0), SCRIPT.length - 1))
 
   useEffect(() => {
     if (joue.current === index) return
+    if (index === joue.current + 1) {
+      rattraper()
+      SCRIPT[index]?.action?.()
+    } else {
+      rejouer(index)
+    }
     joue.current = index
-    rattraper()
-    SCRIPT[index]?.action?.()
   }, [index])
 
   useEffect(() => {
-    if (enPause || index >= SCRIPT.length - 1) return
-    const t = window.setTimeout(() => setIndex((i) => i + 1), SCRIPT[index].duree ?? 3000)
-    return () => window.clearTimeout(t)
-  }, [enPause, index])
+    document.body.classList.add('demo-active')
+    return () => document.body.classList.remove('demo-active')
+  }, [])
+
+  useEffect(() => {
+    const surTouche = (ev: KeyboardEvent) => {
+      if (ev.target instanceof HTMLInputElement) return
+      if (ev.key === 'ArrowRight') setIndex((i) => Math.min(i + 1, SCRIPT.length - 1))
+      if (ev.key === 'ArrowLeft') setIndex((i) => Math.max(i - 1, 0))
+    }
+    window.addEventListener('keydown', surTouche)
+    return () => window.removeEventListener('keydown', surTouche)
+  }, [])
 
   useJeu((e) => e.tirage?.carte)
   const pas = SCRIPT[index]
   const texte = typeof pas.texte === 'function' ? pas.texte() : pas.texte
-  const fin = index >= SCRIPT.length - 1
   return (
-    <aside className={`demo${lunette ? ' demo-bas' : ''}`} aria-live="polite">
+    <aside className="demo" aria-live="polite">
       <div className="demo-tete">
         <span>Démonstration</span>
         <span>
@@ -324,9 +323,17 @@ function Deroule() {
         <span style={{ width: `${((index + 1) / SCRIPT.length) * 100}%` }} />
       </div>
       <div className="demo-boutons">
-        {!fin && <button onClick={() => setEnPause((p) => !p)}>{enPause ? 'Reprendre' : 'Pause'}</button>}
-        {!fin && <button onClick={() => setIndex((i) => Math.min(i + 1, SCRIPT.length - 1))}>Suivant</button>}
-        <button onClick={quitter}>{fin ? 'Fermer' : 'Quitter'}</button>
+        <button onClick={() => aller(-1)} disabled={index === 0}>
+          ← Précédent
+        </button>
+        {!fin && (
+          <button className="demo-suivant" onClick={() => aller(1)}>
+            Suivant →
+          </button>
+        )}
+        <button className="demo-quitter" onClick={quitter}>
+          {fin ? 'Fermer' : 'Quitter'}
+        </button>
       </div>
     </aside>
   )
