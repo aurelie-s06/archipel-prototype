@@ -292,11 +292,6 @@ function Deroule() {
   }, [index])
 
   useEffect(() => {
-    document.body.classList.add('demo-active')
-    return () => document.body.classList.remove('demo-active')
-  }, [])
-
-  useEffect(() => {
     const surTouche = (ev: KeyboardEvent) => {
       if (ev.target instanceof HTMLInputElement) return
       if (ev.key === 'ArrowRight') setIndex((i) => Math.min(i + 1, SCRIPT.length - 1))
