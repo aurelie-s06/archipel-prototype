@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { ETAPES, MOT_SECRET } from '../data'
-import { ETAPE_FINALE, lettresConnues, useJeu } from '../store'
-import { useDemo } from './Demo'
+import { ETAPES, HEROS, MOT_SECRET, lettreDe } from '../data'
+import { useMoi } from '../reseau'
+import { ETAPE_FINALE, useJeu } from '../store'
 
 const ROMAINS = ['I', 'II', 'III']
 
 const OBJECTIFS = [
-  "Prenez au marché vos 3 cartes ingrédient : elles se ressemblent toutes, seuls vos alliés savent lesquelles, car ils les voient gravées sur leurs îles. Posées dans l'ordre I, II, III, leurs traits dessinent un symbole à redessiner sur la longue-vue. Une seule chance.",
-  "Un objet manque dans chaque longue-vue. Vos alliés retournent vos cartes vérité et lisent leurs poèmes : scannez celle qui parle de votre objet. Une mauvaise carte déclenche un malus.",
-  'Dernière épreuve : chacun répare son pont avec son jeu, grâce aux indices des autres. Parlez-vous !',
+  "Ouvre ta longue-vue et décris à tes alliés tout ce que tu y vois. Chez eux, tes trois ingrédients portent ta marque, et les bougies allumées donnent leur ordre. Méfie-toi des imitations de l'Ombre. Prends tes cartes au marché, puis redessine le symbole formé par leurs traits. Une seule chance.",
+  "Avance ta figurine d'un lieu : un objet a disparu. Tes alliés te lisent chacun un poème ; choisis la carte de celui qui parle de ton objet. Une mauvaise carte déclenche un malus.",
+  "Avance encore d'un lieu. Chacun répare son île avec son petit jeu, grâce aux indices des autres. Parlez-vous !",
 ]
 
 function Alerte() {
@@ -24,7 +24,7 @@ function Alerte() {
 
   if (!alerte || !visible) return null
   return (
-    <p className="alerte-bulle" role="status" key={alerte.id}>
+    <p className={`alerte-bulle${alerte.bonne ? ' bonne' : ''}`} role="status" key={alerte.id}>
       {alerte.texte}
     </p>
   )
@@ -33,16 +33,9 @@ function Alerte() {
 function Annonce() {
   const etape = useJeu((e) => e.etape)
   const pret = useJeu((e) => e.commencee && !e.miseEnPlace && !e.tirage && e.statut === 'en-cours')
-  const demo = useDemo((e) => e.active)
   const [vue, setVue] = useState(0)
   const visible = pret && vue !== etape && etape < ETAPE_FINALE
   const fermer = () => setVue(etape)
-
-  useEffect(() => {
-    if (!visible || !demo) return
-    const t = setTimeout(() => setVue(etape), 7000)
-    return () => clearTimeout(t)
-  }, [visible, demo, etape])
 
   useEffect(() => {
     if (!visible) return
@@ -60,11 +53,9 @@ function Annonce() {
         <p className="annonce-sous">Étape {ROMAINS[etape - 1]} sur III</p>
         <p className="annonce-titre">{ETAPES[etape - 1].titre}</p>
         <p className="annonce-texte">{OBJECTIFS[etape - 1]}</p>
-        {!demo && (
-          <button className="annonce-ok" autoFocus>
+        <button className="annonce-ok" autoFocus>
             C'est parti
           </button>
-        )}
       </div>
     </div>
   )
@@ -72,23 +63,34 @@ function Annonce() {
 
 function MotSecret() {
   const saisirMot = useJeu((e) => e.saisirMot)
+  const ecrireMot = useJeu((e) => e.ecrireMot)
   const lettres = useJeu((e) => e.lettres)
-  const connues = lettresConnues(lettres)
-  const [mot, setMot] = useState<string[]>(() => MOT_SECRET.split('').map(() => ''))
+  const mot = useJeu((e) => e.mot)
   const cases = useRef<(HTMLInputElement | null)[]>([])
   const complet = mot.every(Boolean)
   const valider = () => saisirMot(mot.join(''))
 
-  useEffect(() => {
-    const surMot = (ev: Event) => setMot(MOT_SECRET.split('').map((_, i) => (ev as CustomEvent<string>).detail[i] ?? ''))
-    window.addEventListener('archipel-mot', surMot)
-    return () => window.removeEventListener('archipel-mot', surMot)
-  }, [])
+  const restantes = [...mot]
+  const tuiles = HEROS.flatMap((h) =>
+    ETAPES.flatMap((_, i) => {
+      if (!lettres[`${h.id}-${i + 1}`]) return []
+      const lettre = lettreDe(h.id, i + 1)
+      const place = restantes.indexOf(lettre)
+      if (place >= 0) restantes[place] = ''
+      return [{ cle: `${h.id}-${i}`, lettre, couleur: h.couleur, nom: h.nom, place }]
+    }),
+  )
 
   const ecrire = (i: number, valeur: string) => {
     const lettre = valeur.normalize('NFD').replace(/[^a-z]/gi, '').toUpperCase().slice(-1)
-    setMot(mot.map((v, j) => (j === i ? lettre : v)))
+    ecrireMot({ [i]: lettre })
     if (lettre) cases.current[i + 1]?.focus()
+  }
+
+  const poser = (lettre: string, place: number) => {
+    if (place >= 0) return ecrireMot({ [place]: '' })
+    const libre = mot.indexOf('')
+    if (libre >= 0) ecrireMot({ [libre]: lettre })
   }
 
   const touche = (i: number, e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -101,8 +103,15 @@ function MotSecret() {
   return (
     <div className="guide-code">
       <p>
-        <strong>Le mot secret.</strong> Mettez toutes vos cartes lettres en commun ({connues.length} sur {MOT_SECRET.length} gagnées). Ensemble, trouvez le mot qui les utilise toutes, puis tapez-le.
+        <strong>Le mot secret.</strong> Voici toutes vos lettres ({tuiles.length} sur {MOT_SECRET.length}). Ensemble, trouvez le mot qui les utilise toutes. Cliquez sur une lettre pour la placer, ou tapez au clavier : tout le monde voit la même chose.
       </p>
+      <div className="guide-tuiles" role="group" aria-label="Les lettres de l'équipe">
+        {tuiles.map((t) => (
+          <button key={t.cle} className={t.place >= 0 ? 'posee' : ''} style={{ '--couleur': t.couleur } as React.CSSProperties} onClick={() => poser(t.lettre, t.place)} aria-label={`Lettre ${t.lettre}, gagnée par ${t.nom}${t.place >= 0 ? ', placée' : ''}`}>
+            {t.lettre}
+          </button>
+        ))}
+      </div>
       <div className="guide-code-champs guide-mot">
         {mot.map((l, i) => (
           <label key={i}>
@@ -121,9 +130,12 @@ function MotSecret() {
           </label>
         ))}
       </div>
-      <button className="guide-principal" disabled={!complet} onClick={valider}>
-        Allumer le phare
-      </button>
+      <div className="guide-mot-bas">
+        <button onClick={() => ecrireMot(Object.fromEntries(mot.map((_, i) => [i, ''])))}>Tout enlever</button>
+        <button className="guide-principal" disabled={!complet} onClick={valider}>
+          Allumer le phare
+        </button>
+      </div>
     </div>
   )
 }
@@ -138,6 +150,7 @@ export default function Guide() {
   const final = useJeu((e) => e.etape >= ETAPE_FINALE)
   const demarrer = useJeu((e) => e.demarrer)
   const [dejaOuverte, setDejaOuverte] = useState(false)
+  const moi = useMoi()
 
   useEffect(() => {
     if (longueVue) setDejaOuverte(true)
@@ -146,7 +159,7 @@ export default function Guide() {
   if (!commencee || statut !== 'en-cours' || miseEnPlace) return null
 
   let flot: React.ReactNode = null
-  if (!finA)
+  if (!finA && !moi)
     flot = (
       <div className="guide-pause">
         <p>La partie est en pause.</p>
@@ -164,7 +177,7 @@ export default function Guide() {
           {flot}
         </section>
       )}
-      {!flot && !longueVue && !tirage && !dejaOuverte && <p className="astuce-figurine">Touche ta figurine sur le plateau pour ouvrir ta longue-vue.</p>}
+      {!flot && !longueVue && !tirage && !dejaOuverte && !moi && <p className="astuce-figurine">Touche ta figurine sur le plateau pour ouvrir ta longue-vue.</p>}
       <Alerte />
       <Annonce />
     </>

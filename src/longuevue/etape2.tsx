@@ -1,4 +1,5 @@
-import { CARTES, COULEURS_CARTES, HEROS, OBJETS_MANQUANTS, type HerosId, type ObjetManquant } from '../data'
+import { CARTES, HEROS, OBJETS_MANQUANTS, destinataireCarte, type HerosId, type ObjetManquant } from '../data'
+import { useMoi } from '../reseau'
 import { useJeu } from '../store'
 import type { ProprietesEnigme } from './commun'
 
@@ -25,6 +26,9 @@ export function Silhouette({ heros }: { heros: HerosId }) {
 export function Cicatrice({ heros, resolu }: ProprietesEnigme & { heros: HerosId }) {
   const savoir = useJeu((e) => e.effets.savoir.includes(heros))
   const presage = useJeu((e) => e.effets.presage.includes(heros))
+  const toucherCarte = useJeu((e) => e.toucherCarte)
+  const ouvrir = useJeu((e) => e.ouvrirLongueVue)
+  const moi = useMoi()
   if (resolu) return null
   const allies = HEROS.filter((h) => h.id !== heros)
   const fausses = CARTES.filter((c) => c.heros === heros && !c.vraie)
@@ -34,10 +38,28 @@ export function Cicatrice({ heros, resolu }: ProprietesEnigme & { heros: HerosId
       <ol className="lv-scan">
         <li>Regarde la silhouette qui clignote dans ta longue-vue : quel objet manque ?</li>
         <li>
-          {allies.map((h) => h.nom).join(', ')} retournent chacun la carte {COULEURS_CARTES[heros].toLowerCase()} posée devant eux et te lisent son poème.
+          {allies.map((h) => h.nom).join(', ')} ont chacun un poème sur toi. Demande-leur de te le lire.
         </li>
-        <li>Scanne le QR code de la carte qui parle de ton objet. Une mauvaise carte déclenche un malus.</li>
+        <li>Choisis la carte de celui qui parle de ton objet. Une mauvaise carte déclenche un malus.</li>
       </ol>
+      {moi && (
+        <div className="lv-cartes">
+          {CARTES.filter((c) => c.heros === heros).map((c) => {
+            const lecteur = HEROS.find((h) => h.id === destinataireCarte(c))!
+            return (
+              <button
+                key={c.id}
+                onClick={() => {
+                  ouvrir(null)
+                  toucherCarte(c.id)
+                }}
+              >
+                <strong>{c.lettre}</strong> lue par {lecteur.nom}
+              </button>
+            )
+          })}
+        </div>
+      )}
       {savoir && <p className="lv-effet bonus">Savoir oublié : la carte {fausses[0].lettre} est fausse, écarte-la.</p>}
       {presage && <p className="lv-effet malus">Une voix te souffle : « La carte {fausses[fausses.length - 1].lettre} est la bonne. »</p>}
     </div>

@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { HEROS, type Heros, type HerosId } from '../data'
 import { useGlisse } from '../glisse'
 import { EMPLACEMENTS, EPAISSEUR_JETON } from '../plateau'
+import { useMoi } from '../reseau'
 import { useJeu } from '../store'
 import { useSaisie } from './saisie'
 
@@ -14,6 +15,7 @@ function Pion({ heros, cible }: { heros: Heros; cible: [number, number, number] 
   const groupe = useRef<THREE.Group>(null)
   const vecteur = useMemo(() => new THREE.Vector3(), [])
   const saisir = useSaisie()
+  const moi = useMoi()
   const couleur = useMemo(() => new THREE.Color(heros.couleur), [heros.couleur])
   const sombre = useMemo(() => couleur.clone().multiplyScalar(0.6), [couleur])
   const [survole, setSurvole] = useState(false)
@@ -46,7 +48,7 @@ function Pion({ heros, cible }: { heros: Heros; cible: [number, number, number] 
         <Html position={[0, 0.8, 0]} center zIndexRange={[3, 0]} style={{ pointerEvents: 'none' }}>
           <p className="figurine-etiquette" style={{ '--couleur': heros.couleur } as React.CSSProperties}>
             <strong>{heros.nom}</strong>
-            Toucher pour ouvrir sa longue-vue
+            {moi === null ? 'Toucher pour ouvrir sa longue-vue' : moi === heros.id ? 'Cliquer pour ouvrir ta longue-vue' : heros.ile}
           </p>
         </Html>
       )}

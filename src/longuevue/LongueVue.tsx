@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ETAPES, HEROS, LIEU_ETAPE, LIEUX, lettreDe, type HerosId, type Lieu } from '../data'
+import { Paroles } from '../hud/Allies'
+import { useMoi } from '../reseau'
+import { cleConfie, confier, useSolo } from '../solo'
 import { ETAPE_FINALE, carteOmbre, herosEnAttente, lieuDe, obstacle, useJeu } from '../store'
 import { ENIGMES, INDICES } from './contenu'
-import { Lentille, reperesDe, type Repere } from './Objectif'
+import { Lentille, MarqueDessin, reperesDe, type Repere } from './Objectif'
 import type { ProprietesEnigme } from './commun'
 import { Trace } from './etape1'
 import { Cicatrice, Silhouette } from './etape2'
@@ -26,6 +29,8 @@ function Viseur({ heros, etape }: { heros: HerosId; etape: number }) {
   const illusion = useJeu((e) => e.effets.illusion[heros] === e.figurines[heros])
   const deplacer = useJeu((e) => e.deplacerFigurine)
   const noter = useJeu((e) => e.noter)
+  const solo = useSolo((e) => e.moi !== null)
+  const confies = useSolo((e) => e.confies)
   const ici: Lieu = lieuDe(heros, figurine) ?? '1'
   const [regard, setRegard] = useState<Lieu>(ici)
   const [info, setInfo] = useState('')
@@ -43,12 +48,6 @@ function Viseur({ heros, etape }: { heros: HerosId; etape: number }) {
     setRegard(ici)
     setInfo('')
   }, [ici, heros, etape])
-
-  useEffect(() => {
-    const regarder = (ev: Event) => setRegard((ev as CustomEvent<Lieu>).detail)
-    window.addEventListener('archipel-regarder', regarder)
-    return () => window.removeEventListener('archipel-regarder', regarder)
-  }, [])
 
   const surVue = useCallback(
     (r: Repere | null) => {
@@ -71,7 +70,8 @@ function Viseur({ heros, etape }: { heros: HerosId; etape: number }) {
     !jetons[`${heros}-${l}`] && (etape === 2 ? l === cible && !resolu : liste.some((indice, i) => indice.lieu === l && !notes[`${heros}-${etape}-${i}`]))
   const lieux = LIEUX_ORDRE
   const nom = (l: Lieu) => LIEUX[heros][l]
-  const allie = vu ? herosDe(vu.indice.pour) : null
+  const confie = vu ? confies[cleConfie(etape, heros, vu.index)] : undefined
+  const allies = HEROS.filter((h) => h.id !== heros)
 
   let centre: string | null = null
   if (voile) centre = 'La brume t’entoure : change de lieu pour y voir clair.'
@@ -118,10 +118,24 @@ function Viseur({ heros, etape }: { heros: HerosId; etape: number }) {
         })}
       </div>
 
-      {vu && allie && !centre && (
-        <div className="v-note" style={{ '--couleur': allie.couleur } as React.CSSProperties} role="status">
-          <p className="v-note-qui">{vu.indice.pour === heros ? "C'est pour toi" : `Dis à ${allie.nom}`}</p>
-          <p className="v-note-texte">{vu.indice.texte}</p>
+      {vu && !centre && (
+        <div className="v-note" role="status">
+          <p className="v-note-qui">Décris ce que tu vois</p>
+          <p className="v-note-texte">Regarde chaque détail : à qui cela peut-il servir ?</p>
+          {solo && (
+            <div className="v-note-choix" onPointerDown={(e) => e.stopPropagation()}>
+              {confie ? (
+                <p className="v-note-fait">Tu l'as décrit à {herosDe(confie).nom}.</p>
+              ) : (
+                <span>Le décrire à</span>
+              )}
+              {allies.map((h) => (
+                <button key={h.id} className={`v-note-dire${confie === h.id ? ' choisi' : ''}`} style={{ '--couleur': h.couleur } as React.CSSProperties} onClick={() => confier(heros, vu.index, h.id)}>
+                  {h.nom}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -139,7 +153,7 @@ function Resultat({ heros, etape }: { heros: HerosId; etape: number }) {
       <span>Ta lettre</span>
       <strong>{lettreDe(heros, etape)}</strong>
       <small>
-        Prends la carte {lettreDe(heros, etape)} dans la pile de lettres et garde-la devant toi. À la fin, vos 12 lettres formeront un mot.
+        Elle rejoint ta main. À la fin, vos 12 lettres formeront un mot.
       </small>
     </div>
   ) : (
@@ -158,7 +172,7 @@ function Final({ heros }: { heros: HerosId }) {
       <div className="e-tete">
         <p className="e-sur">Dernière étape</p>
         <h3>Le mot secret</h3>
-        <p>Mettez vos cartes lettres en commun avec celles de vos alliés. Ensemble, trouvez le mot de 12 lettres qui les utilise toutes, puis tapez-le sur l'écran de la table.</p>
+        <p>Ferme ta longue-vue : les lettres de toute l'équipe sont réunies sur la table. Trouvez ensemble le mot de 12 lettres qui les utilise toutes.</p>
       </div>
       <div className="e-droite">
         <ol className="e-recap">
@@ -179,6 +193,7 @@ function Enigme({ heros, etape }: { heros: HerosId; etape: number }) {
   const resoudre = useJeu((e) => e.resoudre)
   const boussole = useJeu((e) => (e.effets.boussole[heros]?.etape === e.etape ? e.effets.boussole[heros]!.texte : null))
   const tiree = useJeu((e) => e.effets.cartes[heros])
+  const solo = useSolo((e) => e.moi !== null)
   const figurine = useJeu((e) => e.figurines[heros])
   const carteDe = tiree ? carteOmbre(tiree) : null
   if (etape >= ETAPE_FINALE) return <Final heros={heros} />
@@ -211,6 +226,12 @@ function Enigme({ heros, etape }: { heros: HerosId; etape: number }) {
       </div>
       <div className="e-droite">
         <Resultat heros={heros} etape={etape} />
+        {solo && !resolu && (
+          <div className="lv-allies">
+            <p className="e-sur">Tes alliés te disent</p>
+            <Paroles etape={etape} indicesSeuls />
+          </div>
+        )}
         {etape === 1 ? <Trace key={`${heros}-1`} heros={heros} {...proprietes} /> : etape === 2 ? <Cicatrice key={`${heros}-2`} heros={heros} {...proprietes} /> : Composant && !resolu && <Composant key={`${heros}-${etape}`} {...proprietes} />}
       </div>
     </section>
@@ -220,6 +241,7 @@ function Enigme({ heros, etape }: { heros: HerosId; etape: number }) {
 export default function LongueVue() {
   const ouverte = useJeu((e) => e.longueVue)
   const ouvrir = useJeu((e) => e.ouvrirLongueVue)
+  const moi = useMoi()
   const etape = useJeu((e) => e.etape)
   const figurine = useJeu((e) => (e.longueVue ? e.figurines[e.longueVue] : ''))
   const resolu = useJeu((e) => Boolean(e.longueVue && e.resolues[`${e.longueVue}-${e.etape}`]))
@@ -237,20 +259,24 @@ export default function LongueVue() {
 
   return (
     <div className="lv-fond" onPointerDown={(e) => e.target === e.currentTarget && ouvrir(null)}>
-      <nav className="tel-joueurs" aria-label="Téléphone affiché">
+      {!moi && <nav className="tel-joueurs" aria-label="Longue-vue affichée">
         {HEROS.map((h) => (
           <button key={h.id} className={h.id === ouverte ? 'actif' : ''} style={{ '--couleur': h.couleur } as React.CSSProperties} onClick={() => ouvrir(h.id)} aria-pressed={h.id === ouverte}>
             <span aria-hidden="true" />
             {h.nom}
           </button>
         ))}
-      </nav>
+      </nav>}
 
-      <aside className="lv tel" style={{ '--couleur': heros.couleur } as React.CSSProperties} aria-label={`Téléphone de ${heros.nom}`}>
+      <aside className="lv tel" style={{ '--couleur': heros.couleur } as React.CSSProperties} aria-label={`Longue-vue de ${heros.nom}`}>
         <header className="tel-haut">
           <div className="tel-qui">
             <span className="tel-pastille" aria-hidden="true" />
             <strong>{heros.nom}</strong>
+            <svg className="tel-marque" viewBox="-14 -14 28 28" role="img" aria-label="Ta marque">
+              <title>Ta marque : elle désigne ce qui t'appartient chez tes alliés</title>
+              <MarqueDessin marque={{ heros: ouverte }} />
+            </svg>
             <span>{lieu ? LIEUX[ouverte][lieu] : ''}</span>
           </div>
           <div className="tel-droite">

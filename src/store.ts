@@ -2,10 +2,9 @@ import { create } from 'zustand'
 import { CARTES, CARTES_OMBRE, DUREE_PAR_DEFAUT, ETAPES, HEROS, INGREDIENTS, JETONS_BRUME, LIEU_ETAPE, LIEUX, MOT_SECRET, destinataireCarte, lettreDe, type HerosId, type IdCarteOmbre, type Lieu, type TypeCarteOmbre } from './data'
 import { CASES, EMPLACEMENTS, EMPLACEMENTS_RITUEL, PIOCHE, limiterATable, placeAuMarche, placeDansZone, placeGuerie } from './plateau'
 import { INDICES } from './longuevue/contenu'
-import { charger, sauver } from './storage'
-import { MINUTE, formater, restantDe } from './temps'
+import { MINUTE, formater, maintenant, restantDe } from './temps'
 
-export type Vue = 'table' | 'dessus'
+export type Vue = 'ile' | 'marche' | 'table' | 'dessus'
 export type Figurines = Record<HerosId, string>
 export type Jetons = Record<string, number>
 export type Statut = 'en-cours' | 'victoire' | 'defaite'
@@ -85,22 +84,23 @@ interface Partie {
   resolues: Record<string, boolean>
   lettres: Record<string, boolean>
   notes: Record<string, boolean>
+  mot: string[]
   tirage: Tirage | null
   effets: Effets
 }
 
-interface EtatJeu extends Pieces, Partie {
+export interface EtatJeu extends Pieces, Partie {
   vue: Vue
   demandeVue: number
   marques: { ids: string[]; id: number }
   clignote: number
   longueVue: HerosId | null
-  alerte: { texte: string; id: number } | null
+  alerte: { texte: string; id: number; bonne: boolean } | null
   carteLue: string | null
   retourScan: { id: string; juste: boolean } | null
   toucherCarte: (id: string) => void
   fermerCarte: () => void
-  scannerCarte: (id: string, impose?: IdCarteOmbre) => void
+  scannerCarte: (id: string) => void
   ouvrirLongueVue: (heros: HerosId | null) => void
   resoudre: (heros: HerosId, etape: number, reussi?: boolean) => void
   choisirVue: (vue: Vue) => void
@@ -112,19 +112,19 @@ interface EtatJeu extends Pieces, Partie {
   pause: () => void
   changerDuree: (minutes: number) => void
   nouvellePartie: () => void
-  lancerDe: (valeur: number, impose?: IdCarteOmbre) => void
+  lancerDe: (valeur: number) => void
   terminerTirage: () => void
   saisirMot: (mot: string) => boolean
+  ecrireMot: (lettres: Record<number, string>) => void
+  commencerPartie: () => void
+  prendreIngredient: (id: string, heros: HerosId) => void
   verifierFin: () => void
   effacerMarques: (id: number) => void
-  signaler: (texte: string) => void
+  signaler: (texte: string, bonne?: boolean) => void
   deplacerCarte: (id: string, x: number, z: number) => void
   retournerCarte: (id: string) => void
   deplacerIngredient: (id: string, x: number, z: number, place: string | null) => void
 }
-
-const CLE_PIECES = 'archipel-plateau-v6'
-const CLE_PARTIE = 'archipel-partie-v6'
 
 export const CHEMIN: Lieu[] = ['1', '2', '3', 'pont']
 export const ETAPE_FINALE = ETAPES.length + 1
@@ -231,10 +231,6 @@ function auDessus(cartes: Cartes, id: string): Cartes {
   return suivant
 }
 
-function estNombre(n: unknown): n is number {
-  return typeof n === 'number' && Number.isFinite(n)
-}
-
 function effetsVides(): Effets {
   return { boucliers: [], ponts: [], effondres: [], boussole: {}, savoir: [], presage: [], illusion: {}, cartes: {} }
 }
@@ -253,6 +249,7 @@ function partieInitiale(dureeMin = DUREE_PAR_DEFAUT): Partie {
     resolues: {},
     lettres: {},
     notes: {},
+    mot: MOT_SECRET.split('').map(() => ''),
     tirage: null,
     effets: effetsVides(),
   }
@@ -270,67 +267,11 @@ export function herosEnAttente(resolues: Record<string, boolean>, etape: number)
   return HEROS.filter((h) => !resolues[`${h.id}-${etape}`])
 }
 
-export function lettresConnues(lettres: Record<string, boolean>) {
-  return HEROS.flatMap((h) => ETAPES.flatMap((_, i) => (lettres[`${h.id}-${i + 1}`] ? [lettreDe(h.id, i + 1)] : [])))
-}
-
 export function obstacle(e: Pick<EtatJeu, 'figurines' | 'jetons'>, heros: HerosId, cible: string) {
   if (rangDe(heros, cible) < 0) return `${nomHeros(heros)} ne peut se déplacer que sur son île.`
   if (cible === e.figurines[heros]) return null
   if (e.jetons[cible]) return `${nomEmplacement(heros, cible)} est dans la brume : impossible d'y aller.`
   return null
-}
-
-function chargerPieces(): Pieces {
-  const initiales = piecesInitiales()
-  const sauve = charger<Partial<Pieces>>(CLE_PIECES, {})
-  const figurines = { ...initiales.figurines }
-  for (const h of HEROS) {
-    const place = sauve.figurines?.[h.id]
-    if (place && rangDe(h.id, place) > 0) figurines[h.id] = place
-  }
-  const jetons: Jetons = {}
-  for (const [place, n] of Object.entries(sauve.jetons ?? {})) {
-    if (EMPLACEMENTS[place] && Number.isInteger(n) && n > 0) jetons[place] = n
-  }
-  const cartes = cartesEnPioche()
-  for (const c of CARTES) {
-    const s = sauve.cartes?.[c.id]
-    if (s && estNombre(s.x) && estNombre(s.z) && estNombre(s.rot) && estNombre(s.ordre)) cartes[c.id] = { x: s.x, z: s.z, rot: s.rot, ordre: s.ordre, recto: Boolean(s.recto) }
-  }
-  const ingredients = initiales.ingredients
-  const prises = new Set<string>()
-  for (const ing of INGREDIENTS) {
-    const s = sauve.ingredients?.[ing.id]
-    if (!s || !estNombre(s.x) || !estNombre(s.z) || !estNombre(s.rot) || !estNombre(s.ordre)) continue
-    const place = typeof s.place === 'string' && EMPLACEMENTS_RITUEL.some((e) => e.id === s.place) && !prises.has(s.place) ? s.place : null
-    if (place) prises.add(place)
-    ingredients[ing.id] = { x: s.x, z: s.z, rot: s.rot, ordre: s.ordre, place }
-  }
-  return { figurines, jetons: totalBrume(jetons) > JETONS_BRUME ? {} : jetons, cartes, ingredients }
-}
-
-function objet(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v)
-}
-
-function chargerPartie(): Partie {
-  const sauve = charger<Partial<Partie>>(CLE_PARTIE, {})
-  const partie = { ...partieInitiale(), ...sauve }
-  if (!Array.isArray(partie.journal)) partie.journal = []
-  if (!objet(partie.resolues)) partie.resolues = {}
-  if (!objet(partie.lettres)) partie.lettres = {}
-  if (!objet(partie.notes)) partie.notes = {}
-  const vides = effetsVides()
-  const effets: Record<string, unknown> = objet(partie.effets) ? partie.effets : {}
-  partie.effets = Object.fromEntries(
-    Object.entries(vides).map(([cle, defaut]) => [cle, Array.isArray(defaut) === Array.isArray(effets[cle]) && (Array.isArray(defaut) || objet(effets[cle])) ? effets[cle] : defaut]),
-  ) as unknown as Effets
-  const t = partie.tirage
-  if (t && (!objet(t) || !HEROS.some((h) => h.id === t.heros) || !Array.isArray(t.cibles) || !Array.isArray(t.derive) || !Array.isArray(t.releve) || !Array.isArray(t.file))) partie.tirage = null
-  if (!Number.isInteger(partie.etape) || partie.etape < 1 || partie.etape > ETAPE_FINALE) partie.etape = 1
-  while (partie.etape > 1 && !etapeTerminee(partie.resolues, partie.etape - 1)) partie.etape -= 1
-  return partie
 }
 
 function ajouter(jetons: Jetons, place: string, delta: number): Jetons {
@@ -405,9 +346,9 @@ function cartePossible(e: VueTirage, id: IdCarteOmbre, lanceur: HerosId, etape: 
   }
 }
 
-function piocher(e: VueTirage, type: TypeCarteOmbre, lanceur: HerosId, etape: number, impose?: IdCarteOmbre) {
+function piocher(e: VueTirage, type: TypeCarteOmbre, lanceur: HerosId, etape: number) {
   const possibles = CARTES_OMBRE.filter((c) => c.type === type && cartePossible(e, c.id, lanceur, etape))
-  const carte = possibles.find((c) => c.id === impose) ?? hasard(possibles) ?? CARTES_OMBRE.find((c) => c.type === type && (c.id === 'sablier' || c.id === 'temps'))!
+  const carte = hasard(possibles) ?? CARTES_OMBRE.find((c) => c.type === type && (c.id === 'sablier' || c.id === 'temps'))!
   let cibles: string[] = []
   const protege = e.effets.boucliers.includes(lanceur)
   if (carte.id === 'envahissante' && !protege) cibles = melanger(lieuxPourBrume(e, etape, lanceur)).slice(0, Math.min(2, JETONS_BRUME - totalBrume(e.jetons)))
@@ -474,8 +415,8 @@ export const useJeu = create<EtatJeu>((set, get) => {
     })
 
   return {
-    ...chargerPieces(),
-    ...chargerPartie(),
+    ...piecesInitiales(),
+    ...partieInitiale(),
     vue: 'table',
     demandeVue: 0,
     marques: { ids: [], id: 0 },
@@ -494,19 +435,19 @@ export const useJeu = create<EtatJeu>((set, get) => {
         return { cartes, carteLue: id, retourScan: null }
       }),
     fermerCarte: () => set({ carteLue: null, retourScan: null }),
-    scannerCarte: (id, impose) => {
+    scannerCarte: (id) => {
       const e = get()
       const carte = CARTES.find((c) => c.id === id)
       if (!carte || e.statut !== 'en-cours' || e.etape !== 2 || e.resolues[`${carte.heros}-2`] || e.tirage) return
       if (!carte.vraie) {
         set((s) => {
-          const tirage: Tirage = { etape: 2, heros: carte.heros, source: 'erreur', valeur: null, derive: [], releve: [], file: [], ...piocher(s, 'malus', carte.heros, 2, impose) }
+          const tirage: Tirage = { etape: 2, heros: carte.heros, source: 'erreur', valeur: null, derive: [], releve: [], file: [], ...piocher(s, 'malus', carte.heros, 2) }
           return {
             cartes: { ...s.cartes, [id]: { ...s.cartes[id], recto: false } },
             retourScan: { id, juste: false },
             tirage,
-            clignote: Date.now(),
-            journal: entree(s, `${nomHeros(carte.heros)} scanne une fausse carte vérité : l'Ombre frappe.`, 'malus'),
+            clignote: maintenant(),
+            journal: entree(s, `${nomHeros(carte.heros)} choisit une fausse carte vérité : l'Ombre frappe.`, 'malus'),
           }
         })
         return
@@ -519,7 +460,7 @@ export const useJeu = create<EtatJeu>((set, get) => {
       get().resoudre(carte.heros, 2)
     },
     ouvrirLongueVue: (heros) => set({ longueVue: heros }),
-    signaler: (texte) => set((e) => ({ alerte: { texte, id: (e.alerte?.id ?? 0) + 1 } })),
+    signaler: (texte, bonne = false) => set((e) => ({ alerte: { texte, bonne, id: (e.alerte?.id ?? 0) + 1 } })),
 
     resoudre: (heros, etape, reussi = true) => {
       const e = get()
@@ -588,7 +529,7 @@ export const useJeu = create<EtatJeu>((set, get) => {
       const e = get()
       if (!e.miseEnPlace || e.statut !== 'en-cours') return
       set((s) => {
-        const finA = Date.now() + s.restantMs
+        const finA = maintenant() + s.restantMs
         return { miseEnPlace: false, finA, journal: entree({ ...s, finA }, 'La partie commence : le chronomètre tourne.') }
       })
       ouvrirTirage(1)
@@ -596,7 +537,7 @@ export const useJeu = create<EtatJeu>((set, get) => {
     demarrer: () =>
       set((e) => {
         if (e.finA || !e.commencee || e.miseEnPlace || e.statut !== 'en-cours' || e.restantMs <= 0) return e
-        const finA = Date.now() + e.restantMs
+        const finA = maintenant() + e.restantMs
         return { finA, journal: entree({ ...e, finA }, 'Reprise.') }
       }),
     pause: () =>
@@ -605,6 +546,10 @@ export const useJeu = create<EtatJeu>((set, get) => {
         const restantMs = restantDe(e)
         return { restantMs, finA: null, journal: entree({ ...e, restantMs, finA: null }, 'Pause.') }
       }),
+    commencerPartie: () => {
+      get().lancerPartie()
+      get().validerMiseEnPlace()
+    },
     changerDuree: (minutes) =>
       set((e) => {
         if (e.commencee) return e
@@ -622,12 +567,12 @@ export const useJeu = create<EtatJeu>((set, get) => {
         marques: { ids: [], id: e.marques.id + 1 },
       })),
 
-    lancerDe: (valeur, impose) =>
+    lancerDe: (valeur) =>
       set((e) => {
         const t = e.tirage
         if (!t || t.carte || !Number.isInteger(valeur) || valeur < 1 || valeur > 6) return e
         const type: TypeCarteOmbre = valeur % 2 === 0 ? 'bonus' : 'malus'
-        const tirage = { ...t, valeur, ...piocher(e, type, t.heros, t.etape, impose) }
+        const tirage = { ...t, valeur, ...piocher(e, type, t.heros, t.etape) }
         const carte = carteOmbre(tirage.carte)
         return {
           tirage,
@@ -658,7 +603,7 @@ export const useJeu = create<EtatJeu>((set, get) => {
           else restantMs += BONUS_TEMPS
           break
         case 'temps':
-          if (finA) finA = Math.max(Date.now(), finA - BONUS_TEMPS)
+          if (finA) finA = Math.max(maintenant(), finA - BONUS_TEMPS)
           else restantMs = Math.max(0, restantMs - BONUS_TEMPS)
           break
         case 'cristal':
@@ -729,7 +674,7 @@ export const useJeu = create<EtatJeu>((set, get) => {
         effets,
         tirage: suivant,
         retourScan: s.retourScan && !s.retourScan.juste ? null : s.retourScan,
-        clignote: carteOmbre(t.carte!).type === 'malus' ? Date.now() : s.clignote,
+        clignote: carteOmbre(t.carte!).type === 'malus' ? maintenant() : s.clignote,
         marques: { ids: marques, id: s.marques.id + 1 },
         journal: t.source === 'erreur' || texte !== base ? entree({ ...s, finA, restantMs }, `${texte}.`, carteOmbre(t.carte!).type) : s.journal,
       }))
@@ -741,13 +686,15 @@ export const useJeu = create<EtatJeu>((set, get) => {
       if (e.etape !== ETAPE_FINALE || e.statut !== 'en-cours') return false
       const propre = mot.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[^a-z]/gi, '').toUpperCase()
       if (propre !== MOT_SECRET) {
-        set({ clignote: Date.now() })
+        set({ clignote: maintenant() })
         get().signaler('Le phare vacille : ce n’est pas le mot secret.')
         return false
       }
       terminer('victoire', "Le Grand Phare s'allume : l'Archipel est sauvé !")
       return true
     },
+
+    ecrireMot: (lettres) => set((e) => (e.mot.every((l, i) => (lettres[i] ?? l) === l) ? e : { mot: e.mot.map((l, i) => lettres[i] ?? l) })),
 
     verifierFin: () => {
       const e = get()
@@ -767,6 +714,20 @@ export const useJeu = create<EtatJeu>((set, get) => {
         cartes[id] = { ...cartes[id], recto: !cartes[id].recto }
         return { cartes }
       }),
+    prendreIngredient: (id, heros) => {
+      const { ingredients, deplacerIngredient, signaler } = get()
+      const liste = Object.entries(ingredients)
+      if (ingredients[id].place) {
+        const libre = INGREDIENTS.map((_, i) => placeAuMarche(i)).find((p) => !liste.some(([, i]) => !i.place && Math.hypot(i.x - p.x, i.z - p.z) < 0.6))
+        if (!libre) return
+        deplacerIngredient(id, libre.x, libre.z, null)
+        set((e) => ({ ingredients: { ...e.ingredients, [id]: { ...e.ingredients[id], rot: libre.rot } } }))
+        return
+      }
+      const place = EMPLACEMENTS_RITUEL.find((p) => p.heros === heros && !liste.some(([, i]) => i.place === p.id))
+      if (place) deplacerIngredient(id, place.x, place.z, place.id)
+      else signaler('Tes trois emplacements sont pris : clique sur une de tes cartes pour la rendre au marché.')
+    },
     deplacerIngredient: (id, x, z, place) =>
       set((e) => {
         const avant = e.ingredients[id]
@@ -781,26 +742,6 @@ export const useJeu = create<EtatJeu>((set, get) => {
         return { ingredients }
       }),
   }
-})
-
-useJeu.subscribe((e) => {
-  sauver(CLE_PIECES, { figurines: e.figurines, jetons: e.jetons, cartes: e.cartes, ingredients: e.ingredients })
-  sauver(CLE_PARTIE, {
-    commencee: e.commencee,
-    miseEnPlace: e.miseEnPlace,
-    dureeMin: e.dureeMin,
-    restantMs: e.restantMs,
-    finA: e.finA,
-    etape: e.etape,
-    statut: e.statut,
-    motif: e.motif,
-    journal: e.journal,
-    resolues: e.resolues,
-    lettres: e.lettres,
-    notes: e.notes,
-    tirage: e.tirage,
-    effets: e.effets,
-  })
 })
 
 export function lumiereDuPhare(resolues: number, statut: Statut) {

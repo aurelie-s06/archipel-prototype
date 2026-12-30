@@ -36,6 +36,8 @@ function CarteIngredient({ ingredient, etat }: { ingredient: Ingredient; etat: E
     ? [glisse.x + glisse.dx, HAUTEUR_LEVEE, glisse.z + glisse.dz]
     : [etat.x, EPAISSEUR_CARTE / 2 + 0.01 + (etat.place ? 0.004 : 0) + (etat.ordre % 20) * 0.0005, etat.z]
 
+  const enVol = () => Boolean(groupe.current && Math.hypot(groupe.current.position.x - etat.x, groupe.current.position.z - etat.z) > 0.3)
+
   useLayoutEffect(() => {
     if (!groupe.current) return
     groupe.current.position.set(...cible)
@@ -52,7 +54,7 @@ function CarteIngredient({ ingredient, etat }: { ingredient: Ingredient; etat: E
 
   return (
     <group ref={groupe}>
-      <mesh castShadow receiveShadow onPointerDown={(e) => saisir(e, { type: 'ingredient', id: ingredient.id }, { x: etat.x, z: etat.z })} {...survol}>
+      <mesh castShadow receiveShadow onPointerDown={(e) => !enVol() && saisir(e, { type: 'ingredient', id: ingredient.id }, { x: etat.x, z: etat.z })} {...survol}>
         <boxGeometry args={[LARGEUR_CARTE, EPAISSEUR_CARTE, HAUTEUR_CARTE]} />
         <meshStandardMaterial attach="material-0" color="#d9c9a3" />
         <meshStandardMaterial attach="material-1" color="#d9c9a3" />

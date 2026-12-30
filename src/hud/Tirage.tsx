@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { HEROS, type IdCarteOmbre } from '../data'
 import { CASES } from '../plateau'
+import { useMoi } from '../reseau'
 import { carteOmbre, nomHeros, ordreDes, useJeu, type Tirage as EtatTirage } from '../store'
-import { Schema } from './MiseEnPlace'
+import { Schema } from './Schema'
 
 function nomLieu(id: string) {
   return CASES.find((c) => c.id === id)?.nom ?? id
@@ -54,19 +55,19 @@ function Consigne({ tirage, carte }: { tirage: EtatTirage; carte: IdCarteOmbre }
     case 'temps':
       return <p>Le chronomètre de toute l'équipe perd 2 minutes.</p>
     case 'cristal':
-      return tirage.cibles.length ? <p>{lanceur} retire le jeton de {tirage.cibles.map(nomLieu).join(' et ')}.</p> : null
+      return tirage.cibles.length ? <p>La brume quitte {tirage.cibles.map(nomLieu).join(' et ')}.</p> : null
     case 'pont':
-      return <p>Si le pont de {lanceur} est dans la brume, retirez son jeton.</p>
+      return <p>Le pont de {lanceur} restera dégagé jusqu'à la fin.</p>
     case 'envahissante':
-      if (protege) return <p>Le bouclier de {lanceur} arrête la brume : rien à poser.</p>
+      if (protege) return <p>Le bouclier de {lanceur} arrête la brume : son île reste dégagée.</p>
       if (tirage.cibles.length === 0) return <p>Aucun lieu libre : la brume se dissipe d'elle-même.</p>
-      if (tirage.cibles.length === 1) return <p>Il ne reste qu'un lieu libre sur l'île : {lanceur} pose un seul jeton, sur {nomLieu(tirage.cibles[0])}.</p>
-      return <p>{lanceur} pose un jeton Brume sur {tirage.cibles.map(nomLieu).join(' et sur ')}.</p>
+      if (tirage.cibles.length === 1) return <p>Il ne restait qu'un lieu libre sur l'île : la brume recouvre {nomLieu(tirage.cibles[0])}.</p>
+      return <p>La brume recouvre {tirage.cibles.map(nomLieu).join(' et ')}.</p>
     case 'effondre':
       if (protege) return <p>Le bouclier de {lanceur} tient le pont debout.</p>
-      return tirage.cibles[0] ? <p>{lanceur} pose un jeton Brume sur {nomLieu(tirage.cibles[0])}.</p> : null
+      return tirage.cibles[0] ? <p>La brume recouvre {nomLieu(tirage.cibles[0])}.</p> : null
     case 'tempete':
-      return <p>{lanceur} recule sa figurine d'un lieu.</p>
+      return <p>La figurine de {lanceur} recule d'un lieu.</p>
     default:
       return <p>L'effet s'affiche dans la longue-vue de {lanceur}.</p>
   }
@@ -77,15 +78,30 @@ export default function Tirage() {
   const jetons = useJeu((e) => e.jetons)
   const lancerDe = useJeu((e) => e.lancerDe)
   const terminer = useJeu((e) => e.terminerTirage)
-  const [vise, setVise] = useState<number | null>(null)
+  const moi = useMoi()
+  const [roule, setRoule] = useState(false)
+  const [face, setFace] = useState(6)
+  const minuteurs = useRef<number[]>([])
 
-  useEffect(() => {
-    const surDe = (ev: Event) => setVise((ev as CustomEvent<number>).detail)
-    window.addEventListener('archipel-de', surDe)
-    return () => window.removeEventListener('archipel-de', surDe)
-  }, [])
+  const arreter = () => {
+    for (const id of minuteurs.current.splice(0)) window.clearInterval(id)
+    setRoule(false)
+  }
 
-  useEffect(() => setVise(null), [tirage?.heros, tirage?.etape, tirage?.source])
+  const rouler = (valeur: number, ensuite?: () => void) => {
+    arreter()
+    setRoule(true)
+    minuteurs.current.push(
+      window.setInterval(() => setFace((f) => ((f + Math.floor(Math.random() * 5)) % 6) + 1), 90),
+      window.setTimeout(() => {
+        arreter()
+        setFace(valeur)
+        ensuite?.()
+      }, 1100),
+    )
+  }
+
+  useEffect(() => arreter, [tirage?.heros, tirage?.etape, tirage?.source])
 
   if (!tirage) return null
   const lanceur = HEROS.find((h) => h.id === tirage.heros)!
@@ -94,13 +110,18 @@ export default function Tirage() {
   const ordre = ordreDes(tirage.etape)
   const rang = ordre.length - tirage.file.length - 1
   const erreur = tirage.source === 'erreur'
+  const aMoi = moi === null || moi === tirage.heros
+  const lancer = () => {
+    const valeur = Math.floor(Math.random() * 6) + 1
+    rouler(valeur, () => lancerDe(valeur))
+  }
 
   return (
     <div className="ecran-table" role="dialog" aria-modal="true" aria-labelledby="tirage-titre">
       <div className="de-fenetre" style={{ '--couleur': lanceur.couleur } as React.CSSProperties}>
         <header className="de-tete">
           <p className="de-sur">{erreur ? 'Mauvaise carte vérité' : `Avant l'étape ${tirage.etape} · le dé de l'Ombre`}</p>
-          <h2 id="tirage-titre">{erreur ? `L'Ombre frappe ${lanceur.nom}` : `${lanceur.nom} lance le dé`}</h2>
+          <h2 id="tirage-titre">{erreur ? `L'Ombre frappe ${lanceur.nom}` : moi === tirage.heros ? 'À toi de lancer le dé' : `${lanceur.nom} lance le dé`}</h2>
           {!erreur && (
             <ol className="de-ordre" aria-label="Ordre des lancers">
               {ordre.map((id, i) => {
@@ -115,12 +136,12 @@ export default function Tirage() {
           )}
         </header>
 
-        {deplacements.length > 0 && (
+        {!carte && deplacements.length > 0 && (
           <div className="tirage-derive">
             <Schema jetons={jetons} marques={deplacements.map((d) => d.vers ?? '')} />
             <ul>
               {deplacements.map((d, i) => (
-                <li key={i}>{d.vers ? `La brume dérive : déplacez le jeton de ${nomLieu(d.de)} vers ${nomLieu(d.vers)}.` : `Le pont se relève : retirez le jeton de ${nomLieu(d.de)}.`}</li>
+                <li key={i}>{d.vers ? `La brume dérive de ${nomLieu(d.de)} vers ${nomLieu(d.vers)}.` : `La brume quitte ${nomLieu(d.de)}.`}</li>
               ))}
             </ul>
           </div>
@@ -128,14 +149,16 @@ export default function Tirage() {
 
         {!carte && (
           <div className="de-choix">
-            <p>Lance le vrai dé, puis touche la face obtenue.</p>
-            <div className="de-faces" role="group" aria-label={`Résultat du dé de ${lanceur.nom}`}>
-              {[1, 2, 3, 4, 5, 6].map((n) => (
-                <button key={n} className={vise === n ? 'vise' : ''} onClick={() => lancerDe(n)} aria-label={`Le dé affiche ${n}`}>
-                  <Face valeur={n} />
-                </button>
-              ))}
+            <div className={`de-lancer${roule ? ' roule' : ''}`}>
+              <Face valeur={face} />
             </div>
+            {aMoi ? (
+              <button className="de-suivant" onClick={lancer} disabled={roule}>
+                {roule ? 'Le dé roule…' : 'Lancer le dé'}
+              </button>
+            ) : (
+              <p className="de-attente">On attend {lanceur.nom}.</p>
+            )}
             <p className="de-regle">
               Pair : un bonus · Impair : un malus. Il ne touche que {lanceur.nom}, sauf s'il joue sur le chronomètre.
             </p>
@@ -163,9 +186,13 @@ export default function Tirage() {
             </div>
             <div className="de-bas">
               <Consigne tirage={tirage} carte={carte.id} />
-              <button className="de-suivant" onClick={() => terminer()}>
-                {tirage.file.length > 0 ? `Au tour de ${nomHeros(tirage.file[0])}` : 'Continuer'}
-              </button>
+              {aMoi ? (
+                <button className="de-suivant" onClick={() => terminer()}>
+                  {tirage.file.length > 0 ? `Au tour de ${nomHeros(tirage.file[0])}` : 'Continuer'}
+                </button>
+              ) : (
+                <p className="de-attente">On attend {lanceur.nom}.</p>
+              )}
             </div>
           </>
         )}

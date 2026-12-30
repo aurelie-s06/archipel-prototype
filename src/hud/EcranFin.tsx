@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { ETAPES, HEROS } from '../data'
+import { demanderNouvellePartie } from '../reseau'
 import { totalBrume, useJeu } from '../store'
+import { quitterSolo, useSolo } from '../solo'
 import { formater } from '../temps'
 
 export default function EcranFin() {
@@ -10,7 +12,7 @@ export default function EcranFin() {
   const brume = useJeu((e) => totalBrume(e.jetons))
   const trouvees = useJeu((e) => Object.values(e.lettres).filter(Boolean).length)
   const etape = useJeu((e) => e.etape)
-  const nouvellePartie = useJeu((e) => e.nouvellePartie)
+  const solo = useSolo((e) => e.moi !== null)
   const [masque, setMasque] = useState(false)
 
   useEffect(() => setMasque(false), [statut])
@@ -58,8 +60,8 @@ export default function EcranFin() {
           </div>
         </dl>
         <div className="fin-actions">
-          <button className="principal" onClick={nouvellePartie}>
-            Nouvelle partie
+          <button className="principal" onClick={() => (solo ? quitterSolo() : void demanderNouvellePartie())}>
+            {solo ? 'Retour au salon' : 'Nouvelle partie'}
           </button>
           <button onClick={() => setMasque(true)}>Voir la table</button>
         </div>

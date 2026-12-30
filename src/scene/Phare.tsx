@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { HAUT_QUAI } from '../plateau'
 import { lumiereDuPhare, useJeu } from '../store'
+import { maintenant } from '../temps'
 import { textureDegrade } from './textures'
 
 const HAUT_TOUR = 2.6
@@ -41,7 +42,7 @@ export default function Phare() {
 
   useFrame((_, dt) => {
     lumiere.current += (cible - lumiere.current) * Math.min(1, dt * 3)
-    const depuis = Date.now() - clignote
+    const depuis = maintenant() - clignote
     const l = depuis < 1600 && Math.floor(depuis / 160) % 2 === 0 ? lumiere.current * 0.1 : lumiere.current
     if (rotation.current) rotation.current.rotation.y -= dt * 0.6
     if (ampoule.current) ampoule.current.intensity = 6 * l

@@ -1,19 +1,23 @@
 import Accueil from './hud/Accueil'
+import Bandeau from './hud/Bandeau'
+import Allies from './hud/Allies'
 import BarreHaut from './hud/BarreHaut'
-import Demo from './hud/Demo'
 import EcranFin from './hud/EcranFin'
 import Guide from './hud/Guide'
 import LectureCarte from './hud/LectureCarte'
-import MiseEnPlace from './hud/MiseEnPlace'
+import Main from './hud/Main'
 import Tirage from './hud/Tirage'
 import useSons from './hud/useSons'
 import LongueVue from './longuevue/LongueVue'
 import Scene from './scene/Scene'
+import { useReseau } from './reseau'
 import { useJeu } from './store'
 import './hud/hud.css'
 
 export default function App() {
-  const accueil = useJeu((e) => !e.commencee && e.statut === 'en-cours')
+  const jeu = useJeu((e) => e.commencee)
+  const assis = useReseau((e) => e.suspendu || (e.moi !== null && e.commencee))
+  const accueil = !jeu || !assis
   useSons()
 
   return (
@@ -21,13 +25,14 @@ export default function App() {
       <Scene />
       <BarreHaut />
       <Guide />
+      <Main />
+      <Bandeau />
+      <Allies />
       <LongueVue />
-      <MiseEnPlace />
       <Tirage />
       <LectureCarte />
       <EcranFin />
       <Accueil />
-      <Demo />
     </main>
   )
 }

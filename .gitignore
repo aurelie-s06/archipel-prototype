@@ -3,6 +3,8 @@ dist/
 .env
 .env.*
 config.php
+public/donnees/
+archipel.zip
 .DS_Store
 ._*
 *.log

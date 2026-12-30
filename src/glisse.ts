@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { HerosId } from './data'
 import { EMPLACEMENTS_FIGURINE, EMPLACEMENTS_RITUEL } from './plateau'
+import { moiActuel } from './reseau'
 import { useJeu } from './store'
 
 export type Glisse =
@@ -63,7 +64,9 @@ export const useGlisse = create<EtatGlisse>((set, get) => ({
       return
     }
     if (g.type === 'ingredient') {
+      const moi = moiActuel()
       if (!clic) jeu.deplacerIngredient(g.id, x, z, cible)
+      else if (moi) jeu.prendreIngredient(g.id, moi)
       return
     }
     if (clic) {

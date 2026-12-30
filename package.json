@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
+    "serveur": "PHP_CLI_SERVER_WORKERS=12 ARCHIPEL_DONNEES=/tmp/archipel-donnees php -S localhost:8787 -t public",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
     "nettoyer": "find . -name \"._*\" -delete"

@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { CARTES, COULEURS_CARTES, HEROS, type CarteVerite } from '../data'
+import { CARTES, COULEURS_CARTES, HEROS, destinataireCarte, type CarteVerite } from '../data'
 import { useGlisse } from '../glisse'
 import { EPAISSEUR_CARTE, HAUTEUR_CARTE, LARGEUR_CARTE, hauteurSol } from '../plateau'
+import { useMoi } from '../reseau'
 import { useJeu, type EtatCarte } from '../store'
 import { survol, useSaisie } from './saisie'
 import { textureRecto, textureVerso } from './textures'
@@ -41,6 +42,8 @@ function Carte({ carte, etat }: { carte: CarteVerite; etat: EtatCarte }) {
     ? [glisse.x + glisse.dx, HAUTEUR_LEVEE, glisse.z + glisse.dz]
     : [etat.x, hauteurSol(etat.x, etat.z) + EPAISSEUR_CARTE / 2 + 0.003 + etat.ordre * PAS_PILE, etat.z]
 
+  const enVol = () => Boolean(groupe.current && Math.hypot(groupe.current.position.x - etat.x, groupe.current.position.z - etat.z) > 0.3)
+
   useLayoutEffect(() => {
     if (!groupe.current || !pivot.current) return
     groupe.current.position.set(...cible)
@@ -66,7 +69,7 @@ function Carte({ carte, etat }: { carte: CarteVerite; etat: EtatCarte }) {
         <mesh
           castShadow
           receiveShadow
-          onPointerDown={(e) => saisir(e, { type: 'carte', id: carte.id }, { x: etat.x, z: etat.z })}
+          onPointerDown={(e) => !enVol() && saisir(e, { type: 'carte', id: carte.id }, { x: etat.x, z: etat.z })}
           {...survol}
         >
           <boxGeometry args={[LARGEUR_CARTE, EPAISSEUR_CARTE, HAUTEUR_CARTE]} />
@@ -84,10 +87,12 @@ function Carte({ carte, etat }: { carte: CarteVerite; etat: EtatCarte }) {
 
 export default function Cartes() {
   const cartes = useJeu((e) => e.cartes)
+  const lecture = useJeu((e) => e.etape === 2)
+  const moi = useMoi()
   return (
     <group>
       {CARTES.map((c) => (
-        <Carte key={c.id} carte={c} etat={cartes[c.id]} />
+        <Carte key={c.id} carte={c} etat={lecture && moi === destinataireCarte(c) ? { ...cartes[c.id], recto: true } : cartes[c.id]} />
       ))}
     </group>
   )

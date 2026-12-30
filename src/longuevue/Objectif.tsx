@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { HEROS, type HerosId, type Lieu } from '../data'
-import type { Icone, Indice, Objet } from './contenu'
+import type { Icone, Indice, Marque, Objet } from './contenu'
 
 const LARGEUR = 1400
 const VUE = 360
@@ -208,8 +208,72 @@ export function IconeDessin({ icone, taille = 1 }: { icone: Icone; taille?: numb
       return <path transform={t} {...trait} d="M-16 0 Q-16 -15 0 -15 Q16 -15 16 0 Z M-6 0 V14 H6 V0 M-7 -8 A2 2 0 1 0 -6.9 -8 M6 -6 A2 2 0 1 0 6.1 -6" />
     case 'coquillage':
       return <path transform={t} {...trait} d="M0 14 L-15 -2 Q-12 -15 0 -15 Q12 -15 15 -2 Z M0 14 L-7 -14 M0 14 L0 -15 M0 14 L7 -14" />
+    case 'phare':
+      return <path transform={t} {...trait} d="M-7 15 L-4 -5 H4 L7 15 Z M-5 -5 V-11 H5 V-5 M0 -11 V-15 M-14 -9 H-9 M9 -9 H14 M-3 4 H3" />
   }
 }
+
+// La marque d'un gardien. L'imitation de l'Ombre a toujours un détail qui cloche.
+export function MarqueDessin({ marque, taille = 1 }: { marque: Marque; taille?: number }) {
+  const trait = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const }
+  const faux = Boolean(marque.imitation)
+  switch (marque.heros) {
+    case 'ignis':
+      return (
+        <g transform={`scale(${taille})`} {...trait}>
+          <path d="M-9 -10 H6 L9 -7 L6 -4 H-9 Z" />
+          <path d={faux ? 'M0 -4 V1 M1.6 3.5 V11' : 'M0 -4 V11'} strokeWidth={2.6} />
+        </g>
+      )
+    case 'vespera':
+      return (
+        <g transform={`scale(${taille}) rotate(${faux ? 180 : 0})`} {...trait}>
+          <path d="M-11 -3 H11 M-9 -3 Q-9 8 0 8 Q9 8 9 -3 M-5 8 L-6 11 M5 8 L6 11" />
+          <circle cx={-3} cy={-7} r={1.4} />
+          <circle cx={2} cy={-9} r={1.8} />
+        </g>
+      )
+    case 'aria':
+      return (
+        <g transform={`scale(${taille})`} {...trait}>
+          <path d="M0 -10 Q6 -8 9 -9 Q9 3 0 10 Q-9 3 -9 -9 Q-6 -8 0 -10 Z" />
+          {faux ? <path d="M-1 -10 L2 -3 L-2 2 L1 9" /> : <path d="M0 -6 V5 M-4 -1 H4" />}
+        </g>
+      )
+    case 'sombrelune':
+      return (
+        <g transform={`scale(${taille})`} {...trait}>
+          <path d="M-11 -4 Q-11 -9 -5 -9 Q-1 -9 0 -6 Q1 -9 5 -9 Q11 -9 11 -4 Q11 4 5 5 Q1 5 0 2 Q-1 5 -5 5 Q-11 4 -11 -4 Z" />
+          <ellipse cx={-5} cy={-3} rx={2.4} ry={1.5} fill="currentColor" />
+          {!faux && <ellipse cx={5} cy={-3} rx={2.4} ry={1.5} fill="currentColor" />}
+        </g>
+      )
+  }
+}
+
+// Les bougies allumées ne sont pas toujours les premières : il faut les compter.
+function Bougies({ allumees, graine }: { allumees: number; graine: number }) {
+  const ordre = [[0, 1, 2], [2, 0, 1], [1, 2, 0]][graine % 3]
+  const feu = new Set(ordre.slice(0, allumees))
+  return (
+    <g>
+      {[-22, 0, 22].map((x, i) => (
+        <g key={x} transform={`translate(${x} 0)`}>
+          <rect x={-4} y={-15} width={8} height={15} rx={1.5} fill="#e6dac0" stroke="#8a7d62" strokeWidth={1} />
+          <line x1={0} y1={-15} x2={0} y2={-19} stroke="#3b362c" strokeWidth={1.2} />
+          {feu.has(i) && (
+            <g>
+              <circle cx={0} cy={-24} r={8} fill="rgba(255,200,90,0.3)" />
+              <path d="M0 -30 Q4 -24 0 -19 Q-4 -24 0 -30 Z" fill="#ffcf5a" />
+            </g>
+          )}
+        </g>
+      ))}
+    </g>
+  )
+}
+
+const graineDe = (texte: string) => [...texte].reduce((s, c) => s + c.charCodeAt(0), 0)
 
 const CAP: Record<string, number> = { N: -90, NE: -45, E: 0, SE: 45, S: 90, SO: 135, O: 180, NO: -135 }
 
@@ -220,12 +284,15 @@ function ObjetDessin({ objet }: { objet: Objet }) {
         <g>
           <path d="M-46 0 L-46 -96 Q-46 -116 -26 -118 L26 -118 Q46 -116 46 -96 L46 0 Z" fill="#8d8778" stroke="#5c574b" strokeWidth={3} />
           <path d="M-38 -8 L-38 -94 Q-38 -108 -24 -110 L24 -110 Q38 -108 38 -94 L38 -8 Z" fill="#a39d8c" />
-          <g transform="translate(0 -74)" color="#3b362c">
-            <IconeDessin icone={objet.icone} taille={1.4} />
+          <g transform="translate(0 -72)" color="#3b362c">
+            <IconeDessin icone={objet.icone} taille={1.3} />
           </g>
-          <text x={0} y={-24} textAnchor="middle" fontSize={26} fontWeight={700} fill="#3b362c" fontFamily="Cormorant Garamond, Georgia, serif">
-            {objet.marque}
-          </text>
+          <g transform="translate(-25 -97)" color="#5f584a">
+            <MarqueDessin marque={objet.marque} taille={0.62} />
+          </g>
+          <g transform="translate(0 -10)">
+            <Bougies allumees={objet.bougies} graine={graineDe(objet.icone + objet.marque.heros)} />
+          </g>
         </g>
       )
     case 'cadran':
@@ -382,6 +449,54 @@ function ObjetDessin({ objet }: { objet: Objet }) {
         </g>
       )
     }
+    case 'dalles': {
+      const x = (c: number) => -33 + c * 22
+      const y = (l: number) => -96 - l * 22
+      const bas = objet.cases.find(([l]) => l === 0)
+      const haut = objet.cases.find(([l]) => l === 1)
+      return (
+        <g>
+          <path d="M-10 0 L-24 -46 L24 -46 L10 0 Z" fill="#4a3b28" />
+          <rect x={-52} y={-146} width={104} height={100} fill="#efe2c2" />
+          <rect x={-58} y={-152} width={116} height={10} rx={5} fill="#c9b48a" />
+          <rect x={-58} y={-50} width={116} height={10} rx={5} fill="#c9b48a" />
+          {[0, 1].map((l) =>
+            [0, 1, 2].map((c) => <rect key={`${l}${c}`} x={x(c)} y={y(l)} width={22} height={22} fill="none" stroke="#7a6a4a" strokeWidth={1.5} />),
+          )}
+          {objet.cases.map(([l, c]) => (
+            <path key={`${l}${c}`} d={`M${x(c) + 5} ${y(l) + 5} L${x(c) + 17} ${y(l) + 17} M${x(c) + 17} ${y(l) + 5} L${x(c) + 5} ${y(l) + 17}`} stroke="#5a2a12" strokeWidth={2.5} strokeLinecap="round" />
+          ))}
+          {objet.bout === 'depart' && bas && <path d={`M${x(bas[1]) + 11} -55 V-70 M${x(bas[1]) + 5} -64 L${x(bas[1]) + 11} -71 L${x(bas[1]) + 17} -64`} fill="none" stroke="#5a2a12" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />}
+          {objet.bout === 'arrivee' && haut && (
+            <g transform={`translate(${x(haut[1]) + 8} -120)`}>
+              <line x1={0} y1={0} x2={0} y2={-20} stroke="#5a2a12" strokeWidth={2} />
+              <path d="M0 -20 L12 -16 L0 -12 Z" fill="#a33a2a" />
+            </g>
+          )}
+        </g>
+      )
+    }
+    case 'frise': {
+      const pas = 60
+      const debut = -((objet.icones.length - 1) * pas) / 2
+      const large = objet.icones.length * pas + 20
+      return (
+        <g>
+          <path d="M-10 0 L-24 -54 L24 -54 L10 0 Z" fill="#4a3b28" />
+          <rect x={-large / 2} y={-122} width={large} height={64} fill="#efe2c2" />
+          <rect x={-large / 2 - 6} y={-128} width={large + 12} height={10} rx={5} fill="#c9b48a" />
+          <rect x={-large / 2 - 6} y={-62} width={large + 12} height={10} rx={5} fill="#c9b48a" />
+          {objet.icones.map((icone, i) => (
+            <g key={i}>
+              <g transform={`translate(${debut + i * pas} -90)`} color="#3b2a12">
+                <IconeDessin icone={icone} taille={0.95} />
+              </g>
+              {i > 0 && <path d={`M${debut + i * pas - 39} -90 H${debut + i * pas - 22} M${debut + i * pas - 27} -95 L${debut + i * pas - 22} -90 L${debut + i * pas - 27} -85`} fill="none" stroke="#7a6a4a" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />}
+            </g>
+          ))}
+        </g>
+      )
+    }
     case 'sablier':
       return (
         <g>
@@ -395,6 +510,61 @@ function ObjetDessin({ objet }: { objet: Objet }) {
         </g>
       )
   }
+}
+
+type Bibelot = 'tonneau' | 'caisse' | 'lanterne' | 'jarre' | 'pierres'
+const BIBELOTS: Bibelot[] = ['tonneau', 'caisse', 'lanterne', 'jarre', 'pierres']
+
+// Des objets sans importance, pour que la scène ne se résume pas aux indices.
+function Bibelots({ graine, couleur, eviter }: { graine: number; couleur: string; eviter: number[] }) {
+  const objets = useMemo(() => {
+    const r = aleatoire(graine * 7 + 3)
+    const liste: { x: number; type: Bibelot; t: number }[] = []
+    for (let essai = 0; essai < 40 && liste.length < 7; essai++) {
+      const x = 40 + r() * (LARGEUR - 80)
+      const type = BIBELOTS[Math.floor(r() * BIBELOTS.length)]
+      const t = 0.8 + r() * 0.5
+      if (eviter.some((e) => Math.abs(e - x) < 95) || liste.some((o) => Math.abs(o.x - x) < 70)) continue
+      liste.push({ x, type, t })
+    }
+    return liste
+  }, [graine, eviter.join()])
+  const bois = ombrer(couleur, 0.42)
+  const sombre = ombrer(couleur, 0.24)
+  return (
+    <g>
+      {objets.map(({ x, type, t }, i) => (
+        <g key={i} transform={`translate(${x} ${SOL + 4}) scale(${t})`}>
+          {type === 'tonneau' && (
+            <g>
+              <path d="M-16 0 Q-21 -20 -16 -40 H16 Q21 -20 16 0 Z" fill={bois} />
+              <path d="M-19 -12 H19 M-19 -28 H19" stroke={sombre} strokeWidth={3} />
+            </g>
+          )}
+          {type === 'caisse' && (
+            <g>
+              <rect x={-20} y={-34} width={40} height={34} fill={bois} />
+              <path d="M-20 -34 L20 0 M20 -34 L-20 0" stroke={sombre} strokeWidth={3} />
+            </g>
+          )}
+          {type === 'lanterne' && (
+            <g>
+              <rect x={-2} y={-56} width={4} height={56} fill={sombre} />
+              <rect x={-8} y={-74} width={16} height={18} rx={3} fill="rgba(255,214,140,0.55)" stroke={sombre} strokeWidth={2} />
+            </g>
+          )}
+          {type === 'jarre' && <path d="M-6 -36 H6 V-30 Q18 -24 16 -10 Q14 0 0 0 Q-14 0 -16 -10 Q-18 -24 -6 -30 Z" fill={bois} />}
+          {type === 'pierres' && (
+            <g fill={sombre}>
+              <ellipse cx={-12} cy={-7} rx={14} ry={8} />
+              <ellipse cx={10} cy={-5} rx={10} ry={6} />
+              <ellipse cx={0} cy={-15} rx={8} ry={6} />
+            </g>
+          )}
+        </g>
+      ))}
+    </g>
+  )
 }
 
 export interface Repere {
@@ -451,15 +621,6 @@ export function Lentille({
   useEffect(() => {
     surVue(brume ? null : enVue)
   }, [enVue?.index, brume])
-
-  useEffect(() => {
-    const viser = (ev: Event) => {
-      const cible = reperes.find((r) => r.index === (ev as CustomEvent<number>).detail)
-      if (cible) setPan(Math.max(0, Math.min(max, cible.x - LARGE / 2)))
-    }
-    window.addEventListener('archipel-viser', viser)
-    return () => window.removeEventListener('archipel-viser', viser)
-  }, [reperes, max])
 
   const echelle = () => LARGE / (boite.current?.clientWidth || LARGE)
   const tourner = (d: number) => setPan((p) => Math.max(0, Math.min(max, p + d)))
@@ -523,6 +684,7 @@ export function Lentille({
             ))}
             <rect x={0} y={SOL} width={LARGEUR} height={VUE - SOL} fill={ombrer(couleur, 0.3)} />
             <rect x={0} y={SOL} width={LARGEUR} height={4} fill={ombrer(couleur, 0.5)} />
+            <Bibelots graine={graine} couleur={couleur} eviter={reperes.map((r) => r.x)} />
             {!brume &&
               reperes.map((r) => (
                 <g key={r.index} transform={`translate(${r.x} ${SOL + 6})`}>

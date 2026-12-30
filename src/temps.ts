@@ -1,7 +1,18 @@
 export const MINUTE = 60000
 
-export function restantDe(p: { finA: number | null; restantMs: number }, maintenant = Date.now()) {
-  return p.finA ? Math.max(0, p.finA - maintenant) : p.restantMs
+let decalage = 0
+
+export function maintenant() {
+  return Date.now() + decalage
+}
+
+export function reglerHorloge(heureServeur: number) {
+  const ecart = heureServeur - Date.now()
+  if (Math.abs(ecart - decalage) > 400) decalage = ecart
+}
+
+export function restantDe(p: { finA: number | null; restantMs: number }, instant = maintenant()) {
+  return p.finA ? Math.max(0, p.finA - instant) : p.restantMs
 }
 
 export function formater(ms: number) {

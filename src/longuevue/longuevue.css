@@ -1305,7 +1305,7 @@
   right: 14px;
   z-index: 3;
   padding: 12px 15px 14px;
-  border-top: 4px solid var(--couleur);
+  border-top: 4px solid #c9a14e;
   border-radius: 12px;
   background: #fffdf7;
   color: #1d1a16;
@@ -1326,7 +1326,7 @@
 
 .v-note-qui {
   margin-bottom: 4px !important;
-  color: color-mix(in srgb, var(--couleur) 70%, #000);
+  color: #7a5a1c;
   font-size: 0.85rem;
   font-weight: 700;
 }
@@ -1664,4 +1664,129 @@
   background: rgba(5, 8, 16, 0.7);
   color: #f4ecd8;
   font-size: 0.9rem;
+}
+
+.lv-posees {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.lv-posees li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 2px;
+}
+
+.lv-posees span {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.lv-posees svg {
+  width: 70px;
+  fill: rgba(42, 33, 24, 0.3);
+  stroke: #9c2f24;
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+.lv-posees circle {
+  stroke: none;
+}
+
+.lv-posees small {
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+
+.lv-posees .vide {
+  opacity: 0.55;
+}
+
+.lv-cartes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.tel .lv-cartes button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #2a2118;
+  color: #f4ecd8;
+  font-size: 0.85rem;
+}
+
+.lv-cartes strong {
+  display: block;
+  font-size: 1.3rem;
+}
+
+.tel .lv-cartes button:hover {
+  background: #4a3a28;
+}
+
+.v-note-choix {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 10px;
+  font-size: 0.9rem;
+}
+
+.v-note-choix > span,
+.v-note-fait {
+  flex-basis: 100%;
+  color: #5c574b;
+}
+
+.tel .v-note-dire {
+  padding: 6px 14px;
+  border: 2px solid var(--couleur);
+  border-radius: 999px;
+  background: #fff;
+  color: #1d1a16;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.tel .v-note-dire:hover,
+.tel .v-note-dire.choisi {
+  background: var(--couleur);
+  color: #fff;
+}
+
+.tel-marque {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  color: var(--couleur);
+}
+
+.lv-allies {
+  margin-bottom: 16px;
+  font-size: 0.95rem;
+}
+
+.lv-allies .paroles {
+  margin-top: 6px;
+}
+
+.lv.tel,
+.tel .tel-scene {
+  overflow: clip;
+}
+
+.tel .e-page {
+  position: relative;
 }

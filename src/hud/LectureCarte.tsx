@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 import { CARTES, COULEURS_CARTES, HEROS, OBJETS_MANQUANTS, destinataireCarte, lettreDe } from '../data'
+import { useMoi } from '../reseau'
+import { cleDit, dire, useSolo } from '../solo'
 import { useJeu } from '../store'
 
 export default function LectureCarte() {
@@ -14,6 +16,10 @@ export default function LectureCarte() {
   const scanner = useJeu((e) => e.scannerCarte)
   const retourner = useJeu((e) => e.retournerCarte)
 
+  const moi = useMoi()
+  const solo = useSolo((e) => e.moi !== null)
+  const dits = useSolo((e) => e.dits)
+
   useEffect(() => {
     if (!id) return
     const touche = (ev: KeyboardEvent) => ev.key === 'Escape' && fermer()
@@ -26,7 +32,8 @@ export default function LectureCarte() {
   if (!carte) return null
   const proprietaire = HEROS.find((h) => h.id === carte.heros)!
   const lecteur = HEROS.find((h) => h.id === destinataireCarte(carte))!
-  const scannable = statut === 'en-cours' && etape === 2 && !resolues[`${carte.heros}-2`] && recto && !tirage
+  const lisible = recto || (moi !== null && moi === lecteur.id)
+  const scannable = statut === 'en-cours' && etape === 2 && !resolues[`${carte.heros}-2`] && (moi === null ? recto : moi === carte.heros) && !tirage
 
   return (
     <div className="lecture-fond" onPointerDown={(e) => e.target === e.currentTarget && fermer()}>
@@ -35,25 +42,36 @@ export default function LectureCarte() {
         <p className="lecture-type">
           Carte vérité · {COULEURS_CARTES[carte.heros].toLowerCase()}, pour {proprietaire.nom}
         </p>
-        {recto || retour ? <p className="lecture-texte lecture-poeme">{carte.texte}</p> : <p className="lecture-texte lecture-cachee">Carte face cachée.</p>}
-        <p className="lecture-qui">Devant {lecteur.nom}, qui la lit à voix haute.</p>
+        {lisible || (retour && moi === null) ? <p className="lecture-texte lecture-poeme">{carte.texte}</p> : <p className="lecture-texte lecture-cachee">{moi === null ? 'Carte face cachée.' : `${lecteur.nom} a ce poème sous les yeux. Demande-lui de te le lire.`}</p>}
+        {(moi === null || moi === lecteur.id) && <p className="lecture-qui">{moi === lecteur.id ? `Lis ce poème à voix haute à ${proprietaire.nom}.` : `Devant ${lecteur.nom}, qui la lit à voix haute.`}</p>}
 
         {retour?.id === id &&
           (retour.juste ? (
             <p className="lecture-retour juste">
-              C'est bien le poème du {OBJETS_MANQUANTS[carte.heros].nom.slice(3)} : {proprietaire.nom} reçoit la lettre <strong>{lettreDe(carte.heros, 2)}</strong> et prend sa carte dans la pile. La carte vérité reste face visible devant son île.
+              C'est bien le poème du {OBJETS_MANQUANTS[carte.heros].nom.slice(3)} : {proprietaire.nom} reçoit la lettre <strong>{lettreDe(carte.heros, 2)}</strong>. La carte vérité reste face visible devant son île.
             </p>
           ) : (
-            <p className="lecture-retour faux">Fausse carte : l'Ombre tire un malus. La carte est retournée face cachée.</p>
+            <p className="lecture-retour faux">Ce n'est pas le bon poème : l'Ombre tire un malus.</p>
           ))}
 
         <div className="lecture-boutons">
-          {scannable && (
-            <button className="lecture-principal" onClick={() => scanner(id)}>
-              {proprietaire.nom} scanne cette carte
+          {solo && moi === lecteur.id && !recto && !dits[cleDit(2, carte.heros)] && (
+            <button
+              className="lecture-principal"
+              onClick={() => {
+                dire(carte.heros)
+                fermer()
+              }}
+            >
+              Lire à voix haute
             </button>
           )}
-          {recto && !retour?.juste && (
+          {scannable && (
+            <button className="lecture-principal" onClick={() => scanner(id)}>
+              {moi === null ? `${proprietaire.nom} choisit cette carte` : 'Choisir cette carte'}
+            </button>
+          )}
+          {moi === null && recto && !retour?.juste && (
             <button
               onClick={() => {
                 retourner(id)
